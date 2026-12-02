@@ -4,7 +4,7 @@ vegan: check
 contains_alcohol: "yes"
 sizes:
   - 125g box
-pieces_per_pack:
+pieces_per_pack: 8
 flavours:
   - flavour: Espresso 43 with vodka
     qty:
@@ -12,7 +12,7 @@ flavours:
     qty:
   - flavour: Mojito (Mount Gay rum)
     qty:
-  - flavour: Piña colada
+  - flavour: Piña colada (Malibu)
     qty:
   - flavour: Vodka mule (Sobieski)
     qty:
@@ -29,6 +29,6 @@ shops:
 last_seen: 2026-12-02
 seen_where: Ocado website
 notes: >-
-  Chocolate bottles with cocktail fillings. Flavours are read from the box picture on
-  Ocado, and there may be more. Ocado labels it vegetarian, not vegan. Your original
+  8 chocolate bottles with cocktail fillings (from the box). Flavours are read from the
+  box picture on Ocado; one more bottle is only partly visible, so there may be another. Ocado labels it vegetarian, not vegan. Your original
   list: only the Irish cream liqueur chocolates might not be vegan (not confirmed).

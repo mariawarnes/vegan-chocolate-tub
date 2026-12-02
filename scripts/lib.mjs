@@ -97,7 +97,9 @@ export function normaliseChocolate(raw, id) {
         offer_ends: fullDate(s.offer_ends),
         price_seen: fullDate(s.price_seen),
       }))
-      .filter((s) => s.shop || s.url),
+      .filter((s) => s.shop || s.url)
+      // Prices are stored by link; an entry without a link gets its own key.
+      .map((s, i) => ({ ...s, key: s.url || `${id}#${i}` })),
     last_seen: seenDate(raw.last_seen),
     seen_where: text(raw.seen_where),
     notes: text(raw.notes),

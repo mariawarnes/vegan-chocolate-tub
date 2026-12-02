@@ -139,7 +139,7 @@
   const linkPieces = (s, c) => s.pieces ?? (c.sizes.length <= 1 ? piecesOf(c) : null);
 
   function linkPrice(s, c) {
-    const r = s.url ? data.stock[s.url] : null;
+    const r = data.stock[s.key || s.url];
     if (!r?.price) return null;
     const hist = r.price_history || [];
     const prev = hist.length > 1 ? hist[hist.length - 2] : null;
@@ -689,12 +689,12 @@
 
   function priceSection(c) {
     const p = c._price;
-    if (!c.shops.some((s) => s.url)) return '<p class="muted">No product links, so no prices.</p>';
+    if (!c.shops.some((s) => s.url) && !p.rows.length) return '<p class="muted">No product links or typed prices, so no prices.</p>';
     if (!p.rows.length) return '<p class="muted">No price yet. Prices are read from each shop link at every stock check, or you can type one in the editor.</p>';
     const all = p.rows.flatMap((x) => (x.r.price_history || []).map((h) => h.amount));
     const lo = Math.min(...all), hi = Math.max(...all);
     const rows = c._ev.links
-      .filter(({ s }) => s.url)
+      .filter(({ s }) => s.url || linkPrice(s, c))
       .map(({ s }) => {
         const lp = linkPrice(s, c);
         const shop = `<span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}</span></span>`;

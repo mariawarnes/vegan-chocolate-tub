@@ -121,7 +121,7 @@ the editor (or in the YAML):
     price_seen: 2026-12-02  # needed: a price without a date isn't used
 ```
 
-A typed price and the checker's prices sit in the same history; whichever is newer
+A shop entry without a link can still hold a typed price. A typed price and the checker's prices sit in the same history; whichever is newer
 is the current price. A price counts as current for 7 days, or until the offer end
 date if the shop gave one. Once an offer has ended, it shows as ended.
 

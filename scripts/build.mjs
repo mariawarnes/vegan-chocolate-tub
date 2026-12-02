@@ -45,11 +45,10 @@ async function build() {
   const stock = {};
   for (const c of chocolates) {
     for (const s of c.shops) {
-      if (!s.url) continue;
-      const r = (s.auto_check && links[s.url]) || null;
+      const r = (s.url && s.auto_check && links[s.url]) || null;
       const prices = mergePrice(r, s);
       if (!r && !prices.price) continue;
-      stock[s.url] = {
+      stock[s.key] = {
         status: r?.status || null,
         detail: r?.detail || '',
         checked_at: r?.checked_at || null,
@@ -67,7 +66,6 @@ async function build() {
   for (const c of chocolates) {
     for (const s of c.shops) {
       if (s.price != null && !s.price_seen) console.warn(`${c.id}: ${s.shop} price £${s.price} has no "price seen" date, so it isn't used.`);
-      if (s.price != null && !s.url) console.warn(`${c.id}: ${s.shop} price needs a product link to be shown.`);
     }
   }
 
