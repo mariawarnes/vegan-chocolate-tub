@@ -4,7 +4,7 @@ vegan: check
 contains_alcohol: "no"
 sizes:
   - 150g box
-pieces_per_pack:
+pieces_per_pack: 15
 flavours:
   - flavour: Orange
     qty:
