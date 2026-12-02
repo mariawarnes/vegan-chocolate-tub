@@ -51,7 +51,7 @@ jobs:
         continue-on-error: true
         run: node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
 
-      - name: Collect #VeganSelectionBox posts
+      - name: "Collect #VeganSelectionBox posts"
         # Bluesky and Mastodon. A failure here must never stop the site from publishing.
         continue-on-error: true
         env:
