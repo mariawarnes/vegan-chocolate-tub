@@ -398,3 +398,7 @@ footer p { margin: 4px 0; }
 .nv-text { display: inline-block; color: #8c1d18; font-weight: 800; font-size: .85rem; }
 tr.nv-row td { background: #fde8e4; }
 .tag.notvegan { background: #b3261e; color: #fff; border-color: #b3261e; }
+
+/* Last updated / last checked, under the title */
+.updated { margin: 4px 0 14px; font-size: .9rem; color: rgba(255, 248, 235, .78); }
+.updated b { color: #fff8eb; font-weight: 800; }

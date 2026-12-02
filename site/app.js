@@ -6,7 +6,7 @@
   // ---------------------------------------------------------------------------
   const DAY = 864e5;
   const FRESH_FOR = 7 * DAY;   // a check result counts as current for a week
-  const SEEN_FOR = 21 * DAY;   // a dated sighting counts for three weeks
+  const SEEN_FOR = 21 * DAY;   // something added with a date counts as seen for three weeks
   const HISTORY_DAYS = 30;     // span of the history charts
   const FOILS = ['#b8283a', '#6b2c91', '#d18a12', '#1f7a6d', '#2456a8', '#c4501d', '#a3266f', '#3f7d24', '#8c6a12'];
 
@@ -31,6 +31,7 @@
     if (days < 30) return `${days}d ago`;
     return fmtDate(iso, true);
   }
+  const isoOf = (t) => new Date(t).toISOString();
   const fmtDate = (iso, year) =>
     new Date(ms(iso)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
   function seenText(at) {
@@ -93,7 +94,7 @@
     // Shops that had a price that day, unless the typed note already names them.
     const shops = unique(priced.filter((p) => p.at === at).map((p) => p.shop)).filter((sh) => !where.includes(sh));
     const list = shops.length > 1 ? `${shops.slice(0, -1).join(', ')} and ${shops.at(-1)}` : shops[0];
-    return { at, where: [where, list ? `${list} website${shops.length > 1 ? 's' : ''} (with a price)` : ''].filter(Boolean).join(' · ') };
+    return { at, where: [where, list ? `${list} website${shops.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') };
   }
 
   function evidence(c) {
@@ -116,7 +117,7 @@
     const names = (ls) => unique(ls.map((l) => l.s.shop)).join(', ');
     let detail;
     if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
-    else if (status === 'seen') detail = `${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
+    else if (status === 'seen') detail = `added ${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
     else if (status === 'out') detail = `${out.length} of ${plural(tracked.length, 'tracked link')} · ${lastInStock ? `last in stock ${fmtDate(lastInStock)}` : `not in stock since checks began${firstTracked ? ` ${fmtDate(firstTracked)}` : ''}`}`;
     else {
       const parts = [];
@@ -454,102 +455,6 @@
   };
 
   // ---------------------------------------------------------------------------
-  // History: products in stock per day, rebuilt from each link's status changes
-  // ---------------------------------------------------------------------------
-  function statusAt(history, t) {
-    let s = null;
-    for (const h of history || []) {
-      if (ms(h.at) <= t) s = h.status;
-      else break;
-    }
-    return s;
-  }
-  function dailyInStock(list) {
-    const firsts = list.flatMap((c) => c._ev.tracked.map((l) => data.stock[l.s.url]?.history?.[0]?.at)).filter(Boolean).map(ms);
-    if (!firsts.length) return [];
-    const start = Math.max(Math.min(...firsts), now - HISTORY_DAYS * DAY);
-    const days = [];
-    for (let t = start - (start % DAY) + DAY - 1; t < now + DAY; t += DAY) {
-      const at = Math.min(t, now);
-      let inStock = 0;
-      let tracked = 0;
-      for (const c of list) {
-        const st = c._ev.tracked.map((l) => statusAt(data.stock[l.s.url]?.history, at)).filter(Boolean);
-        if (st.length) tracked++;
-        if (st.includes('in_stock')) inStock++;
-      }
-      days.push({ at, inStock, tracked });
-    }
-    return days;
-  }
-  const isoOf = (t) => new Date(t).toISOString();
-
-  // ---------------------------------------------------------------------------
-  // Rendering: dashboard
-  // ---------------------------------------------------------------------------
-  function renderDashboard(list) {
-    const count = (s) => list.filter((c) => c._ev.status === s).length;
-    const links = list.flatMap((c) => c._ev.tracked);
-    const checkedLinks = links.filter((l) => data.stock[l.s.url]).length;
-    const pieces = list.map(piecesOf).filter((n) => n != null);
-    const withLinks = list.filter((c) => c._ev.tracked.length).length;
-    const priced = list.filter((c) => c._price.best);
-    const total = priced.reduce((n, c) => n + c._price.best.amount, 0);
-    const drops = list.filter((c) => c._price.drop).length;
-    const rises = list.filter((c) => c._price.rise).length;
-
-    const tiles = [
-      { label: 'Products', value: list.length, sub: list.length === data.chocolates.length ? 'in the list' : `of ${data.chocolates.length}, filtered` },
-      { label: 'In stock online', value: count('in_stock'), sub: `of ${plural(withLinks, 'product')} with a tracked link`, tone: 'good' },
-      { label: 'Seen in a shop', value: count('seen'), sub: 'dated sightings, last 21 days', tone: 'seen' },
-      { label: 'Out of stock', value: count('out'), sub: 'all current results say out', tone: 'bad' },
-      { label: 'Links checked', value: `${checkedLinks}/${links.length}`, sub: data.stock_checked_at ? `last run ${ago(data.stock_checked_at)}` : 'no checks have run yet' },
-      { label: 'Priced', value: `${priced.length}/${list.length}`, sub: priced.length ? `${money(total)} for one pack of each, cheapest shop` : 'prices come from the stock checks' },
-      { label: 'On offer', value: list.filter((c) => c._price.offers.length).length, sub: `price changes in ${HISTORY_DAYS}d: ↓${drops} ↑${rises}` },
-      { label: 'Pieces per pack known', value: `${pieces.length}/${list.length}`, sub: pieces.length ? `${pieces.reduce((a, b) => a + b, 0)} pieces across those packs` : 'add counts in the editor' },
-    ];
-
-    const segs = Object.keys(STATUS).map((k) => ({ k, n: count(k) })).filter((s) => s.n);
-    const bar = list.length
-      ? `<div class="segbar" role="group" aria-label="Products by stock status">${segs
-          .map((s) => `<button type="button" class="seg tone-${STATUS[s.k].tone} ${state.filters.status.has(s.k) ? 'on' : ''}" style="flex:${s.n}" data-facet="status" data-value="${s.k}" aria-label="${esc(`Filter: ${STATUS[s.k].label}`)}" data-tip="${esc(`${STATUS[s.k].label}: ${plural(s.n, 'product')} (${Math.round((s.n / list.length) * 100)}%)`)}"></button>`)
-          .join('')}</div>
-        <ul class="legend">${segs.map((s) => `<li><span class="swatch tone-${STATUS[s.k].tone}"></span>${STATUS[s.k].label} <b>${s.n}</b></li>`).join('')}</ul>`
-      : '<p class="chart-empty">No products match.</p>';
-
-    $('#dashboard').innerHTML = `
-      <div class="tiles">${tiles
-        .map((t) => `<div class="tile ${t.tone ? `tone-${t.tone}` : ''}"><span class="tile-label">${t.tone ? '<span class="swatch"></span>' : ''}${esc(t.label)}</span><span class="tile-value">${esc(t.value)}</span><span class="tile-sub">${esc(t.sub)}</span></div>`)
-        .join('')}</div>
-      <div class="charts">
-        <figure class="chart"><figcaption>Stock status <span>click a segment to filter</span></figcaption>${bar}</figure>
-        <figure class="chart"><figcaption>Products in stock online, by day <span>last ${HISTORY_DAYS} days</span></figcaption>${historyChart(dailyInStock(list))}</figure>
-      </div>`;
-  }
-
-  function historyChart(days) {
-    if (days.length < 2) {
-      return `<p class="chart-empty">${days.length ? `Checks began ${fmtDate(isoOf(days[0].at))}. The chart fills in as more days are recorded.` : 'No stock checks have run yet. This fills in once they do.'}</p>`;
-    }
-    const W = 520, H = 120, P = { l: 26, r: 8, t: 8, b: 20 };
-    const max = Math.max(1, ...days.map((d) => d.tracked));
-    const step = (W - P.l - P.r) / (days.length - 1);
-    const x = (i) => P.l + i * step;
-    const y = (v) => H - P.b - (v / max) * (H - P.t - P.b);
-    let line = `M${x(0)},${y(days[0].inStock)}`;
-    days.forEach((d, i) => { if (i) line += `H${x(i)}V${y(d.inStock)}`; });
-    const ticks = unique([0, Math.round(max / 2), max]);
-    return `<svg class="history" viewBox="0 0 ${W} ${H}" role="img" aria-label="Products in stock online per day">
-      ${ticks.map((v) => `<line class="grid" x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${P.l - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('')}
-      <path class="area" d="${line}V${y(0)}H${x(0)}Z"/><path class="line" d="${line}"/>
-      <text class="tick" x="${x(0)}" y="${H - 4}">${fmtDate(isoOf(days[0].at))}</text>
-      <text class="tick" x="${x(days.length - 1)}" y="${H - 4}" text-anchor="end">today</text>
-      <line class="cross" x1="0" x2="0" y1="${P.t}" y2="${H - P.b}" visibility="hidden"/>
-      ${days.map((d, i) => `<rect class="hit" x="${x(i) - step / 2}" y="0" width="${step}" height="${H}" data-x="${x(i)}" data-tip="${esc(`${fmtDate(isoOf(d.at))}: ${d.inStock} of ${d.tracked} tracked products in stock`)}"/>`).join('')}
-    </svg>`;
-  }
-
-  // ---------------------------------------------------------------------------
   // Rendering: facets
   // ---------------------------------------------------------------------------
   function renderFacets(textMatch) {
@@ -739,8 +644,8 @@
 
   function priceSection(c) {
     const p = c._price;
-    if (!c.shops.some((s) => s.url) && !p.rows.length) return '<p class="muted">No product links or typed prices, so no prices.</p>';
-    if (!p.rows.length) return '<p class="muted">No price yet. Prices are read from each shop link at every stock check, or you can type one in the editor.</p>';
+    if (!c.shops.some((s) => s.url) && !p.rows.length) return '<p class="muted">No prices yet.</p>';
+    if (!p.rows.length) return '<p class="muted">No prices yet. They are read from each shop link at every check.</p>';
     const all = p.rows.flatMap((x) => (x.r.price_history || []).map((h) => h.amount));
     const lo = Math.min(...all), hi = Math.max(...all);
     const rows = c._ev.links
@@ -748,7 +653,7 @@
       .map(({ s }) => {
         const lp = linkPrice(s, c);
         const shop = `<span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}</span></span>`;
-        if (!lp) return `<tr><th scope="row">${shop}</th><td colspan="6" class="muted">${s.auto_check ? 'No price found on this page yet' : 'Not auto-checked and no price entered'}</td></tr>`;
+        if (!lp) return `<tr><th scope="row">${shop}</th><td colspan="6" class="muted">${s.auto_check ? 'No price found on this page yet' : 'No price yet'}</td></tr>`;
         const r = lp.r;
         const change = lp.prev && r.price_changed_at
           ? `${lp.amount < lp.prev.amount ? '↓' : '↑'} from ${money(lp.prev.amount)}<br><span class="muted small">${esc(fmtDate(r.price_changed_at))}</span>`
@@ -759,7 +664,7 @@
             ${lp.member ? `<br><span class="small">${money(lp.member)} ${esc(memberLabel(s.shop))}</span>` : ''}
             ${lp.offerEnds ? `<br><span class="muted small">${lp.offerOver ? 'offer ended' : 'offer until'} ${esc(fmtDate(lp.offerEnds))}</span>` : ''}
             ${lp.fresh ? '' : `<br><span class="muted small">as of ${esc(ago(lp.at))}</span>`}
-            <br><span class="muted small">${esc(METHOD[r.price.method] || r.price.method)}${r.price.method === 'entered by hand' ? `, ${esc(fmtDate(lp.at))}` : ''}</span></td>
+            <br><span class="muted small">${r.price.method === 'entered by hand' ? `added ${esc(fmtDate(lp.at))}` : `checked ${esc(fmtDate(lp.at))} · ${esc(METHOD[r.price.method] || r.price.method)}`}</span></td>
           <td class="num">${lp.perPiece != null ? money(lp.perPiece) : '—'}</td>
           <td class="num">${r.price_low ? `${money(r.price_low.amount)}<br><span class="muted small">${esc(fmtDate(r.price_low.at))}</span>` : '—'}</td>
           <td class="num">${r.price_high ? `${money(r.price_high.amount)}<br><span class="muted small">${esc(fmtDate(r.price_high.at))}</span>` : '—'}</td>
@@ -804,7 +709,7 @@
         <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">⚠ ${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
         ${statusPill(c)}
         <dl class="kv">
-          <div><dt>Last seen</dt><dd>${seen ? `${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''} <span class="muted">(${seen.auto ? 'stock check' : 'sighting'})</span>` : '—'}</dd></div>
+          <div><dt>Last seen</dt><dd>${seen ? `${seen.auto ? 'checked' : 'added'} ${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''}` : '—'}</dd></div>
           <div><dt>Pieces per pack</dt><dd>${pieces ?? '—'}${pieces != null && c.pieces_per_pack == null ? ' <span class="muted">(sum of flavours)</span>' : ''}</dd></div>
           <div><dt>Sizes</dt><dd>${c.sizes.length ? c.sizes.map(esc).join(' · ') : '—'}</dd></div>
           <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
@@ -995,7 +900,7 @@
 
     if (!picks.length) {
       return `<h3>Nothing fits yet</h3>
-        <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours.` : 'None of the chocolates at your shops has a known price yet. Prices appear once the stock checker runs, or when you type one in the editor.'}</p>
+        <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours.` : 'None of the chocolates at your shops has a price yet.'}</p>
         ${plan.extras.length ? `<p class="muted">Sold at your shops but no price yet: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}`;
     }
     const tile = (label, value, sub) => `<div class="tile"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
@@ -1128,7 +1033,6 @@
     const { textMatch, fuzzyUsed } = runSearch();
     const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort(SORTS[state.sort]);
 
-    renderDashboard(list);
     renderFacets(textMatch);
 
     const meta = [`Showing <b>${list.length}</b> of ${data.chocolates.length} products`];
@@ -1196,9 +1100,14 @@
       c._price = priceInfo(c);
       c._idx = buildIndex(c);
     }
-    $('#updated').textContent = data.stock_checked_at
-      ? `Stock last checked ${ago(data.stock_checked_at)} · page built ${ago(data.built_at)}.`
-      : `No stock checks have run yet · page built ${ago(data.built_at)}.`;
+    // Last updated: the newest date anything was added (a price or a sighting) or checked.
+    const added = data.chocolates.flatMap((c) => [c.last_seen, ...c.shops.map((s) => s.price_seen)])
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).map((d) => `${d}T12:00:00.000Z`);
+    const updated = [...added, data.stock_checked_at].filter(Boolean).sort().pop();
+    $('#updated').innerHTML = [
+      updated ? `Last updated <b>${esc(seenText(updated.slice(0, 10)))}</b>` : '',
+      data.stock_checked_at ? `Last checked <b>${esc(ago(data.stock_checked_at))}</b>` : '',
+    ].filter(Boolean).join('<span aria-hidden="true"> · </span>');
 
     readUrl();
 

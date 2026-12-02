@@ -161,8 +161,6 @@ date if the shop gave one. Once an offer has ended, it shows as ended.
 - **Popup:** a Prices table per link with the price, price per piece, lowest and
   highest with dates, the last change, and a price-over-time chart. Hover a step
   for its dates.
-- **Summary:** how many products have a price, what one pack of each costs at the
-  cheapest shop, and how many dropped or went up in price in the last 30 days.
 - **Sort** by cheapest or cheapest per piece. **Search** with `price:<5`,
   `price:>=2.50`, `price:2-4`, `price:drop`, `price:rise` or `price:none`. **Filter**
   by on offer, price dropped, went up, has a price, or no price yet. `price:offer`
@@ -174,9 +172,9 @@ by the piece count of a different pack.
 
 ## The page
 
-- **Summary:** counts by stock status, links checked, prices, pieces per pack known, a stock
-  status bar (click a segment to filter) and a day-by-day chart of products in stock.
-  These all follow the current search and filters.
+- **Top:** "Last updated" (the newest date anything was added or checked) and "Last
+  checked" (the last automatic stock check, once one has run). The page never says
+  how something got in, only when it was added or checked.
 - **Search:** matches every field (name, brand, flavours, sizes, shops, notes, stock
   status, sightings). Every word must match. Field filters like `shop:tesco`,
   `flavour:mint`, `status:out`, `alcohol:no`, `-shop:asda` and `"cookie dough"` work,
