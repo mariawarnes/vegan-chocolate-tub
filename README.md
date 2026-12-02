@@ -116,7 +116,9 @@ main history only contains your edits. To check everything immediately, open
 shop link now*. Each run's summary page lists what was checked and what changed.
 
 If a shop blocks automated checks, the page shows that for the link, and a dated
-*Last seen* sighting covers it.
+sighting covers it: either the *Last seen* date, or a price typed in with the date it
+was seen (`price_seen`), which counts as seen at that shop that day. A sighting
+shows the product as *Seen* for 21 days.
 
 ## Prices
 
@@ -207,7 +209,10 @@ by the piece count of a different pack.
 
 ## One-time setup
 
-1. Merge this into `main`.
+1. Merge this into `main`, or keep it as the default branch: the 3-hourly schedule
+   and the manual *Run workflow* button both use the default branch. If the Actions
+   tab is empty, turn Actions on in **Settings → Actions → General** (*Allow all
+   actions*).
 2. In the repo go to **Settings → Pages** and set *Source* to **GitHub Actions**.
 3. In **Settings → Actions → General → Workflow permissions**, choose **Read and write**
    so the checker can save its results.

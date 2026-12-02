@@ -81,6 +81,21 @@
     no_data:  { label: 'No current data', short: 'No data',  rank: 3, tone: 'none' },
   };
 
+  // The latest dated sighting: the "last seen" date typed in the editor, or a price
+  // typed with the date it was seen on a shop's page (it was listed there that day).
+  function sighting(c) {
+    const typed = c.last_seen ? { at: c.last_seen, where: c.seen_where || '' } : null;
+    const priced = c.shops.filter((s) => s.price != null && s.price_seen).map((s) => ({ at: s.price_seen, shop: s.shop }));
+    const dates = [typed?.at, ...priced.map((p) => p.at)].filter(Boolean).sort();
+    if (!dates.length) return null;
+    const at = dates.pop();
+    const where = typed && typed.at === at ? typed.where : '';
+    // Shops that had a price that day, unless the typed note already names them.
+    const shops = unique(priced.filter((p) => p.at === at).map((p) => p.shop)).filter((sh) => !where.includes(sh));
+    const list = shops.length > 1 ? `${shops.slice(0, -1).join(', ')} and ${shops.at(-1)}` : shops[0];
+    return { at, where: [where, list ? `${list} website${shops.length > 1 ? 's' : ''} (with a price)` : ''].filter(Boolean).join(' · ') };
+  }
+
   function evidence(c) {
     const links = c.shops.map((s) => ({ s, st: linkState(s) }));
     const tracked = links.filter((l) => l.s.url && l.s.auto_check);
@@ -94,13 +109,14 @@
     const lastChecked = times('checked_at').pop() || null;
     const lastInStock = times('last_in_stock_at').pop() || null;
     const firstTracked = tracked.map((l) => data.stock[l.s.url]?.history?.[0]?.at).filter(Boolean).sort()[0] || null;
-    const seenRecent = /^\d{4}-\d{2}-\d{2}$/.test(c.last_seen) && now - ms(c.last_seen) < SEEN_FOR;
+    const seen = sighting(c);
+    const seenRecent = !!seen && /^\d{4}-\d{2}-\d{2}$/.test(seen.at) && now - ms(seen.at) < SEEN_FOR;
 
     const status = inStock.length ? 'in_stock' : seenRecent ? 'seen' : out.length ? 'out' : 'no_data';
     const names = (ls) => unique(ls.map((l) => l.s.shop)).join(', ');
     let detail;
     if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
-    else if (status === 'seen') detail = `${seenText(c.last_seen)}${c.seen_where ? ` · ${c.seen_where}` : ''}`;
+    else if (status === 'seen') detail = `${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
     else if (status === 'out') detail = `${out.length} of ${plural(tracked.length, 'tracked link')} · ${lastInStock ? `last in stock ${fmtDate(lastInStock)}` : `not in stock since checks began${firstTracked ? ` ${fmtDate(firstTracked)}` : ''}`}`;
     else {
       const parts = [];
@@ -117,7 +133,7 @@
   function lastSeen(c) {
     const ev = c._ev;
     const auto = ev.lastInStock ? { at: ev.lastInStock.slice(0, 10), where: ev.links.find((l) => data.stock[l.s.url]?.last_in_stock_at === ev.lastInStock)?.s.shop, auto: true } : null;
-    const manual = c.last_seen ? { at: c.last_seen, where: c.seen_where } : null;
+    const manual = sighting(c);
     if (!auto || !manual) return auto || manual;
     return auto.at.slice(0, manual.at.length) >= manual.at ? auto : manual;
   }
