@@ -2,14 +2,15 @@ name: Wawel Mieszanka Krakowska
 brand: Wawel
 vegan: check
 contains_alcohol: "no"
-sizes: []
+sizes:
+  - 245g bag
 pieces_per_pack:
 flavours:
   - flavour: Fruit jelly
     qty:
 shops:
   - shop: Asda
-    url:
+    url: https://www.asda.com/groceries/product/eastern-european-snacks-drinks/wawel-michalki-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g/7527916
     auto_check: true
 last_seen:
 seen_where:
