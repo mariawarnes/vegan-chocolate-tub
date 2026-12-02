@@ -1,0 +1,21 @@
+name: Whitakers Orange Creams
+brand: Whitakers
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 150g box
+pieces_per_pack:
+flavours:
+  - flavour: Orange
+    qty:
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/whitakers-orange-creams/696624011
+    auto_check: true
+  - shop: Grape Tree
+    url:
+    auto_check: false
+last_seen:
+seen_where:
+notes: >-
+  Dark chocolate fondant creams, one flavour per box. The chocolate contains soya.

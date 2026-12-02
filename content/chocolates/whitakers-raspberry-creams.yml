@@ -1,0 +1,23 @@
+name: Whitakers Raspberry Creams
+brand: Whitakers
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 150g box
+pieces_per_pack:
+flavours:
+  - flavour: Raspberry
+    qty:
+shops:
+  - shop: Card Factory
+    url:
+    auto_check: false
+    price: "4.99"
+    price_seen: 2026-12-02
+  - shop: Grape Tree
+    url:
+    auto_check: false
+last_seen:
+seen_where:
+notes: >-
+  Dark chocolate fondant creams, one flavour per box. Seen in Card Factory's online search; no product link found yet. The chocolate contains soya.

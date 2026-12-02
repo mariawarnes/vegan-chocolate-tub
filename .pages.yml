@@ -93,6 +93,7 @@ content:
                 - "TK Maxx"
                 - "Poundland"
                 - "Boots"
+                - "Card Factory"
                 - "Grape Tree"
                 - "One Beyond"
           - { name: url, label: Product link (optional), type: string }

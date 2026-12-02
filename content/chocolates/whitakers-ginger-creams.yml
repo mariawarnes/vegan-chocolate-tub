@@ -1,0 +1,23 @@
+name: Whitakers Ginger Creams
+brand: Whitakers
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 150g box
+pieces_per_pack:
+flavours:
+  - flavour: Ginger
+    qty:
+shops:
+  - shop: Card Factory
+    url: https://www.cardfactory.co.uk/whitakers-ginger-creams-150g/91694.html
+    auto_check: true
+    price: "4.99"
+    price_seen: 2026-12-02
+  - shop: Grape Tree
+    url:
+    auto_check: false
+last_seen:
+seen_where:
+notes: >-
+  Dark chocolate fondant creams, one flavour per box. Dark chocolate with a fondant centre infused with ginger oil (Card Factory). The chocolate contains soya.

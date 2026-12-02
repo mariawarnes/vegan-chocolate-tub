@@ -1,0 +1,26 @@
+name: Whitakers Coffee Creams
+brand: Whitakers
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 150g box
+pieces_per_pack:
+flavours:
+  - flavour: Coffee
+    qty:
+shops:
+  - shop: Card Factory
+    url: https://www.cardfactory.co.uk/whitakers-coffee-creams-150g/89407.html
+    auto_check: true
+    price: "4.99"
+    price_seen: 2026-12-02
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/75370/whitakers-dark-chocolate-coffee-fondant-creams-150g
+    auto_check: true
+  - shop: Grape Tree
+    url:
+    auto_check: false
+last_seen:
+seen_where:
+notes: >-
+  Dark chocolate fondant creams, one flavour per box. Retailer listings mark the coffee creams as vegan. The chocolate contains soya.
