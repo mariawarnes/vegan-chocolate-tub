@@ -6,7 +6,8 @@ sizes:
   - 150g box
 pieces_per_pack:
 flavours:
-  - flavour: Peppermint
+  - flavour: Mint
+    detail: Peppermint
     qty:
 shops:
   - shop: Card Factory

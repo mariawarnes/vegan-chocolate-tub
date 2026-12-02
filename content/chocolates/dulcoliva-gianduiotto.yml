@@ -5,7 +5,8 @@ contains_alcohol: "no"
 sizes: []
 pieces_per_pack:
 flavours:
-  - flavour: Gianduja
+  - flavour: Nut
+    detail: Gianduja
     qty:
 shops:
   - shop: TK Maxx

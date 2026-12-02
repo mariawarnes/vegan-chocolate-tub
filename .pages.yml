@@ -17,6 +17,20 @@ content:
         fields:
           - { name: name, label: Shop name (same as on the chocolates), type: string }
           - { name: website, label: Website, type: string }
+  - name: flavours
+    label: Flavours
+    type: file
+    path: content/flavours.yml
+    format: yaml
+    fields:
+      - name: flavours
+        label: Flavours
+        description: Every chocolate picks from this list, so the same flavour adds up across products. To add one, add it here and to the flavour options in .pages.yml.
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Flavour, type: string }
+          - { name: icon, label: Icon (one emoji, optional), type: string }
   - name: chocolates
     label: Chocolates
     type: collection
@@ -64,11 +78,33 @@ content:
         type: number
       - name: flavours
         label: Flavours
-        description: Flavours in one pack, with how many of each (leave the number blank if you don't know).
+        description: Flavours in one pack, with how many of each (leave the number blank if you don't know). Pick from the shared list; put the product's own name for it in Detail.
         type: object
         list: true
         fields:
-          - { name: flavour, label: Flavour, type: string }
+          - name: flavour
+            label: Flavour
+            type: select
+            options:
+              values:
+                - "Chocolate"
+                - "Mint"
+                - "Orange"
+                - "Lemon"
+                - "Pineapple"
+                - "Strawberry"
+                - "Raspberry"
+                - "Cherry"
+                - "Caramel"
+                - "Coffee"
+                - "Nut"
+                - "Peanut"
+                - "Marzipan"
+                - "Ginger"
+                - "Rose & violet"
+                - "Cookie"
+                - "Liqueur"
+          - { name: detail, label: "Detail (the product's own name, e.g. Caramel Haze)", type: string }
           - { name: qty, label: Quantity per pack, type: number }
       - name: shops
         label: Shops

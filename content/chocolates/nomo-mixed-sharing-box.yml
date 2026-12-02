@@ -6,13 +6,15 @@ sizes:
   - 140g box
 pieces_per_pack: 12
 flavours:
-  - flavour: Creamy choc
+  - flavour: Chocolate
+    detail: Creamy choc
     qty: 3
   - flavour: Caramel
     qty: 3
   - flavour: Mint
     qty: 3
-  - flavour: Orange crunch
+  - flavour: Orange
+    detail: Orange crunch
     qty: 3
 shops:
   - shop: Holland & Barrett

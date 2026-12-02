@@ -6,7 +6,8 @@ sizes:
   - 5 x 25g
 pieces_per_pack: 5
 flavours:
-  - flavour: Peanut nougat
+  - flavour: Peanut
+    detail: Peanut nougat
     qty: 5
 shops:
   - shop: Asda

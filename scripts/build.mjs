@@ -6,7 +6,7 @@
 import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { ROOT, loadChocolates, loadAvailability, loadShops, mergePrice } from './lib.mjs';
+import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice } from './lib.mjs';
 
 const OUT = path.join(ROOT, '_site');
 
@@ -43,7 +43,10 @@ async function build() {
 
   // Only publish what the page needs for each link.
   const stock = {};
+  const flavours = await loadFlavours();
+  const flavourNames = new Set(flavours.map((f) => f.name));
   for (const c of chocolates) {
+    for (const f of c.flavours) if (!flavourNames.has(f.flavour)) console.warn(`${c.id}: flavour "${f.flavour}" isn't in content/flavours.yml.`);
     for (const s of c.shops) {
       const r = (s.url && s.auto_check && links[s.url]) || null;
       const prices = mergePrice(r, s);
@@ -82,7 +85,7 @@ async function build() {
 
   await writeFile(
     path.join(OUT, 'data.json'),
-    JSON.stringify({ built_at: new Date().toISOString(), stock_checked_at: generated_at || null, chocolates, stock, shops }, null, 1),
+    JSON.stringify({ built_at: new Date().toISOString(), stock_checked_at: generated_at || null, chocolates, stock, shops, flavours }, null, 1),
   );
   console.log(
     `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock or price data, ${Object.keys(icons).length} shop icons).`,

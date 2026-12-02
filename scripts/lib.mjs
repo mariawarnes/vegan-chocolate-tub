@@ -79,7 +79,8 @@ export function normaliseChocolate(raw, id) {
       .map((f) => (typeof f === 'string' ? { flavour: f } : f || {}))
       .map((f) => {
         const qty = Number(f.qty);
-        return { flavour: text(f.flavour), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null };
+        // flavour is one of content/flavours.yml; detail is the product's own name for it.
+        return { flavour: text(f.flavour), detail: text(f.detail), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null };
       })
       .filter((f) => f.flavour),
     shops: list(raw.shops)
@@ -159,6 +160,18 @@ export async function loadChocolates() {
 }
 
 export const SHOPS_FILE = path.join(ROOT, 'content', 'shops.yml');
+export const FLAVOURS_FILE = path.join(ROOT, 'content', 'flavours.yml');
+
+/** The shared flavour list, in order: [{ name, icon }]. */
+export async function loadFlavours() {
+  try {
+    const raw = yaml.load(await readFile(FLAVOURS_FILE, 'utf8')) || {};
+    return list(raw.flavours).map((f) => ({ name: text(f?.name), icon: text(f?.icon) })).filter((f) => f.name);
+  } catch (err) {
+    console.warn(`Couldn't read flavours.yml: ${err.message}`);
+    return [];
+  }
+}
 
 /** Shop name → bare domain, from content/shops.yml plus any product links. */
 export async function loadShops(chocolates = []) {

@@ -6,9 +6,11 @@ sizes:
   - 240g box
 pieces_per_pack: 24
 flavours:
-  - flavour: Classic gianduja
+  - flavour: Nut
+    detail: Classic gianduja
     qty:
-  - flavour: Dark gianduja
+  - flavour: Nut
+    detail: Dark gianduja
     qty:
 shops:
   - shop: Waitrose

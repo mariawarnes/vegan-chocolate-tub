@@ -6,7 +6,8 @@ sizes:
   - 180g box
 pieces_per_pack:
 flavours:
-  - flavour: Hazelnut praline
+  - flavour: Nut
+    detail: Hazelnut praline
     qty:
 shops:
   - shop: Holland & Barrett

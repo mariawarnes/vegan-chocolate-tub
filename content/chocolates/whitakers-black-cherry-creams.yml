@@ -1,4 +1,4 @@
-name: Whitakers Black cherry Creams
+name: Whitakers Black Cherry Creams
 brand: Whitakers
 vegan: certified
 contains_alcohol: "no"
@@ -6,7 +6,8 @@ sizes:
   - 150g box
 pieces_per_pack:
 flavours:
-  - flavour: Black cherry
+  - flavour: Cherry
+    detail: Black cherry
     qty:
 shops:
   - shop: Grape Tree

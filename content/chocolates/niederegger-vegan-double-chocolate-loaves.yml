@@ -6,7 +6,8 @@ sizes:
   - 100g
 pieces_per_pack: 8
 flavours:
-  - flavour: Double chocolate
+  - flavour: Chocolate
+    detail: Double chocolate
     qty: 8
 shops:
   - shop: Lakeland

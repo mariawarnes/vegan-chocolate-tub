@@ -7,7 +7,8 @@ sizes:
   - Sharing box
 pieces_per_pack:
 flavours:
-  - flavour: Nutty choc
+  - flavour: Nut
+    detail: Nutty choc
     qty: 2
 shops:
   - shop: Holland & Barrett

@@ -230,15 +230,35 @@
     return `<span class="shop-icon ${size} ${st ? `tone-${st.tone}` : ''}" title="${esc(title)}" aria-label="${esc(title)}">${face}${st ? `<span class="glyph" aria-hidden="true">${st.glyph}</span>` : ''}</span>`;
   }
 
-  // Specific flavour words only; anything else is shown as plain text.
-  const FLAVOUR_EMOJI = [
-    [/coconut/, '🥥'], [/cookie/, '🍪'], [/caramel|toffee|fudge/, '🍮'], [/mint/, '🌿'], [/orange/, '🍊'],
-    [/coffee|espresso|mocha/, '☕'], [/strawberr|raspberr/, '🍓'], [/cherr/, '🍒'], [/peanut/, '🥜'],
-    [/hazelnut|gianduja|almond|marzipan|nutty|praline/, '🌰'], [/rose|violet/, '🌹'],
-  ];
-  const flavourEmoji = (name) => (FLAVOUR_EMOJI.find(([re]) => re.test(name.toLowerCase())) || [])[1] || '';
-  const flavourChip = (f) =>
-    `<span class="fchip">${flavourEmoji(f.flavour) ? `<span aria-hidden="true">${flavourEmoji(f.flavour)}</span>` : ''}${esc(f.flavour)}${f.qty != null ? `<b>×${f.qty}</b>` : ''}</span>`;
+  // Flavours come from the shared list in content/flavours.yml, so the same
+  // flavour adds up across products. "detail" is the product's own name for it.
+  let FLAVOUR_ICON = {};
+  let FLAVOUR_ORDER = [];
+  const flavourIcon = (name) => FLAVOUR_ICON[name] || '';
+  const flavourText = (f) => (f.detail ? `${f.flavour} (${f.detail})` : f.flavour);
+  const byFlavourOrder = (a, b) => {
+    const i = FLAVOUR_ORDER.indexOf(a), j = FLAVOUR_ORDER.indexOf(b);
+    return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || a.localeCompare(b);
+  };
+  // One product's flavours grouped by shared flavour: qty adds up when every entry has one.
+  function flavourStack(c) {
+    if (c._stack) return c._stack;
+    const m = new Map();
+    for (const f of c.flavours) {
+      if (!m.has(f.flavour)) m.set(f.flavour, { name: f.flavour, qty: 0, known: true, details: [] });
+      const g = m.get(f.flavour);
+      if (f.qty == null) g.known = false;
+      else g.qty += f.qty;
+      if (f.detail) g.details.push(f.detail);
+    }
+    for (const g of m.values()) if (!g.known) g.qty = null;
+    return (c._stack = new Map([...m.entries()].sort((a, b) => byFlavourOrder(a[0], b[0]))));
+  }
+  const flavourBadge = (name, extra = '') => {
+    const icon = flavourIcon(name);
+    return icon ? `<span class="ficon" title="${esc(name + extra)}" aria-label="${esc(name)}">${icon}</span>` : `<span class="ftext" title="${esc(name + extra)}">${esc(name)}</span>`;
+  };
+  const stackText = (c) => [...flavourStack(c).values()].map((g) => `${g.name}${g.qty != null ? ` ×${g.qty}` : ''}`).join(', ');
 
   // ---------------------------------------------------------------------------
   // Search
@@ -254,7 +274,7 @@
     const fields = {
       name: [c.name],
       brand: [c.brand],
-      flavour: c.flavours.map((f) => f.flavour),
+      flavour: c.flavours.flatMap((f) => [f.flavour, f.detail]),
       size: [...c.sizes, ...c.shops.map((s) => s.size), c.pieces_per_pack ? `${c.pieces_per_pack} pieces` : ''],
       shop: c.shops.flatMap((s) => [s.shop, initials(s.shop || ''), data.shops[s.shop]?.domain || '', host(s.url)]),
       status: [STATUS[ev.status].label, STATUS[ev.status].short],
@@ -360,12 +380,11 @@
   // ---------------------------------------------------------------------------
   // Facets (filter chips with live counts)
   // ---------------------------------------------------------------------------
-  const flavourNames = {};
   const PRICE_FACET = { offer: 'On offer', drop: `Dropped, last ${HISTORY_DAYS}d`, rise: `Went up, last ${HISTORY_DAYS}d`, priced: 'Has a price', unpriced: 'No price yet' };
   const FACETS = [
     { key: 'status', label: 'Stock', values: (c) => [c._ev.status], name: (v) => STATUS[v].short, order: Object.keys(STATUS) },
     { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
-    { key: 'flavour', label: 'Flavour', values: (c) => unique(c.flavours.map((f) => f.flavour.toLowerCase())), name: (v) => flavourNames[v] || v },
+    { key: 'flavour', label: 'Flavour', values: (c) => [...flavourStack(c).keys()], sortBy: byFlavourOrder, icon: 'flavour' },
     { key: 'brand', label: 'Brand', values: (c) => (c.brand ? [c.brand] : []) },
     { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
     {
@@ -518,12 +537,14 @@
       const label = (v) => (f.name ? f.name(v) : v);
       const values = f.order
         ? f.order.filter((v) => counts.has(v))
-        : [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || String(label(a)).localeCompare(label(b)));
+        : f.sortBy
+          ? [...counts.keys()].sort(f.sortBy)
+          : [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || String(label(a)).localeCompare(label(b)));
       const chips = values
         .map((v) => {
           const on = state.filters[f.key].has(v);
           const n = counts.get(v);
-          return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-facet="${f.key}" data-value="${esc(v)}" aria-pressed="${on}" ${!n && !on ? 'disabled' : ''}>${f.icon ? shopIcon(v, null, 'tiny') : ''}${esc(label(v))}<span class="n">${n}</span></button>`;
+          return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-facet="${f.key}" data-value="${esc(v)}" aria-pressed="${on}" ${!n && !on ? 'disabled' : ''}>${f.icon === 'flavour' ? (flavourIcon(v) ? `<span aria-hidden="true">${flavourIcon(v)}</span>` : '') : f.icon ? shopIcon(v, null, 'tiny') : ''}${esc(label(v))}<span class="n">${n}</span></button>`;
         })
         .join('');
       return `<div class="facet"><span class="facet-label">${f.label}</span><div class="facet-chips">${chips}</div></div>`;
@@ -559,10 +580,9 @@
     const price = p.best
       ? `<span class="mini-price">${p.varies ? '<small>from</small> ' : ''}<b>${money(p.best.amount, p.best.currency)}</b>${p.best.was && p.best.fresh ? ` <s class="was">${money(p.best.was)}</s>` : ''}</span>`
       : '';
-    const icons = unique(c.flavours.map((f) => flavourEmoji(f.flavour)).filter(Boolean));
-    const names = c.flavours.map((f) => f.flavour).join(', ');
-    const flav = c.flavours.length
-      ? `<span class="mini-flavours" title="${esc(names)}">${icons.map((e) => `<span aria-hidden="true">${e}</span>`).join('')}<span class="muted">${plural(c.flavours.length, 'flavour')}</span></span>`
+    const stack = [...flavourStack(c).values()];
+    const flav = stack.length
+      ? `<span class="mini-flavours">${stack.map((g) => flavourBadge(g.name, `${g.qty != null ? ` ×${g.qty}` : ''}${g.details.length ? `: ${g.details.join(', ')}` : ''}`)).join('')}</span>`
       : '';
     return `<button type="button" class="card compact mini" data-id="${esc(c.id)}" style="--foil:${FOILS[i % FOILS.length]}" aria-haspopup="dialog">
       <span class="card-body">
@@ -591,7 +611,7 @@
             <td class="num">${c._price.best ? `${money(c._price.best.amount)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''}${c._price.drop ? ' ↓' : c._price.rise ? ' ↑' : ''}<br><span class="muted">${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : `, ${esc(ago(c._price.best.at))}`}</span>` : '—'}</td>
             <td class="num">${c._price.perPiece != null ? money(c._price.perPiece) : '—'}</td>
             <td class="num">${piecesOf(c) ?? '—'}</td>
-            <td>${c.flavours.length ? c.flavours.map((f) => `${esc(f.flavour)}${f.qty != null ? ` ×${f.qty}` : ''}`).join(', ') : '—'}</td>
+            <td>${c.flavours.length ? esc(stackText(c)) : '—'}</td>
             <td>${VEGAN[c.vegan].short}</td>
             <td>${ALCOHOL[c.contains_alcohol].short}</td>
           </tr>`;
@@ -767,8 +787,8 @@
         <section>
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
-            ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr><td>${flavourEmoji(f.flavour) ? `${flavourEmoji(f.flavour)} ` : ''}${esc(f.flavour)}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
+            ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
+                .map((f) => `<tr><td>${flavourIcon(f.flavour) ? `${flavourIcon(f.flavour)} ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>
@@ -799,48 +819,25 @@
   // ---------------------------------------------------------------------------
   // Build your own box: pick shops, a budget and flavours
   // ---------------------------------------------------------------------------
-  // Flavour groups only gather flavours whose names contain these words.
-  const FAMILIES = [
-    { key: 'mint', label: 'Mint', re: /mint/ },
-    { key: 'orange', label: 'Orange', re: /orange/ },
-    { key: 'caramel', label: 'Caramel & toffee', re: /caramel|toffee|fudge/ },
-    { key: 'coffee', label: 'Coffee', re: /coffee|espresso|mocha/ },
-    { key: 'cherry', label: 'Cherry', re: /cherr/ },
-    { key: 'berry', label: 'Raspberry & strawberry', re: /raspberr|strawberr/ },
-    { key: 'nut', label: 'Nutty & praline', re: /nut|gianduj|praline|almond/ },
-    { key: 'marzipan', label: 'Marzipan', re: /marzipan/ },
-    { key: 'coconut', label: 'Coconut', re: /coconut/ },
-    { key: 'chocolate', label: 'Plain chocolate', re: /^(dark |double |creamy )?choc(olate)?$/ },
-  ];
-  const LIQUEUR = { key: 'liqueur', label: 'Liqueurs & cocktails' };
-
-  function flavourTags(c) {
-    if (c._tags) return c._tags;
-    const tags = new Map(); // key -> flavour names behind it
-    const add = (k, n) => { if (!tags.has(k)) tags.set(k, new Set()); tags.get(k).add(n); };
-    for (const f of c.flavours) {
-      const n = f.flavour.toLowerCase();
-      if (c.contains_alcohol !== 'no') { add(LIQUEUR.key, f.flavour); continue; }
-      const fams = FAMILIES.filter((x) => x.re.test(n));
-      if (fams.length) fams.forEach((x) => add(x.key, f.flavour));
-      else add(`f:${n}`, f.flavour);
-    }
-    if (c.contains_alcohol !== 'no' && !c.flavours.length) add(LIQUEUR.key, 'liqueur');
-    return (c._tags = tags);
-  }
+  // The box works on the shared flavours, so pieces of the same flavour add up.
+  const flavourTags = (c) => flavourStack(c);
   function flavourOptions() {
-    const opts = new Map();
-    for (const c of data.chocolates) {
-      for (const [k, names] of flavourTags(c)) {
-        const fam = FAMILIES.find((x) => x.key === k) || (k === LIQUEUR.key ? LIQUEUR : null);
-        if (!opts.has(k)) opts.set(k, { key: k, label: fam ? fam.label : [...names][0], fam: !!fam, names: new Set(), products: 0 });
-        const o = opts.get(k);
-        names.forEach((n) => o.names.add(n));
-        o.products++;
-      }
+    const count = new Map();
+    for (const c of data.chocolates) for (const g of flavourStack(c).keys()) count.set(g, (count.get(g) || 0) + 1);
+    return [...count.keys()].sort(byFlavourOrder).map((k) => ({ key: k, label: k, products: count.get(k) }));
+  }
+  // Pieces of each flavour in the pack this pick buys (null when unknown).
+  function pickFlavours(x) {
+    const stack = flavourStack(x.c);
+    const base = piecesOf(x.c);
+    const out = new Map();
+    for (const g of stack.values()) {
+      let n = null;
+      if (stack.size === 1) n = x.pieces ?? null;
+      else if (g.qty != null && (x.s.pieces == null || x.s.pieces === base)) n = g.qty;
+      out.set(g.name, n);
     }
-    const order = [...FAMILIES.map((f) => f.key), LIQUEUR.key];
-    return [...opts.values()].sort((a, b) => (a.fam !== b.fam ? (a.fam ? -1 : 1) : a.fam ? order.indexOf(a.key) - order.indexOf(b.key) : a.label.localeCompare(b.label)));
+    return out;
   }
 
   const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, loyalty: false, excluded: [] };
@@ -895,7 +892,6 @@
       x.tags.forEach((_, k) => covered.add(k));
     }
     const missing = [...wanted].filter((k) => !covered.has(k)).map((k) => {
-      const opt = flavourOptions().find((o) => o.key === k);
       const options = priced.filter((x) => x.tags.has(k) && !box.excluded.includes(x.c.id)).sort((a, b) => a.price - b.price);
       const noPrice = unpriced.filter((u) => flavourTags(u.c).has(k));
       const why = options.length
@@ -903,7 +899,7 @@
         : noPrice.length
           ? `${noPrice.map((u) => u.c.name).join(', ')} ${noPrice.length === 1 ? 'has' : 'have'} no price yet`
           : 'not sold at your shops';
-      return { label: opt?.label || k, why };
+      return { label: k, why };
     });
     const extras = unpriced.filter((u) => !wanted.size || [...flavourTags(u.c).keys()].some((k) => wanted.has(k)));
     return { picks, left, missing, extras, pricedCount: priced.length };
@@ -935,11 +931,10 @@
       const chosen = new Set(box.flavours);
       const chips = flavourOptions().map((o) => {
         const on = chosen.has(o.key);
-        const tip = o.fam ? [...o.names].join(', ') : '';
-        return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-box-flavour="${esc(o.key)}" aria-pressed="${on}" ${tip ? `title="${esc(tip)}"` : ''}>${esc(o.label)}<span class="n">${o.products}</span></button>`;
+        return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-box-flavour="${esc(o.key)}" aria-pressed="${on}">${flavourIcon(o.key) ? `<span aria-hidden="true">${flavourIcon(o.key)}</span>` : ''}${esc(o.label)}<span class="n">${o.products}</span></button>`;
       }).join('');
       return `<h3>Which flavours?</h3>
-        <p class="muted">Pick the ones you like. Pick none for any flavour. Groups only include flavours with that word in their name (hover to see which).</p>
+        <p class="muted">Pick the ones you like, or none for any flavour. The numbers are how many chocolates have that flavour.</p>
         <div class="facet-chips">${chips}</div>
         <label class="check"><input type="checkbox" id="box-noalcohol" ${box.noAlcohol ? 'checked' : ''}> Leave out chocolates with alcohol</label>
         <label class="check"><input type="checkbox" id="box-vegan" ${box.veganOnly ? 'checked' : ''}> Only ones labelled vegan</label>`;
@@ -954,7 +949,22 @@
     const knownPieces = picks.filter((x) => x.pieces);
     const pieces = knownPieces.reduce((n, x) => n + x.pieces, 0);
     const unknownPieces = picks.length - knownPieces.length;
-    const flavours = unique(picks.flatMap((x) => x.c.flavours.map((f) => f.flavour)));
+    // Pieces per flavour across the whole box.
+    const stacked = new Map();
+    for (const x of picks) {
+      for (const [g, n] of pickFlavours(x)) {
+        if (!stacked.has(g)) stacked.set(g, { pieces: 0, unknown: 0, packs: 0 });
+        const t = stacked.get(g);
+        t.packs++;
+        if (n == null) t.unknown++;
+        else t.pieces += n;
+      }
+    }
+    const flavours = [...stacked.keys()].sort(byFlavourOrder);
+    const flavourRows = flavours.map((g) => {
+      const t = stacked.get(g);
+      return `<li>${flavourIcon(g) ? `<span aria-hidden="true">${flavourIcon(g)}</span>` : ''}<span>${esc(g)}</span><b>${t.pieces || (t.unknown ? '?' : 0)}</b>${t.unknown && t.pieces ? `<span class="muted small">+ ${plural(t.unknown, 'pack')} unknown</span>` : ''}</li>`;
+    }).join('');
     const byShop = new Map();
     for (const x of picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
 
@@ -970,6 +980,8 @@
         ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count')}
         ${tile('Flavours', flavours.length, `from ${plural(picks.length, 'chocolate')}`)}
       </div>
+      <h3>Flavours in your box</h3>
+      <ul class="flavour-stack">${flavourRows}</ul>
       ${plan.missing.length ? `<p class="box-note">Couldn't fit: ${plan.missing.map((m) => `<b>${esc(m.label)}</b> (${esc(m.why)})`).join('; ')}.</p>` : ''}
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
@@ -977,7 +989,7 @@
           <ul>${xs.map((x) => `<li>
             <div class="box-item">
               <span><button type="button" class="linkish" data-open="${esc(x.c.id)}">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
-              <span class="small muted">${x.pieces ? `${x.pieces} pieces` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(x.c.flavours.map((f) => f.flavour).join(', '))}` : ''}${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
+              <span class="small muted">${x.pieces ? `${x.pieces} pieces` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
             </div>
             <span class="box-price"><b>${money(x.price)}</b>${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was">${money(x.lp.was)}</s>` : ''}</span>
             <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="Open at ${esc(shop)}">↗</a>` : ''}<button type="button" class="clear" data-box-swap="${esc(x.c.id)}">Swap out</button></span>
@@ -1009,6 +1021,8 @@
 
   function initBox() {
     const dlg = $('#box');
+    // Drop remembered flavours that are no longer on the shared list.
+    box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
     const open = () => { box.step = 0; box.excluded = []; renderBox(); if (!dlg.open) dlg.showModal(); };
     $$('[data-open-box]').forEach((b) => b.addEventListener('click', open));
     $('#box-close').addEventListener('click', () => dlg.close());
@@ -1137,6 +1151,9 @@
       const res = await fetch('data.json', { cache: 'no-cache' });
       data = await res.json();
       data.shops ||= {};
+      data.flavours ||= [];
+      FLAVOUR_ORDER = data.flavours.map((f) => f.name);
+      FLAVOUR_ICON = Object.fromEntries(data.flavours.filter((f) => f.icon).map((f) => [f.name, f.icon]));
     } catch {
       $('#list').innerHTML = '<p class="empty">Couldn’t load the chocolate list. Try refreshing.</p>';
       return;
@@ -1145,7 +1162,6 @@
       c._ev = evidence(c);
       c._price = priceInfo(c);
       c._idx = buildIndex(c);
-      for (const f of c.flavours) flavourNames[f.flavour.toLowerCase()] ||= f.flavour;
     }
     $('#updated').textContent = data.stock_checked_at
       ? `Stock last checked ${ago(data.stock_checked_at)} · page built ${ago(data.built_at)}.`

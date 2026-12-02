@@ -6,15 +6,20 @@ sizes:
   - 185g
 pieces_per_pack: 16
 flavours:
-  - flavour: Label 5
+  - flavour: Liqueur
+    detail: Label 5
     qty:
-  - flavour: St-Rémy XO
+  - flavour: Liqueur
+    detail: St-Rémy XO
     qty:
-  - flavour: Harvey's Bristol Cream
+  - flavour: Liqueur
+    detail: Harvey's Bristol Cream
     qty:
-  - flavour: Irish Cream
+  - flavour: Liqueur
+    detail: Irish Cream
     qty:
-  - flavour: Cointreau
+  - flavour: Liqueur
+    detail: Cointreau
     qty:
 shops:
   - shop: Ocado

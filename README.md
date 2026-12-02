@@ -17,7 +17,8 @@ sizes:
   - 200g carton (11 pieces)
 pieces_per_pack: 11         # individually wrapped pieces in one pack (blank if unknown)
 flavours:
-  - flavour: Mint
+  - flavour: Mint           # from content/flavours.yml
+    detail:                 # the product's own name for it, if different
     qty: 11                 # how many of this flavour per pack (blank if unknown)
 shops:
   - shop: Tesco
@@ -27,6 +28,22 @@ last_seen: 2025-12          # optional sighting: 2025-12-03, 2025-12 or just 202
 seen_where: Tesco Extra
 notes: Registered with The Vegan Society.
 ```
+
+Flavours come from one shared list in [`content/flavours.yml`](content/flavours.yml)
+(Mint, Caramel, Orange, Nut, Liqueur…, each with an optional icon). Every chocolate
+picks from it, so the same flavour adds up across products, for example "Mint: 48
+pieces" in a box. The product's own name for a flavour goes in `detail`:
+
+```yaml
+flavours:
+  - flavour: Caramel
+    detail: Caramel Haze
+    qty: 5
+```
+
+In the editor the flavour is a dropdown of that list. To add a flavour, add it to
+`content/flavours.yml` and to the flavour options in `.pages.yml` (`npm test` checks
+they match).
 
 Shops are listed in [`content/shops.yml`](content/shops.yml) with their website.
 The list is major shops only: supermarkets, high street chains and Ocado. In the

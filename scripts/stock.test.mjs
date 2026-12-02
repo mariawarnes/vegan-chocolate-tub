@@ -94,7 +94,7 @@ test('normalises loosely-written chocolate files', () => {
   );
   assert.equal(c.contains_alcohol, 'no');
   assert.deepEqual(c.sizes, ['100g']);
-  assert.deepEqual(c.flavours, [{ flavour: 'Mint', qty: null }, { flavour: 'Orange', qty: 3 }]);
+  assert.deepEqual(c.flavours, [{ flavour: 'Mint', detail: '', qty: null }, { flavour: 'Orange', detail: '', qty: 3 }]);
   assert.equal(c.shops[0].url, '');
   assert.equal(c.pieces_per_pack, null);
   assert.equal(normaliseChocolate({ pieces_per_pack: '14' }, 'y').pieces_per_pack, 14);
@@ -197,4 +197,15 @@ test('a price typed in the editor joins the automatic ones', async () => {
   assert.equal(both.price_low.amount, 6);
   // no date, no price
   assert.equal(mergePrice(null, { ...shop, price_seen: '' }).price, null);
+});
+
+test('every chocolate flavour is from the shared flavour list, and the editor offers exactly that list', async () => {
+  const { loadChocolates, loadFlavours } = await import('./lib.mjs');
+  const { readFile } = await import('node:fs/promises');
+  const yaml = (await import('js-yaml')).default;
+  const names = (await loadFlavours()).map((f) => f.name);
+  for (const c of await loadChocolates()) for (const f of c.flavours) assert.ok(names.includes(f.flavour), `${c.id}: "${f.flavour}" is not in content/flavours.yml`);
+  const cms = yaml.load(await readFile(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields.find((f) => f.name === 'flavour');
+  assert.deepEqual(field.options.values, names);
 });

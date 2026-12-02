@@ -1,4 +1,4 @@
-name: Whitakers Salted caramel Creams
+name: Whitakers Salted Caramel Creams
 brand: Whitakers
 vegan: check
 contains_alcohol: "no"
@@ -6,7 +6,8 @@ sizes:
   - 150g box
 pieces_per_pack:
 flavours:
-  - flavour: Salted caramel
+  - flavour: Caramel
+    detail: Salted caramel
     qty:
 shops:
   - shop: Card Factory

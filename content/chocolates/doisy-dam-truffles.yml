@@ -6,7 +6,8 @@ sizes:
   - 144g box
 pieces_per_pack:
 flavours:
-  - flavour: Dark chocolate
+  - flavour: Chocolate
+    detail: Dark chocolate
     qty:
 shops:
   - shop: Holland & Barrett

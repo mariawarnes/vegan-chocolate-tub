@@ -6,7 +6,8 @@ sizes:
   - 135g pouch
 pieces_per_pack:
 flavours:
-  - flavour: Raspberry & coconut
+  - flavour: Raspberry
+    detail: Raspberry & coconut
     qty:
 shops:
   - shop: One Beyond

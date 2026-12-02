@@ -6,17 +6,23 @@ sizes:
   - 125g box
 pieces_per_pack: 8
 flavours:
-  - flavour: Espresso 43 with vodka
+  - flavour: Liqueur
+    detail: Espresso 43 with vodka
     qty:
-  - flavour: Cosmopolitan with vodka (Cointreau)
+  - flavour: Liqueur
+    detail: Cosmopolitan with vodka (Cointreau)
     qty:
-  - flavour: Mojito (Mount Gay rum)
+  - flavour: Liqueur
+    detail: Mojito (Mount Gay rum)
     qty:
-  - flavour: Piña colada (Malibu)
+  - flavour: Liqueur
+    detail: Piña colada (Malibu)
     qty:
-  - flavour: Vodka mule (Sobieski)
+  - flavour: Liqueur
+    detail: Vodka mule (Sobieski)
     qty:
-  - flavour: Lemon drop (Danzka vodka)
+  - flavour: Liqueur
+    detail: Lemon drop (Danzka vodka)
     qty:
 shops:
   - shop: Ocado

@@ -1,0 +1,38 @@
+# The flavours a chocolate can have. Every chocolate uses these names, so the
+# same flavour adds up across products (for example "Mint: 48 pieces" in a box).
+# The icon is optional; a flavour without one shows its name.
+flavours:
+  - name: Chocolate
+    icon: 🍫
+  - name: Mint
+    icon: 🌿
+  - name: Orange
+    icon: 🍊
+  - name: Lemon
+    icon: 🍋
+  - name: Pineapple
+    icon: 🍍
+  - name: Strawberry
+    icon: 🍓
+  - name: Raspberry
+    icon:
+  - name: Cherry
+    icon: 🍒
+  - name: Caramel
+    icon: 🍮
+  - name: Coffee
+    icon: ☕
+  - name: Nut
+    icon: 🌰
+  - name: Peanut
+    icon: 🥜
+  - name: Marzipan
+    icon:
+  - name: Ginger
+    icon:
+  - name: Rose & violet
+    icon: 🌹
+  - name: Cookie
+    icon: 🍪
+  - name: Liqueur
+    icon: 🍸

@@ -6,7 +6,8 @@ sizes:
   - 135g tin
 pieces_per_pack:
 flavours:
-  - flavour: Caramel Haze
+  - flavour: Caramel
+    detail: Caramel Haze
     qty:
 shops:
   - shop: Boots
