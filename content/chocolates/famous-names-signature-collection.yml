@@ -1,0 +1,37 @@
+name: Famous Names Signature Collection Liqueurs
+brand: Famous Names
+vegan: check
+contains_alcohol: "yes"
+sizes:
+  - 185g
+pieces_per_pack: 16
+flavours:
+  - flavour: Label 5
+    qty:
+  - flavour: St-Rémy XO
+    qty:
+  - flavour: Harvey's Bristol Cream
+    qty:
+  - flavour: Irish Cream
+    qty:
+  - flavour: Cointreau
+    qty:
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/famous-names-signature-collection-liqueurs/21550011
+    auto_check: true
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/297061478
+    auto_check: true
+  - shop: Morrisons
+    url: https://groceries.morrisons.com/products/famous-names-signature-chocolate-liqueurs-collection-185g/109316551
+    auto_check: true
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/famous-names-signature-liqueur-collection/030034-14657-14658
+    auto_check: true
+last_seen:
+seen_where:
+notes: >-
+  Dark chocolates with liqueur centres. Ocado labels it vegetarian, not vegan. The
+  fillings listed are the ones Ocado names; there may be more. Your original list:
+  the Irish cream ones might not be vegan (not confirmed).

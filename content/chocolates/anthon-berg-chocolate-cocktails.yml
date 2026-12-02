@@ -1,0 +1,16 @@
+name: Anthon Berg Chocolate Cocktails
+brand: Anthon Berg
+vegan: check
+contains_alcohol: "yes"
+sizes: []
+pieces_per_pack:
+flavours: []
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/anthon-berg-chocolate-cocktails/698996011
+    auto_check: true
+last_seen:
+seen_where:
+notes: >-
+  Your original list: only the Irish cream liqueur chocolates might not be vegan
+  (not confirmed). The flavours in Ocado's box aren't confirmed yet.
