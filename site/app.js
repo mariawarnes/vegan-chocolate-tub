@@ -840,10 +840,12 @@
     return out;
   }
 
-  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, loyalty: false, excluded: [] };
+  // quantity: how many chocolates (pieces) you want; counts: packs you set by hand.
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, quantity: null, flavours: [], noAlcohol: false, veganOnly: false, loyalty: false, excluded: [], counts: {} };
   const box = { ...BOX_DEFAULTS };
-  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, excluded: [] }); } catch { /* no storage */ }
-  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, excluded: [] })); } catch { /* no storage */ } };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, excluded: [], counts: {} }); } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, excluded: [], counts: {} })); } catch { /* no storage */ } };
+  let lastPlan = null;
   const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
 
   // Each product's cheapest pack at the chosen shops, skipping links that are out of stock.
@@ -870,27 +872,42 @@
     return { priced, unpriced };
   }
 
-  // Fill the box: first packs that add a flavour you asked for, then the most
-  // pieces for your money. One pack of each product.
+  // Fill the box: first one pack of each chocolate, packs that add a flavour you
+  // asked for first, then the most pieces for the money. If you asked for a number
+  // of chocolates and one of each isn't enough, add more packs, spreading them
+  // across the chocolates already in the box. Packs you set by hand win.
   function planBox() {
     const { priced, unpriced } = boxCandidates();
     const wanted = new Set(box.flavours);
+    const target = box.quantity > 0 ? box.quantity : null;
     const matches = (x) => !wanted.size || [...x.tags.keys()].some((k) => wanted.has(k));
     const pool = priced.filter((x) => matches(x) && !box.excluded.includes(x.c.id));
     const picks = [];
     const covered = new Set();
+    const pieces = () => picks.reduce((n, x) => n + (x.pieces || 0) * x.count, 0);
+    const reached = () => target && pieces() >= target;
+    const value = (x) => (x.pieces || 0) / x.price;
     let left = box.budget;
     for (;;) {
-      const fit = pool.filter((x) => !picks.includes(x) && x.price <= left + 1e-9);
+      if (reached()) break;
+      const fit = pool.filter((x) => !picks.some((p) => p.c === x.c) && x.price <= left + 1e-9);
       if (!fit.length) break;
       const adds = (x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !covered.has(k)).length;
-      const value = (x) => (x.pieces || 0) / x.price;
       fit.sort((a, b) => adds(b) - adds(a) || value(b) - value(a) || a.price - b.price);
-      const x = fit[0];
+      const x = { ...fit[0], count: 1 };
       picks.push(x);
       left -= x.price;
       x.tags.forEach((_, k) => covered.add(k));
     }
+    while (target && !reached()) {
+      const more = picks.filter((x) => x.pieces && x.price <= left + 1e-9);
+      if (!more.length) break;
+      more.sort((a, b) => a.count - b.count || value(b) - value(a));
+      more[0].count++;
+      left -= more[0].price;
+    }
+    for (const x of picks) if (box.counts[x.c.id]) x.count = box.counts[x.c.id];
+    left = box.budget - picks.reduce((n, x) => n + x.price * x.count, 0);
     const missing = [...wanted].filter((k) => !covered.has(k)).map((k) => {
       const options = priced.filter((x) => x.tags.has(k) && !box.excluded.includes(x.c.id)).sort((a, b) => a.price - b.price);
       const noPrice = unpriced.filter((u) => flavourTags(u.c).has(k));
@@ -902,10 +919,10 @@
       return { label: k, why };
     });
     const extras = unpriced.filter((u) => !wanted.size || [...flavourTags(u.c).keys()].some((k) => wanted.has(k)));
-    return { picks, left, missing, extras, pricedCount: priced.length };
+    return (lastPlan = { picks, left, missing, extras, target, pricedCount: priced.length });
   }
 
-  const STEPS = ['Shops', 'Budget', 'Flavours', 'Your box'];
+  const STEPS = ['Shops', 'Budget & size', 'Flavours', 'Your box'];
 
   function boxStep() {
     if (box.step === 0) {
@@ -925,7 +942,11 @@
       return `<h3>What's your budget?</h3>
         <label class="budget"><span>£</span><input id="box-budget" type="number" inputmode="decimal" min="1" step="0.5" value="${box.budget}"></label>
         <p class="box-quick">${[10, 15, 20, 30, 50].map((n) => `<button type="button" class="fchip-btn ${box.budget === n ? 'on' : ''}" data-box-budget="${n}">£${n}</button>`).join('')}</p>
-        <label class="check"><input type="checkbox" id="box-loyalty" ${box.loyalty ? 'checked' : ''}> Use loyalty card prices (Clubcard, Nectar…) where known</label>`;
+        <label class="check"><input type="checkbox" id="box-loyalty" ${box.loyalty ? 'checked' : ''}> Use loyalty card prices (Clubcard, Nectar…) where known</label>
+        <h3>How many chocolates?</h3>
+        <p class="muted">Optional. The number of pieces you want in the box. Leave it on “Fill my budget” to get as many different chocolates as the budget allows.</p>
+        <label class="budget"><input id="box-quantity" type="number" inputmode="numeric" min="1" step="1" placeholder="any" value="${box.quantity || ''}"><span class="unit">pieces</span></label>
+        <p class="box-quick"><button type="button" class="fchip-btn ${!box.quantity ? 'on' : ''}" data-box-quantity="">Fill my budget</button>${[30, 50, 75, 100].map((n) => `<button type="button" class="fchip-btn ${box.quantity === n ? 'on' : ''}" data-box-quantity="${n}">${n}</button>`).join('')}</p>`;
     }
     if (box.step === 2) {
       const chosen = new Set(box.flavours);
@@ -945,19 +966,20 @@
   function boxResult() {
     const plan = planBox();
     const { picks } = plan;
-    const total = picks.reduce((n, x) => n + x.price, 0);
-    const knownPieces = picks.filter((x) => x.pieces);
-    const pieces = knownPieces.reduce((n, x) => n + x.pieces, 0);
-    const unknownPieces = picks.length - knownPieces.length;
+    const total = picks.reduce((n, x) => n + x.price * x.count, 0);
+    const packs = picks.reduce((n, x) => n + x.count, 0);
+    const pieces = picks.reduce((n, x) => n + (x.pieces || 0) * x.count, 0);
+    const unknownPieces = picks.filter((x) => !x.pieces).reduce((n, x) => n + x.count, 0);
+    const target = plan.target;
     // Pieces per flavour across the whole box.
     const stacked = new Map();
     for (const x of picks) {
       for (const [g, n] of pickFlavours(x)) {
         if (!stacked.has(g)) stacked.set(g, { pieces: 0, unknown: 0, packs: 0 });
         const t = stacked.get(g);
-        t.packs++;
-        if (n == null) t.unknown++;
-        else t.pieces += n;
+        t.packs += x.count;
+        if (n == null) t.unknown += x.count;
+        else t.pieces += n * x.count;
       }
     }
     const flavours = [...stacked.keys()].sort(byFlavourOrder);
@@ -975,29 +997,31 @@
     }
     const tile = (label, value, sub) => `<div class="tile"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
     return `<div class="tiles box-tiles">
-        ${tile('Total', money(total), `${money(Math.max(0, plan.left))} left of £${box.budget}`)}
-        ${tile('Pieces', pieces || '—', unknownPieces ? `+ ${plural(unknownPieces, 'pack')} with an unknown count` : `${picks.length} packs`)}
+        ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`)}
+        ${tile('Pieces', pieces || '—', [target ? (pieces >= target ? `${target} wanted ✓` : `${target - pieces} short of ${target}`) : `${plural(packs, 'pack')}`, unknownPieces ? `+ ${plural(unknownPieces, 'pack')} uncounted` : ''].filter(Boolean).join(' · '))}
         ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count')}
         ${tile('Flavours', flavours.length, `from ${plural(picks.length, 'chocolate')}`)}
       </div>
       <h3>Flavours in your box</h3>
       <ul class="flavour-stack">${flavourRows}</ul>
+      ${target && pieces < target ? `<p class="box-note">Only ${pieces} counted pieces fit £${box.budget}${unknownPieces ? ` (plus ${plural(unknownPieces, 'pack')} with an unknown count)` : ''}. Raise the budget, add shops or flavours, or add packs by hand below.</p>` : ''}
       ${plan.missing.length ? `<p class="box-note">Couldn't fit: ${plan.missing.map((m) => `<b>${esc(m.label)}</b> (${esc(m.why)})`).join('; ')}.</p>` : ''}
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
-          <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price, 0))}</span></header>
+          <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
           <ul>${xs.map((x) => `<li>
             <div class="box-item">
               <span><button type="button" class="linkish" data-open="${esc(x.c.id)}">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
-              <span class="small muted">${x.pieces ? `${x.pieces} pieces` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
+              <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
             </div>
-            <span class="box-price"><b>${money(x.price)}</b>${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was">${money(x.lp.was)}</s>` : ''}</span>
+            <span class="qty" role="group" aria-label="Packs of ${esc(x.c.name)}"><button type="button" data-box-dec="${esc(x.c.id)}" aria-label="One fewer" ${x.count <= 1 ? 'disabled' : ''}>−</button><b>${x.count}</b><button type="button" data-box-inc="${esc(x.c.id)}" aria-label="One more">+</button></span>
+            <span class="box-price"><b>${money(x.price * x.count)}</b>${x.count > 1 ? `<br><span class="small muted">${x.count} × ${money(x.price)}</span>` : ''}${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was">${money(x.lp.was)}</s>` : ''}</span>
             <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="Open at ${esc(shop)}">↗</a>` : ''}<button type="button" class="clear" data-box-swap="${esc(x.c.id)}">Swap out</button></span>
           </li>`).join('')}</ul>
         </section>`).join('')}
       ${box.excluded.length ? `<p class="small"><button type="button" class="clear" data-box-unswap="1">Bring back ${plural(box.excluded.length, 'swapped-out chocolate')}</button></p>` : ''}
       ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
-      <p class="muted small">How it picks: one pack of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money, until the budget runs out.</p>`;
+      <p class="muted small">How it picks: one pack of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. With a number of chocolates set, it stops once there are enough, or adds more packs (spread across the chocolates already chosen) until there are. Use − and + to change packs yourself.</p>`;
   }
 
   function renderBox() {
@@ -1023,7 +1047,7 @@
     const dlg = $('#box');
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
-    const open = () => { box.step = 0; box.excluded = []; renderBox(); if (!dlg.open) dlg.showModal(); };
+    const open = () => { box.step = 0; box.excluded = []; box.counts = {}; renderBox(); if (!dlg.open) dlg.showModal(); };
     $$('[data-open-box]').forEach((b) => b.addEventListener('click', open));
     $('#box-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => {
@@ -1037,13 +1061,19 @@
         box.shops = [...set];
       } else if (d.boxAll) box.shops = d.boxAll === '1' ? boxShops() : [];
       else if (d.boxBudget) box.budget = Number(d.boxBudget);
+      else if ('boxQuantity' in d) box.quantity = d.boxQuantity ? Number(d.boxQuantity) : null;
+      else if (d.boxInc || d.boxDec) {
+        const id = d.boxInc || d.boxDec;
+        const cur = lastPlan?.picks.find((x) => x.c.id === id)?.count || 1;
+        box.counts[id] = Math.max(1, cur + (d.boxInc ? 1 : -1));
+      }
       else if (d.boxFlavour) {
         const set = new Set(box.flavours);
         set.has(d.boxFlavour) ? set.delete(d.boxFlavour) : set.add(d.boxFlavour);
         box.flavours = [...set];
-      } else if (d.boxGo) box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo)));
-      else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.excluded = []; }
-      else if (d.boxSwap) box.excluded.push(d.boxSwap);
+      } else if (d.boxGo) { box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo))); box.counts = {}; }
+      else if (d.boxStep) { box.step = Number(d.boxStep); box.counts = {}; if (box.step === 0) box.excluded = []; }
+      else if (d.boxSwap) { box.excluded.push(d.boxSwap); delete box.counts[d.boxSwap]; }
       else if (d.boxUnswap) box.excluded = [];
       else if (d.open) return openDetail(d.open);
       else return;
@@ -1053,6 +1083,13 @@
     });
     // Typing a budget updates in place, so the Next button isn't redrawn mid-click.
     dlg.addEventListener('input', (e) => {
+      if (e.target.id === 'box-quantity') {
+        const n = Math.round(Number(e.target.value));
+        box.quantity = n > 0 ? n : null;
+        saveBox();
+        $$('[data-box-quantity]', dlg).forEach((b) => b.classList.toggle('on', (Number(b.dataset.boxQuantity) || null) === box.quantity));
+        return;
+      }
       if (e.target.id !== 'box-budget') return;
       box.budget = Math.max(0, Number(e.target.value) || 0);
       saveBox();
