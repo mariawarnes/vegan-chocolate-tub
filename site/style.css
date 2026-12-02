@@ -375,8 +375,8 @@ footer p { margin: 4px 0; }
 .qty button { font: inherit; font-weight: 800; width: 30px; height: 30px; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .qty button:hover:not(:disabled) { background: var(--cream-2); }
 .qty button:disabled { opacity: .35; cursor: default; }
+.qty-label { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); padding-left: 10px; }
 .qty b { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
-.budget .unit { font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
 .box-shop li:first-child { border-top: 0; }
 .box-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .box-item .linkish { font-weight: 800; }
