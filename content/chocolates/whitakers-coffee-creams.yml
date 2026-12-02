@@ -17,6 +17,9 @@ shops:
   - shop: Lakeland
     url: https://www.lakeland.co.uk/75370/whitakers-dark-chocolate-coffee-fondant-creams-150g
     auto_check: true
+    price: "2.79"
+    was_price: "3.49"
+    price_seen: 2026-12-02
   - shop: Grape Tree
     url:
     auto_check: false

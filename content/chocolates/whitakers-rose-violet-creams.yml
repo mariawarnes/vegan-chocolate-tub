@@ -1,6 +1,6 @@
 name: Whitakers Rose & Violet Creams
 brand: Whitakers
-vegan: check
+vegan: certified
 contains_alcohol: "no"
 sizes:
   - 150g box
@@ -9,10 +9,18 @@ flavours:
   - flavour: Rose & violet
     qty:
 shops:
+  - shop: Lakeland
+    url:
+    auto_check: false
+    price: "2.79"
+    was_price: "3.49"
+    price_seen: 2026-12-02
   - shop: Grape Tree
     url:
     auto_check: false
 last_seen:
 seen_where:
 notes: >-
-  Dark chocolate fondant creams, one flavour per box. The chocolate contains soya.
+  Dark chocolate fondant creams, one flavour per box. Whitakers' own site labels the
+  rose and violet creams vegan. The chocolate contains soya. Lakeland sells them (no
+  link recorded yet).
