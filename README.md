@@ -11,10 +11,11 @@ Each chocolate is one small, readable file in [`content/chocolates/`](content/ch
 ```yaml
 name: Bendick's Bittermints
 brand: Bendick's
-vegan: certified            # certified | accidentally | check
+vegan: certified            # certified (labelled) | accidentally (by ingredients) | check (not verified)
 contains_alcohol: "no"      # "no" | "some" | "yes"
 sizes:
   - 200g carton (11 pieces)
+pieces_per_pack: 11         # individually wrapped pieces in one pack (blank if unknown)
 flavours:
   - flavour: Mint
     qty: 11                 # how many of this flavour per pack (blank if unknown)
@@ -22,20 +23,26 @@ shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/255579074
     auto_check: true        # check this link for stock automatically
-availability: widely        # auto | widely | in-store | seasonal | discontinued
-last_seen: 2025-12          # optional: 2025-12-03, 2025-12 or just 2025
+last_seen: 2025-12          # optional sighting: 2025-12-03, 2025-12 or just 2025
 seen_where: Tesco Extra
 notes: Registered with The Vegan Society.
 ```
 
+Shops are listed in [`content/shops.yml`](content/shops.yml) with their website.
+The build downloads each shop's own site icon from that website for the page.
+A shop without a website shows its initials.
+
 You can edit the list in two ways:
 
 1. **With a form (easiest).** Go to [app.pagescms.org](https://app.pagescms.org), sign in with
-   GitHub and open this repository. You get a "Chocolates" list with a form for
-   each one. Saving publishes the site again automatically. The form is set up in
+   GitHub and open this repository. You get "Chocolates" and "Shops" sections with
+   forms. Saving publishes the site again automatically. The form is set up in
    [`.pages.yml`](.pages.yml).
 2. **On GitHub directly.** Open a file in `content/chocolates/` and click the ✏️
    pencil. To add a new chocolate, copy an existing file.
+
+Only record what you know. A blank field shows as "not recorded" on the page
+rather than being filled in with a guess.
 
 ## Availability: how the stock checking works
 
@@ -55,17 +62,15 @@ To read a product page, the checker uses the structured data shops publish for
 Google Shopping first, then meta tags, then the shop's embedded page data. If
 none of those work, it looks for wording like "out of stock" or "add to basket".
 A failed check never wipes out the last good result. Results older than a week
-are shown as unknown.
+show as "No result in 7 days".
 
-The page combines this into one **Available** badge per chocolate:
+Each product's stock status comes only from evidence, strongest first:
 
-- **In stock online** – at least one shop link was in stock in the last week.
-- **Spotted in store** – *Last seen* is a full date in the last 3 weeks. Use this
-  for places that can't be checked online, like TK Maxx and Polish shops.
-- **Widely available / In shops only / Seasonal / Discontinued** – from the
-  *Availability* field.
-- **Out of stock online** – every checked link says out of stock. The badge also
-  shows when it was last seen in stock.
+- **In stock online:** at least one link's latest result (from the last 7 days) is in stock.
+- **Seen in a shop:** *Last seen* is a full date in the last 21 days.
+- **Out of stock online:** current results exist and all of them say out of stock or page removed.
+- **No current data:** none of the above. The page says why, for example "2 links not checked
+  yet", "Tesco: shop blocked the check" or "no checkable link".
 
 Each card also shows **Last seen**: the most recent of the date you typed (a full
 date, a month, or just a year) and the last time the checker found it in stock
@@ -79,17 +84,32 @@ main history only contains your edits. To check everything immediately, open
 **Actions → Check stock & publish site → Run workflow** and tick *Re-check every
 shop link now*. Each run's summary page lists what was checked and what changed.
 
-Some big supermarket sites (Tesco, Sainsbury's) often block automated checks. If
-they do, the page says so, and the *Last seen* field covers it.
+If a shop blocks automated checks, the page shows that for the link, and a dated
+*Last seen* sighting covers it.
 
 ## The page
 
-Each chocolate is a small card showing its name, brand, availability, flavour icons
-(with how many of each) and shop icons. A shop icon's ring is green for in stock,
-red for out of stock and gold when it couldn't be checked. 🍸 means it contains
-alcohol and ❓ means it might not be vegan, so check the label. Click a card for
-the full details. Each popup has its own link (e.g. `…/#nomo-sharing-box`) that you
-can share.
+- **Summary:** counts by stock status, links checked, pieces per pack known, a stock
+  status bar (click a segment to filter) and a day-by-day chart of products in stock.
+  These all follow the current search and filters.
+- **Search:** matches every field (name, brand, flavours, sizes, shops, notes, stock
+  status, sightings). Every word must match. Field filters like `shop:tesco`,
+  `flavour:mint`, `status:out`, `alcohol:no`, `-shop:asda` and `"cookie dough"` work,
+  and so do shop initials (`hb`). A misspelt word falls back to close spellings and
+  the page says so.
+- **Filters:** chips for stock, shop, flavour, brand, vegan and alcohol, each showing how
+  many products it would leave.
+- **Sorting and views:** sort by stock, name, most recently in stock or seen, most
+  recently checked, number of shops, or pieces per pack. Switch between cards, a
+  sortable table, and a by-shop view. The URL keeps your search, filters and view, so
+  you can share them.
+- **Cards:** name, brand, stock status with its evidence, last seen, pieces, flavour
+  chips, and shop icons. Each icon is ringed by that link's latest result: ✓ in stock,
+  ✕ out, ! couldn't check, · no data.
+- **Popup:** click a card for everything known: a per-shop table with the current
+  result, how it was read, when it was checked, how long it's been that way, when it
+  was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.
+  Each popup has its own link (e.g. `…/#nomo-mixed-sharing-box`).
 
 ## One-time setup
 

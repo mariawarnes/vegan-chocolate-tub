@@ -1,0 +1,15 @@
+name: NOMO Ultimate Sharing Chocolate Box
+brand: NOMO
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 140g box
+pieces_per_pack:
+flavours: []
+shops:
+  - shop: Asda
+    url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654
+    auto_check: true
+last_seen:
+seen_where:
+notes:

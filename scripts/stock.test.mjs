@@ -96,7 +96,8 @@ test('normalises loosely-written chocolate files', () => {
   assert.deepEqual(c.sizes, ['100g']);
   assert.deepEqual(c.flavours, [{ flavour: 'Mint', qty: null }, { flavour: 'Orange', qty: 3 }]);
   assert.equal(c.shops[0].url, '');
-  assert.equal(c.availability, 'auto');
+  assert.equal(c.pieces_per_pack, null);
+  assert.equal(normaliseChocolate({ pieces_per_pack: '14' }, 'y').pieces_per_pack, 14);
 });
 
 test('last seen accepts a date, a month or a year', () => {

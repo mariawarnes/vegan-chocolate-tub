@@ -1,0 +1,23 @@
+name: NOMO Mini Bars 140g
+brand: NOMO
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 140g
+pieces_per_pack:
+flavours:
+  - flavour: Caramel
+    qty:
+  - flavour: Mint
+    qty:
+  - flavour: Orange
+    qty:
+  - flavour: Chocolate
+    qty:
+shops:
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/316803949
+    auto_check: true
+last_seen:
+seen_where:
+notes: Flavours are from Tesco's description. Quantities aren't listed.

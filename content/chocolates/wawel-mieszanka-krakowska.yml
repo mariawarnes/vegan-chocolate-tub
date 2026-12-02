@@ -3,12 +3,14 @@ brand: Wawel
 vegan: check
 contains_alcohol: "no"
 sizes: []
+pieces_per_pack:
 flavours:
-  - flavour: Assorted fruit jellies in chocolate
+  - flavour: Fruit jelly
     qty:
 shops:
   - shop: Polish shops
     url:
     auto_check: false
-availability: in-store
+last_seen:
+seen_where:
 notes: Check the label. Some versions are coated in milk chocolate, so make sure you get one coated in dark chocolate.

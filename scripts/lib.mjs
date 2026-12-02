@@ -11,7 +11,6 @@ export const AVAILABILITY_FILE = path.join(ROOT, 'data', 'availability.json');
 
 const VEGAN = ['certified', 'accidentally', 'check'];
 const ALCOHOL = ['no', 'some', 'yes'];
-const AVAILABILITY = ['auto', 'widely', 'in-store', 'seasonal', 'discontinued'];
 
 const text = (v) => (v === null || v === undefined ? '' : String(v).trim());
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
@@ -50,6 +49,11 @@ export function cleanUrl(v) {
   }
 }
 
+const positiveInt = (v) => {
+  const n = Number(v);
+  return text(v) !== '' && Number.isInteger(n) && n > 0 ? n : null;
+};
+
 export function normaliseChocolate(raw, id) {
   raw = raw || {};
   return {
@@ -59,6 +63,7 @@ export function normaliseChocolate(raw, id) {
     vegan: oneOf(raw.vegan, VEGAN, 'check'),
     contains_alcohol: oneOf(raw.contains_alcohol, ALCOHOL, 'no'),
     sizes: list(raw.sizes).map(text).filter(Boolean),
+    pieces_per_pack: positiveInt(raw.pieces_per_pack),
     flavours: list(raw.flavours)
       .map((f) => (typeof f === 'string' ? { flavour: f } : f || {}))
       .map((f) => {
@@ -74,7 +79,6 @@ export function normaliseChocolate(raw, id) {
         auto_check: s.auto_check !== false,
       }))
       .filter((s) => s.shop || s.url),
-    availability: oneOf(raw.availability, AVAILABILITY, 'auto'),
     last_seen: seenDate(raw.last_seen),
     seen_where: text(raw.seen_where),
     notes: text(raw.notes),
@@ -95,6 +99,38 @@ export async function loadChocolates() {
     }
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export const SHOPS_FILE = path.join(ROOT, 'content', 'shops.yml');
+
+/** Shop name → bare domain, from content/shops.yml plus any product links. */
+export async function loadShops(chocolates = []) {
+  const out = {};
+  const host = (u) => {
+    try {
+      return new URL(u).hostname.replace(/^(www|groceries|shop)\./, '');
+    } catch {
+      return '';
+    }
+  };
+  try {
+    const raw = yaml.load(await readFile(SHOPS_FILE, 'utf8')) || {};
+    for (const s of list(raw.shops)) {
+      const name = text(s?.name);
+      if (name) out[name] = { name, website: /^https?:\/\//i.test(text(s.website)) ? text(s.website) : '', domain: host(text(s.website)) };
+    }
+  } catch (err) {
+    console.warn(`Couldn't read shops.yml: ${err.message}`);
+  }
+  // A shop not in shops.yml still gets a domain from its first product link.
+  for (const c of chocolates) {
+    for (const s of c.shops) {
+      if (!s.shop) continue;
+      out[s.shop] ||= { name: s.shop, website: '', domain: '' };
+      if (!out[s.shop].domain && s.url) out[s.shop].domain = host(s.url);
+    }
+  }
+  return out;
 }
 
 export async function loadAvailability() {

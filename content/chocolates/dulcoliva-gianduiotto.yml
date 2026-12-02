@@ -3,12 +3,14 @@ brand: Dulcoliva
 vegan: accidentally
 contains_alcohol: "no"
 sizes: []
+pieces_per_pack:
 flavours:
-  - flavour: Gianduja (hazelnut)
+  - flavour: Gianduja
     qty:
 shops:
   - shop: TK Maxx
     url:
     auto_check: false
-availability: in-store
+last_seen:
+seen_where:
 notes: Gianduiotti from other brands are often accidentally vegan too, so check the labels.

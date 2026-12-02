@@ -1,16 +1,11 @@
 name: Free From Truffles
-brand: Various (supermarket own-brand)
+brand:
 vegan: check
 contains_alcohol: "no"
 sizes: []
-flavours:
-  - flavour: Salted caramel
-    qty:
-  - flavour: Orange
-    qty:
-shops:
-  - shop: Various supermarkets
-    url:
-    auto_check: false
-availability: seasonal
-notes: For example Tesco Finest Free From or Sainsbury's Deliciously Free From truffles. The range changes every Christmas, so check labels.
+pieces_per_pack:
+flavours: []
+shops: []
+last_seen:
+seen_where:
+notes: From your original list (various supermarkets). No specific product recorded yet.

@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 150g box
+pieces_per_pack:
 flavours:
   - flavour: Mint
     qty:
@@ -21,11 +22,12 @@ shops:
   - shop: Grape Tree
     url:
     auto_check: true
-  - shop: Whitakers (online shop)
+  - shop: Whitakers
     url: https://www.whitakerschocolates.com/products/dark-chocolate-mint-fondant-creams
     auto_check: true
   - shop: Ocado
     url: https://www.ocado.com/products/whitakers-orange-creams/696624011
     auto_check: true
-availability: auto
-notes: Each flavour comes in its own box, and they are all thought to be vegan. The chocolate contains soya.
+last_seen:
+seen_where:
+notes: Each flavour is sold as its own box. Retailer listings mark the mint, coffee, strawberry and black cherry ones as vegan. The chocolate contains soya.

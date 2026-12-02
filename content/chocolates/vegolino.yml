@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 180g box
+pieces_per_pack:
 flavours:
   - flavour: Hazelnut praline
     qty:
@@ -11,5 +12,6 @@ shops:
   - shop: Holland & Barrett
     url: https://www.hollandandbarrett.com/shop/product/vego-vegolino-pralines-60034133
     auto_check: true
-availability: auto
+last_seen:
+seen_where:
 notes: Organic, Fairtrade, palm-oil free.

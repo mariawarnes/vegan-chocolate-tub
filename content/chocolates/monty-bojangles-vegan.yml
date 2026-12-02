@@ -4,10 +4,9 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 135g box (14 truffles)
-  - Tin / gift tower (seasonal)
-flavours:
-  - flavour: Assorted cocoa-dusted truffles
-    qty: 14
+  - 300g gift tower (Boots)
+pieces_per_pack: 14
+flavours: []
 shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/311668949
@@ -18,5 +17,6 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/monty-bojangles-vegan-truffle-selection/614664011
     auto_check: true
-availability: auto
+last_seen:
+seen_where:
 notes: Truffles are individually wrapped. The flavour mix can vary from box to box. The pack warns of possible traces of milk.

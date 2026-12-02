@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 200g carton (11 pieces)
+pieces_per_pack: 11
 flavours:
   - flavour: Mint
     qty: 11
@@ -20,5 +21,6 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/bendicks-bittermints/11314011
     auto_check: true
-availability: widely
-notes: Registered with The Vegan Society. Sold pretty much anywhere.
+last_seen:
+seen_where:
+notes: Registered with The Vegan Society.

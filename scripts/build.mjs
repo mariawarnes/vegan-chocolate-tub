@@ -6,9 +6,36 @@
 import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { ROOT, loadChocolates, loadAvailability } from './lib.mjs';
+import { ROOT, loadChocolates, loadAvailability, loadShops } from './lib.mjs';
 
 const OUT = path.join(ROOT, '_site');
+
+// Download each shop's own site icon so the page can show it without
+// contacting anyone else. Any failure just means the page shows initials.
+async function fetchIcons(domains) {
+  const dir = path.join(OUT, 'icons');
+  await mkdir(dir, { recursive: true });
+  const icons = {};
+  await Promise.all(
+    domains.map(async (domain) => {
+      try {
+        const res = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`, {
+          signal: AbortSignal.timeout(10000),
+        });
+        const type = res.headers.get('content-type') || '';
+        if (!res.ok || !type.startsWith('image/')) return;
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length < 100) return;
+        const file = `${domain.replace(/[^a-z0-9.-]/gi, '_')}.png`;
+        await writeFile(path.join(dir, file), buf);
+        icons[domain] = `icons/${file}`;
+      } catch {
+        /* offline or blocked: fall back to initials */
+      }
+    }),
+  );
+  return icons;
+}
 
 async function build() {
   const chocolates = await loadChocolates();
@@ -26,7 +53,10 @@ async function build() {
         checked_at: r.checked_at,
         last_known: r.last_known || null,
         last_in_stock_at: r.last_in_stock_at || null,
+        method: r.method || '',
         changed_at: r.changed_at || null,
+        // Status changes over time, so the page can chart stock history.
+        history: (r.history || []).slice(-20),
       };
     }
   }
@@ -34,11 +64,21 @@ async function build() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await cp(path.join(ROOT, 'site'), OUT, { recursive: true });
+
+  const shopInfo = await loadShops(chocolates);
+  const icons = process.argv.includes('--no-icons')
+    ? {}
+    : await fetchIcons([...new Set(Object.values(shopInfo).map((s) => s.domain).filter(Boolean))]);
+  const shops = {};
+  for (const [name, s] of Object.entries(shopInfo)) shops[name] = { website: s.website, domain: s.domain, icon: icons[s.domain] || null };
+
   await writeFile(
     path.join(OUT, 'data.json'),
-    JSON.stringify({ built_at: new Date().toISOString(), stock_checked_at: generated_at || null, chocolates, stock }, null, 1),
+    JSON.stringify({ built_at: new Date().toISOString(), stock_checked_at: generated_at || null, chocolates, stock, shops }, null, 1),
   );
-  console.log(`Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock data).`);
+  console.log(
+    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock data, ${Object.keys(icons).length} shop icons).`,
+  );
 }
 
 await build();

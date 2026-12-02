@@ -4,12 +4,14 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 144g box
+pieces_per_pack:
 flavours:
-  - flavour: Dark chocolate truffle
+  - flavour: Dark chocolate
     qty:
 shops:
   - shop: Holland & Barrett
     url:
     auto_check: true
-availability: auto
-notes: Add the H&B product link when you find it so it gets checked automatically. Boots have also stocked these.
+last_seen:
+seen_where:
+notes: Boots have also stocked these.

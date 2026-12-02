@@ -1,0 +1,26 @@
+name: NOMO Mixed Sharing Box
+brand: NOMO
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 140g box
+pieces_per_pack: 12
+flavours:
+  - flavour: Creamy choc
+    qty: 3
+  - flavour: Caramel
+    qty: 3
+  - flavour: Mint
+    qty: 3
+  - flavour: Orange crunch
+    qty: 3
+shops:
+  - shop: Holland & Barrett
+    url: https://www.hollandandbarrett.com/shop/product/nomo-mixed-sharing-box-140g-6100005359
+    auto_check: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/nomo-mixed-sharing-box/640120011
+    auto_check: true
+last_seen:
+seen_where:
+notes: Flavour counts are from NOMO's launch announcement (3 of each mini bar).

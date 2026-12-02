@@ -1,339 +1,767 @@
 (() => {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // Rules (the only fixed numbers on the page)
+  // ---------------------------------------------------------------------------
   const DAY = 864e5;
-  const FRESH_FOR = 7 * DAY;           // stock results older than this count as unknown
-  const SPOTTED_FRESH_FOR = 21 * DAY;  // a sighting in a shop counts for 3 weeks
+  const FRESH_FOR = 7 * DAY;   // a check result counts as current for a week
+  const SEEN_FOR = 21 * DAY;   // a dated sighting counts for three weeks
+  const HISTORY_DAYS = 30;     // span of the history charts
   const FOILS = ['#b8283a', '#6b2c91', '#d18a12', '#1f7a6d', '#2456a8', '#c4501d', '#a3266f', '#3f7d24', '#8c6a12'];
 
-  const $ = (s) => document.querySelector(s);
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const unique = (xs) => [...new Set(xs)];
+  const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
   const now = Date.now();
+  const ms = (iso) => (iso ? Date.parse(iso.length === 10 ? `${iso}T00:00:00` : iso) : NaN);
 
-  const ago = (iso) => {
-    const ms = now - Date.parse(iso);
-    if (!Number.isFinite(ms)) return '';
-    const h = Math.round(ms / 36e5);
+  // ---------------------------------------------------------------------------
+  // Dates
+  // ---------------------------------------------------------------------------
+  function ago(iso) {
+    const d = now - ms(iso);
+    if (!Number.isFinite(d)) return '';
+    const h = Math.round(d / 36e5);
     if (h < 1) return 'just now';
     if (h < 24) return `${h}h ago`;
-    const d = Math.round(h / 24);
-    if (d < 30) return `${d} day${d === 1 ? '' : 's'} ago`;
-    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  };
-  const date = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const inSeason = () => { const d = new Date(); return d.getMonth() >= 9 || (d.getMonth() === 0 && d.getDate() <= 15); };
-  const unique = (xs) => [...new Set(xs)];
-
-  let data = { chocolates: [], stock: {} };
-
-  // ---------- availability ----------
-  function linkState(url) {
-    const r = data.stock[url];
-    if (!r) return { kind: 'unchecked' };
-    const lk = r.last_known;
-    if (lk && now - Date.parse(lk.at) < FRESH_FOR) return { kind: lk.status, at: lk.at, r };
-    if (lk) return { kind: 'stale', r };
-    return { kind: r.status, r }; // blocked / error / unknown
+    const days = Math.round(h / 24);
+    if (days < 30) return `${days}d ago`;
+    return fmtDate(iso, true);
   }
-
-  function shopLine(s) {
-    if (!s.url) return { kind: 'none', text: s.auto_check === false ? 'in store' : 'no link yet' };
-    if (!s.auto_check) return { kind: 'none', text: 'not auto-checked' };
-    const st = linkState(s.url);
-    const r = st.r;
-    switch (st.kind) {
-      case 'in_stock': return { kind: st.kind, text: `in stock · checked ${ago(r.checked_at)}` };
-      case 'out_of_stock': return { kind: st.kind, text: `out of stock${r.last_in_stock_at ? ` · last in stock ${date(r.last_in_stock_at)}` : ''} · checked ${ago(r.checked_at)}` };
-      case 'gone': return { kind: st.kind, text: 'page gone or delisted' };
-      case 'blocked': return { kind: st.kind, text: 'shop blocks the checker, look yourself' };
-      case 'error': return { kind: st.kind, text: "couldn't load page" };
-      case 'unknown': return { kind: st.kind, text: "page didn't say" };
-      case 'stale': return { kind: st.kind, text: `no fresh result (last: ${r.last_known.status.replace(/_/g, ' ')} ${ago(r.last_known.at)})` };
-      default: return { kind: 'unchecked', text: 'waiting for first check' };
-    }
-  }
-
-  function summarise(c) {
-    if (c.availability === 'discontinued') return { tone: 'grey', label: 'Discontinued' };
-    const checked = c.shops.filter((s) => s.url && s.auto_check).map((s) => ({ s, st: linkState(s.url) }));
-    const inStock = checked.filter((x) => x.st.kind === 'in_stock');
-    const outish = checked.filter((x) => ['out_of_stock', 'gone'].includes(x.st.kind));
-
-    if (inStock.length) return { tone: 'green', label: 'In stock online', sub: `at ${unique(inStock.map((x) => x.s.shop)).join(', ')}` };
-
-    // Only a full date counts as "seen recently"; a month or year is too vague.
-    const seenMs = /^\d{4}-\d{2}-\d{2}$/.test(c.last_seen) ? now - Date.parse(c.last_seen) : Infinity;
-    if (seenMs < SPOTTED_FRESH_FOR) {
-      return { tone: 'green', label: 'Spotted in store', sub: `${seenText(c.last_seen)}${c.seen_where ? ` at ${c.seen_where}` : ''}` };
-    }
-    if (c.availability === 'widely') return { tone: 'green', label: 'Widely available', sub: 'Most supermarkets stock these' };
-
-    if (checked.length && outish.length === checked.length) {
-      const last = checked.map((x) => x.st.r?.last_in_stock_at).filter(Boolean).sort().pop();
-      return { tone: 'red', label: 'Out of stock online', sub: last ? `Last seen in stock ${ago(last)}` : 'Checked automatically, so you’ll see it here when it’s back' };
-    }
-    if (outish.length) return { tone: 'amber', label: 'Not in stock where checked', sub: 'Some shops couldn’t be checked' };
-
-    if (c.availability === 'seasonal') {
-      return inSeason()
-        ? { tone: 'amber', label: 'Seasonal: in season now', sub: 'Usually around Nov–Dec, so look in the shops' }
-        : { tone: 'grey', label: 'Seasonal', sub: 'Usually back around November' };
-    }
-    if (c.availability === 'in-store') return { tone: 'amber', label: 'In shops only, hit & miss', sub: `Worth a look in ${unique(c.shops.map((s) => s.shop)).join(' / ') || 'store'}` };
-    if (!checked.length) return { tone: 'grey', label: 'Unknown', sub: 'Add a shop link so it can be checked' };
-    if (checked.every((x) => x.st.kind === 'unchecked')) return { tone: 'grey', label: 'Unknown', sub: 'Waiting for the first stock check' };
-    return { tone: 'grey', label: 'Unknown', sub: 'Shops couldn’t be checked right now' };
-  }
-
-  // ---------- last seen ----------
-  // The most recent of: the date/month/year typed in the editor, and the last
-  // time the stock checker saw it in stock at one of the linked shops.
-  function lastSeen(c) {
-    let auto = null;
-    for (const s of c.shops) {
-      const t = s.url && data.stock[s.url]?.last_in_stock_at;
-      if (t && (!auto || t > auto.at)) auto = { at: t.slice(0, 10), where: s.shop, auto: true };
-    }
-    const manual = c.last_seen ? { at: c.last_seen, where: c.seen_where } : null;
-    if (!auto || !manual) return auto || manual;
-    // Compare at the precision the person typed, preferring the exact date on a tie.
-    return auto.at.slice(0, manual.at.length) >= manual.at ? auto : manual;
-  }
-
+  const fmtDate = (iso, year) =>
+    new Date(ms(iso)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
   function seenText(at) {
     if (/^\d{4}$/.test(at)) return at;
     if (/^\d{4}-\d{2}$/.test(at)) return new Date(`${at}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-    const days = Math.floor((now - Date.parse(`${at}T00:00:00`)) / DAY);
+    const days = Math.floor((now - ms(at)) / DAY);
     if (days <= 0) return 'today';
     if (days === 1) return 'yesterday';
     if (days < 30) return `${days} days ago`;
-    return new Date(`${at}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return fmtDate(at, true);
   }
 
-  // ---------- rendering ----------
-  const VEGAN_TAG = {
-    certified: '<span class="tag vegan">Labelled vegan</span>',
-    accidentally: '<span class="tag accidental">Accidentally vegan</span>',
-    check: '<span class="tag check">Check the label</span>',
+  // ---------------------------------------------------------------------------
+  // Data
+  // ---------------------------------------------------------------------------
+  let data = { chocolates: [], stock: {}, shops: {} };
+
+  // State of one shop entry, straight from the latest check results.
+  const LINK = {
+    in_stock:     { label: 'In stock',             tone: 'good', glyph: '✓' },
+    out_of_stock: { label: 'Out of stock',         tone: 'bad',  glyph: '✕' },
+    gone:         { label: 'Product page removed', tone: 'bad',  glyph: '✕' },
+    blocked:      { label: 'Shop blocked the check', tone: 'warn', glyph: '!' },
+    error:        { label: 'Page failed to load',  tone: 'warn', glyph: '!' },
+    unknown:      { label: 'Page gave no stock info', tone: 'warn', glyph: '!' },
+    stale:        { label: 'No result in 7 days',  tone: 'warn', glyph: '!' },
+    unchecked:    { label: 'Not checked yet',      tone: 'none', glyph: '·' },
+    nolink:       { label: 'No product link',      tone: 'none', glyph: '·' },
+    manual:       { label: 'Not auto-checked',     tone: 'none', glyph: '·' },
   };
-  const ALCOHOL_TAG = { yes: '<span class="tag alcohol">Contains alcohol</span>', some: '<span class="tag alcohol">Some contain alcohol</span>', no: '' };
 
-  function seenLine(c) {
-    const seen = lastSeen(c);
-    const body = seen
-      ? `${esc(seenText(seen.at))}${seen.where ? ` at ${esc(seen.where)}` : ''}${seen.auto ? ' <span class="muted">(in stock online)</span>' : ''}`
-      : '<span class="muted">not recorded yet</span>';
-    return `<p class="last-seen"><span class="section-label">Last seen</span> ${body}</p>`;
+  function linkState(s) {
+    if (!s.url) return { kind: 'nolink' };
+    if (!s.auto_check) return { kind: 'manual' };
+    const r = data.stock[s.url];
+    if (!r) return { kind: 'unchecked' };
+    const lk = r.last_known;
+    if (lk && now - ms(lk.at) < FRESH_FOR) return { kind: lk.status, r };
+    if (['blocked', 'error', 'unknown'].includes(r.status)) return { kind: r.status, r };
+    return { kind: 'stale', r };
   }
 
-  // ---------- icons ----------
-  // Flavour → emoji. First match wins, so more specific words come first.
-  const FLAVOUR_ICONS = [
-    [/coconut/, '🥥'], [/cookie/, '🍪'], [/salted caramel/, '🧂'], [/caramel|toffee|fudge/, '🍮'],
-    [/mint/, '🌿'], [/orange/, '🍊'], [/coffee|espresso|mocha/, '☕'], [/strawberr|raspberr/, '🍓'],
-    [/cherr/, '🍒'], [/peanut/, '🥜'], [/hazelnut|gianduja|nut|praline|almond|marzipan/, '🌰'],
-    [/rose|violet/, '🌹'], [/liqueur|rum|whisk|brandy|gin\b|baileys/, '🍸'], [/jell|fruit/, '🍬'],
-    [/truffle/, '🍫'], [/assorted|mix|selection/, '🎁'], [/choc|cocoa|cream/, '🍫'],
-  ];
-  const flavourIcon = (name) => (FLAVOUR_ICONS.find(([re]) => re.test(name.toLowerCase())) || [, '🍬'])[1];
+  // Product-level status: the strongest current evidence wins.
+  const STATUS = {
+    in_stock: { label: 'In stock online', short: 'In stock', rank: 0, tone: 'good' },
+    seen:     { label: 'Seen in a shop',  short: 'Seen',     rank: 1, tone: 'seen' },
+    out:      { label: 'Out of stock online', short: 'Out of stock', rank: 2, tone: 'bad' },
+    no_data:  { label: 'No current data', short: 'No data',  rank: 3, tone: 'none' },
+  };
 
-  // Shops get a little monogram badge in a colour of their own.
-  const SHOP_CODES = { 'holland & barrett': 'H&B', "sainsbury's": 'S', tesco: 'T', waitrose: 'W', ocado: 'O', asda: 'A', morrisons: 'M', lakeland: 'L', 'tk maxx': 'TK', poundland: 'P', 'one beyond': '1B', 'grape tree': 'GT', 'fab finds': 'FF', boots: 'B', 'polish shops': 'PL', 'various supermarkets': '•••' };
+  function evidence(c) {
+    const links = c.shops.map((s) => ({ s, st: linkState(s) }));
+    const tracked = links.filter((l) => l.s.url && l.s.auto_check);
+    const by = (kinds) => links.filter((l) => kinds.includes(l.st.kind));
+    const inStock = by(['in_stock']);
+    const out = by(['out_of_stock', 'gone']);
+    const failed = by(['blocked', 'error', 'unknown', 'stale']);
+    const unchecked = by(['unchecked']);
+    const offline = by(['nolink', 'manual']);
+    const times = (f) => tracked.map((l) => data.stock[l.s.url]?.[f]).filter(Boolean).sort();
+    const lastChecked = times('checked_at').pop() || null;
+    const lastInStock = times('last_in_stock_at').pop() || null;
+    const firstTracked = tracked.map((l) => data.stock[l.s.url]?.history?.[0]?.at).filter(Boolean).sort()[0] || null;
+    const seenRecent = /^\d{4}-\d{2}-\d{2}$/.test(c.last_seen) && now - ms(c.last_seen) < SEEN_FOR;
+
+    const status = inStock.length ? 'in_stock' : seenRecent ? 'seen' : out.length ? 'out' : 'no_data';
+    const names = (ls) => unique(ls.map((l) => l.s.shop)).join(', ');
+    let detail;
+    if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
+    else if (status === 'seen') detail = `${seenText(c.last_seen)}${c.seen_where ? ` · ${c.seen_where}` : ''}`;
+    else if (status === 'out') detail = `${out.length} of ${plural(tracked.length, 'tracked link')} · ${lastInStock ? `last in stock ${fmtDate(lastInStock)}` : `not in stock since checks began${firstTracked ? ` ${fmtDate(firstTracked)}` : ''}`}`;
+    else {
+      const parts = [];
+      if (!links.length) parts.push('no shops recorded');
+      if (unchecked.length) parts.push(`${plural(unchecked.length, 'link')} not checked yet`);
+      if (failed.length) parts.push(`${names(failed)}: ${LINK[failed[0].st.kind].label.toLowerCase()}`);
+      if (offline.length) parts.push(`${names(offline)}: no checkable link`);
+      detail = parts.join(' · ');
+    }
+    return { status, detail, links, tracked, inStock, out, failed, unchecked, offline, lastChecked, lastInStock, firstTracked };
+  }
+
+  // Most recent of: the date typed in the editor, and the last time a link was in stock.
+  function lastSeen(c) {
+    const ev = c._ev;
+    const auto = ev.lastInStock ? { at: ev.lastInStock.slice(0, 10), where: ev.links.find((l) => data.stock[l.s.url]?.last_in_stock_at === ev.lastInStock)?.s.shop, auto: true } : null;
+    const manual = c.last_seen ? { at: c.last_seen, where: c.seen_where } : null;
+    if (!auto || !manual) return auto || manual;
+    return auto.at.slice(0, manual.at.length) >= manual.at ? auto : manual;
+  }
+
+  const piecesOf = (c) => c.pieces_per_pack ?? (c.flavours.length && c.flavours.every((f) => f.qty != null) ? c.flavours.reduce((n, f) => n + f.qty, 0) : null);
+
+  const VEGAN = {
+    certified: { label: 'Labelled vegan', short: 'Labelled', cls: 'vegan', words: 'labelled vegan certified' },
+    accidentally: { label: 'Vegan ingredients, not labelled', short: 'By ingredients', cls: 'accidental', words: 'accidentally vegan ingredients' },
+    check: { label: 'Vegan status not verified', short: 'Not verified', cls: 'check', words: 'unverified not verified check' },
+  };
+  const ALCOHOL = {
+    no: { label: 'No alcohol', short: 'No' },
+    some: { label: 'Some contain alcohol', short: 'Some' },
+    yes: { label: 'Contains alcohol', short: 'Yes' },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Shop icons: the shop's own site icon when the build could fetch it
+  // ---------------------------------------------------------------------------
   const SHOP_COLOURS = ['#5b3a8c', '#1f6f68', '#9a4a1c', '#2c5aa0', '#7a2840', '#4f6b1f', '#8a6a12', '#3b4a6b', '#a0372f'];
-  function shopCode(name) {
-    const key = name.toLowerCase().replace(/\s*\(.*\)\s*/, '').trim();
-    if (SHOP_CODES[key]) return SHOP_CODES[key];
-    const words = key.split(/[^a-z0-9]+/).filter(Boolean);
-    return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [words[0]?.[0] || '?']).join('').toUpperCase();
+  function initials(name) {
+    const ws = name.replace(/\(.*?\)/g, '').replace(/['’]s\b/g, '').split(/[^A-Za-z0-9]+/).filter((w) => w && !/^(and|the|of)$/i.test(w));
+    if (ws.length === 1) return ws[0].slice(0, 2).replace(/^./, (x) => x.toUpperCase());
+    return ws.slice(0, 3).map((w) => w[0].toUpperCase()).join('');
   }
   function shopColour(name) {
     let h = 0;
     for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return SHOP_COLOURS[h % SHOP_COLOURS.length];
   }
-  // One icon per shop name; if a shop has several links, show the best news.
-  const RANK = { in_stock: 5, out_of_stock: 4, gone: 3, blocked: 2, error: 2, unknown: 2, stale: 2, unchecked: 1, none: 0 };
-  function shopIcons(c) {
-    const byShop = new Map();
-    for (const s of c.shops) {
-      const name = s.shop || 'Shop';
-      const l = shopLine(s);
-      const prev = byShop.get(name);
-      if (!prev || RANK[l.kind] > RANK[prev.kind]) byShop.set(name, { name, ...l });
-    }
-    return [...byShop.values()]
-      .map((x) => `<span class="shop-icon ${x.kind}" style="--shop:${shopColour(x.name)}" title="${esc(`${x.name}: ${x.text}`)}">${esc(shopCode(x.name))}</span>`)
-      .join('');
+  function shopIcon(name, kind, size = '') {
+    const info = data.shops[name] || {};
+    const st = kind ? LINK[kind] : null;
+    const face = info.icon
+      ? `<img src="${esc(info.icon)}" alt="" loading="lazy">`
+      : `<span class="mono" style="--shop:${shopColour(name)}">${esc(initials(name))}</span>`;
+    const title = st ? `${name}: ${st.label}` : name;
+    return `<span class="shop-icon ${size} ${st ? `tone-${st.tone}` : ''}" title="${esc(title)}" aria-label="${esc(title)}">${face}${st ? `<span class="glyph" aria-hidden="true">${st.glyph}</span>` : ''}</span>`;
   }
 
-  // ---------- compact card ----------
-  function card(c, i) {
-    const sum = c._summary;
+  // Specific flavour words only; anything else is shown as plain text.
+  const FLAVOUR_EMOJI = [
+    [/coconut/, '🥥'], [/cookie/, '🍪'], [/caramel|toffee|fudge/, '🍮'], [/mint/, '🌿'], [/orange/, '🍊'],
+    [/coffee|espresso|mocha/, '☕'], [/strawberr|raspberr/, '🍓'], [/cherr/, '🍒'], [/peanut/, '🥜'],
+    [/hazelnut|gianduja|almond|marzipan|nutty|praline/, '🌰'], [/rose|violet/, '🌹'],
+  ];
+  const flavourEmoji = (name) => (FLAVOUR_EMOJI.find(([re]) => re.test(name.toLowerCase())) || [])[1] || '';
+  const flavourChip = (f) =>
+    `<span class="fchip">${flavourEmoji(f.flavour) ? `<span aria-hidden="true">${flavourEmoji(f.flavour)}</span>` : ''}${esc(f.flavour)}${f.qty != null ? `<b>×${f.qty}</b>` : ''}</span>`;
+
+  // ---------------------------------------------------------------------------
+  // Search
+  // ---------------------------------------------------------------------------
+  const words = (s) =>
+    String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  const compact = (s) => words(s).join('');
+
+  // Every searchable field of a product, as words and run-together text.
+  function buildIndex(c) {
+    const ev = c._ev;
+    const host = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
+    const fields = {
+      name: [c.name],
+      brand: [c.brand],
+      flavour: c.flavours.map((f) => f.flavour),
+      size: [...c.sizes, c.pieces_per_pack ? `${c.pieces_per_pack} pieces` : ''],
+      shop: c.shops.flatMap((s) => [s.shop, initials(s.shop || ''), data.shops[s.shop]?.domain || '', host(s.url)]),
+      status: [STATUS[ev.status].label, STATUS[ev.status].short],
+      // Problems with individual links (blocked, removed, not checked) are searchable too.
+      check: ev.links.filter((l) => !['in_stock', 'out_of_stock'].includes(l.st.kind)).map((l) => LINK[l.st.kind].label),
+      vegan: [VEGAN[c.vegan].words],
+      alcohol: [c.contains_alcohol === 'no' ? '' : 'contains alcohol alcoholic liqueur'],
+      seen: [c.seen_where, c.last_seen],
+      notes: [c.notes],
+    };
+    const idx = {};
+    for (const [k, vals] of Object.entries(fields)) {
+      const kept = vals.filter(Boolean);
+      idx[k] = { words: words(kept.join(' | ')), compact: kept.map(compact) };
+    }
+    idx.all = { words: Object.values(idx).flatMap((f) => f.words), compact: Object.values(idx).flatMap((f) => f.compact) };
+    return idx;
+  }
+
+  const FIELDS = ['name', 'brand', 'flavour', 'size', 'shop', 'status', 'check', 'vegan', 'alcohol', 'seen', 'notes'];
+  const FIELD_ALIASES = { flavor: 'flavour', flavours: 'flavour', shops: 'shop', store: 'shop', sizes: 'size', is: 'status', stock: 'status', where: 'seen' };
+  const VALUE_ALIASES = {
+    status: { in: 'in stock', instock: 'in stock', out: 'out of stock', oos: 'out of stock', none: 'no data', nodata: 'no data', unknown: 'no data' },
+    vegan: { labelled: 'labelled', labeled: 'labelled', yes: 'labelled', accidental: 'accidentally', unverified: 'unverified', no: 'unverified' },
+    alcohol: { yes: 'contains alcohol', some: 'contains alcohol' },
+  };
+
+  function parseQuery(q) {
+    const terms = [];
+    for (const m of q.matchAll(/(-?)(?:([a-z]+):)?(?:"([^"]+)"|(\S+))/gi)) {
+      let field = (m[2] || '').toLowerCase();
+      field = FIELD_ALIASES[field] || field;
+      let value = (m[3] ?? m[4] ?? '').trim();
+      if (!value) continue;
+      if (field && !FIELDS.includes(field)) {
+        value = `${m[2]}:${value}`;
+        field = '';
+      }
+      let neg = m[1] === '-';
+      // "alcohol:no" / "alcohol:free" means "does not contain alcohol".
+      if (field === 'alcohol' && /^(no|none|free|0)$/i.test(value)) {
+        neg = !neg;
+        value = 'contains alcohol';
+      }
+      value = VALUE_ALIASES[field]?.[value.toLowerCase()] || value;
+      terms.push({ neg, field: field || 'all', value, words: words(value), compact: compact(value) });
+    }
+    return terms;
+  }
+
+  // Exact rule: every word of the term starts a word in the field, or the
+  // run-together term appears inside a run-together field value.
+  function termMatches(idx, t) {
+    const f = idx[t.field];
+    if (!f || !t.compact) return true;
+    if (t.words.every((w) => f.words.some((x) => x.startsWith(w)))) return true;
+    return f.compact.some((x) => x.includes(t.compact));
+  }
+
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        best = Math.min(best, cur[j]);
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  const fuzzyLimit = (w) => (w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0);
+  function fuzzyMatches(idx, t) {
+    const f = idx[t.field];
+    return t.words.every((w) => {
+      const k = fuzzyLimit(w);
+      return k && f.words.some((x) => editDistance(w, x, k) <= k || editDistance(w, x.slice(0, w.length), k) <= k);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Facets (filter chips with live counts)
+  // ---------------------------------------------------------------------------
+  const flavourNames = {};
+  const FACETS = [
+    { key: 'status', label: 'Stock', values: (c) => [c._ev.status], name: (v) => STATUS[v].short, order: Object.keys(STATUS) },
+    { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
+    { key: 'flavour', label: 'Flavour', values: (c) => unique(c.flavours.map((f) => f.flavour.toLowerCase())), name: (v) => flavourNames[v] || v },
+    { key: 'brand', label: 'Brand', values: (c) => (c.brand ? [c.brand] : []) },
+    { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
+    { key: 'alcohol', label: 'Alcohol', values: (c) => [c.contains_alcohol], name: (v) => ALCOHOL[v].short, order: Object.keys(ALCOHOL) },
+  ];
+
+  const state = { q: '', sort: 'stock', view: 'cards', filtersOpen: innerWidth > 600, filters: Object.fromEntries(FACETS.map((f) => [f.key, new Set()])) };
+
+  function passesFacets(c, except) {
+    return FACETS.every((f) => f.key === except || !state.filters[f.key].size || f.values(c).some((v) => state.filters[f.key].has(v)));
+  }
+
+  function runSearch() {
+    const terms = parseQuery(state.q);
+    const fuzzyUsed = [];
+    // A term that matches nothing anywhere falls back to close spellings, and the page says so.
+    for (const t of terms) {
+      if (t.neg) continue;
+      t.fuzzy = !data.chocolates.some((c) => termMatches(c._idx, t)) && data.chocolates.some((c) => fuzzyMatches(c._idx, t));
+      if (t.fuzzy) fuzzyUsed.push(t.value);
+    }
+    const textMatch = (c) => terms.every((t) => (t.neg ? !termMatches(c._idx, t) : t.fuzzy ? fuzzyMatches(c._idx, t) : termMatches(c._idx, t)));
+    return { textMatch, fuzzyUsed };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sorting
+  // ---------------------------------------------------------------------------
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const SORTS = {
+    stock: (a, b) => STATUS[a._ev.status].rank - STATUS[b._ev.status].rank || b._ev.inStock.length - a._ev.inStock.length || byName(a, b),
+    name: byName,
+    recent: (a, b) => (lastSeen(b)?.at || '').localeCompare(lastSeen(a)?.at || '') || byName(a, b),
+    checked: (a, b) => (b._ev.lastChecked || '').localeCompare(a._ev.lastChecked || '') || byName(a, b),
+    shops: (a, b) => b.shops.length - a.shops.length || byName(a, b),
+    pieces: (a, b) => (piecesOf(b) ?? -1) - (piecesOf(a) ?? -1) || byName(a, b),
+  };
+
+  // ---------------------------------------------------------------------------
+  // History: products in stock per day, rebuilt from each link's status changes
+  // ---------------------------------------------------------------------------
+  function statusAt(history, t) {
+    let s = null;
+    for (const h of history || []) {
+      if (ms(h.at) <= t) s = h.status;
+      else break;
+    }
+    return s;
+  }
+  function dailyInStock(list) {
+    const firsts = list.flatMap((c) => c._ev.tracked.map((l) => data.stock[l.s.url]?.history?.[0]?.at)).filter(Boolean).map(ms);
+    if (!firsts.length) return [];
+    const start = Math.max(Math.min(...firsts), now - HISTORY_DAYS * DAY);
+    const days = [];
+    for (let t = start - (start % DAY) + DAY - 1; t < now + DAY; t += DAY) {
+      const at = Math.min(t, now);
+      let inStock = 0;
+      let tracked = 0;
+      for (const c of list) {
+        const st = c._ev.tracked.map((l) => statusAt(data.stock[l.s.url]?.history, at)).filter(Boolean);
+        if (st.length) tracked++;
+        if (st.includes('in_stock')) inStock++;
+      }
+      days.push({ at, inStock, tracked });
+    }
+    return days;
+  }
+  const isoOf = (t) => new Date(t).toISOString();
+
+  // ---------------------------------------------------------------------------
+  // Rendering: dashboard
+  // ---------------------------------------------------------------------------
+  function renderDashboard(list) {
+    const count = (s) => list.filter((c) => c._ev.status === s).length;
+    const links = list.flatMap((c) => c._ev.tracked);
+    const checkedLinks = links.filter((l) => data.stock[l.s.url]).length;
+    const pieces = list.map(piecesOf).filter((n) => n != null);
+    const withLinks = list.filter((c) => c._ev.tracked.length).length;
+
+    const tiles = [
+      { label: 'Products', value: list.length, sub: list.length === data.chocolates.length ? 'in the list' : `of ${data.chocolates.length}, filtered` },
+      { label: 'In stock online', value: count('in_stock'), sub: `of ${plural(withLinks, 'product')} with a tracked link`, tone: 'good' },
+      { label: 'Seen in a shop', value: count('seen'), sub: 'dated sightings, last 21 days', tone: 'seen' },
+      { label: 'Out of stock', value: count('out'), sub: 'all current results say out', tone: 'bad' },
+      { label: 'Links checked', value: `${checkedLinks}/${links.length}`, sub: data.stock_checked_at ? `last run ${ago(data.stock_checked_at)}` : 'no checks have run yet' },
+      { label: 'Pieces per pack known', value: `${pieces.length}/${list.length}`, sub: pieces.length ? `${pieces.reduce((a, b) => a + b, 0)} pieces across those packs` : 'add counts in the editor' },
+    ];
+
+    const segs = Object.keys(STATUS).map((k) => ({ k, n: count(k) })).filter((s) => s.n);
+    const bar = list.length
+      ? `<div class="segbar" role="group" aria-label="Products by stock status">${segs
+          .map((s) => `<button type="button" class="seg tone-${STATUS[s.k].tone} ${state.filters.status.has(s.k) ? 'on' : ''}" style="flex:${s.n}" data-facet="status" data-value="${s.k}" aria-label="${esc(`Filter: ${STATUS[s.k].label}`)}" data-tip="${esc(`${STATUS[s.k].label}: ${plural(s.n, 'product')} (${Math.round((s.n / list.length) * 100)}%)`)}"></button>`)
+          .join('')}</div>
+        <ul class="legend">${segs.map((s) => `<li><span class="swatch tone-${STATUS[s.k].tone}"></span>${STATUS[s.k].label} <b>${s.n}</b></li>`).join('')}</ul>`
+      : '<p class="chart-empty">No products match.</p>';
+
+    $('#dashboard').innerHTML = `
+      <div class="tiles">${tiles
+        .map((t) => `<div class="tile ${t.tone ? `tone-${t.tone}` : ''}"><span class="tile-label">${t.tone ? '<span class="swatch"></span>' : ''}${esc(t.label)}</span><span class="tile-value">${esc(t.value)}</span><span class="tile-sub">${esc(t.sub)}</span></div>`)
+        .join('')}</div>
+      <div class="charts">
+        <figure class="chart"><figcaption>Stock status <span>click a segment to filter</span></figcaption>${bar}</figure>
+        <figure class="chart"><figcaption>Products in stock online, by day <span>last ${HISTORY_DAYS} days</span></figcaption>${historyChart(dailyInStock(list))}</figure>
+      </div>`;
+  }
+
+  function historyChart(days) {
+    if (days.length < 2) {
+      return `<p class="chart-empty">${days.length ? `Checks began ${fmtDate(isoOf(days[0].at))}. The chart fills in as more days are recorded.` : 'No stock checks have run yet. This fills in once they do.'}</p>`;
+    }
+    const W = 520, H = 120, P = { l: 26, r: 8, t: 8, b: 20 };
+    const max = Math.max(1, ...days.map((d) => d.tracked));
+    const step = (W - P.l - P.r) / (days.length - 1);
+    const x = (i) => P.l + i * step;
+    const y = (v) => H - P.b - (v / max) * (H - P.t - P.b);
+    let line = `M${x(0)},${y(days[0].inStock)}`;
+    days.forEach((d, i) => { if (i) line += `H${x(i)}V${y(d.inStock)}`; });
+    const ticks = unique([0, Math.round(max / 2), max]);
+    return `<svg class="history" viewBox="0 0 ${W} ${H}" role="img" aria-label="Products in stock online per day">
+      ${ticks.map((v) => `<line class="grid" x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${P.l - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('')}
+      <path class="area" d="${line}V${y(0)}H${x(0)}Z"/><path class="line" d="${line}"/>
+      <text class="tick" x="${x(0)}" y="${H - 4}">${fmtDate(isoOf(days[0].at))}</text>
+      <text class="tick" x="${x(days.length - 1)}" y="${H - 4}" text-anchor="end">today</text>
+      <line class="cross" x1="0" x2="0" y1="${P.t}" y2="${H - P.b}" visibility="hidden"/>
+      ${days.map((d, i) => `<rect class="hit" x="${x(i) - step / 2}" y="0" width="${step}" height="${H}" data-x="${x(i)}" data-tip="${esc(`${fmtDate(isoOf(d.at))}: ${d.inStock} of ${d.tracked} tracked products in stock`)}"/>`).join('')}
+    </svg>`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering: facets
+  // ---------------------------------------------------------------------------
+  function renderFacets(textMatch) {
+    const html = FACETS.map((f) => {
+      const pool = data.chocolates.filter((c) => textMatch(c) && passesFacets(c, f.key));
+      const counts = new Map();
+      for (const c of data.chocolates) for (const v of f.values(c)) counts.set(v, 0);
+      for (const c of pool) for (const v of f.values(c)) counts.set(v, counts.get(v) + 1);
+      const label = (v) => (f.name ? f.name(v) : v);
+      const values = f.order
+        ? f.order.filter((v) => counts.has(v))
+        : [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || String(label(a)).localeCompare(label(b)));
+      const chips = values
+        .map((v) => {
+          const on = state.filters[f.key].has(v);
+          const n = counts.get(v);
+          return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-facet="${f.key}" data-value="${esc(v)}" aria-pressed="${on}" ${!n && !on ? 'disabled' : ''}>${f.icon ? shopIcon(v, null, 'tiny') : ''}${esc(label(v))}<span class="n">${n}</span></button>`;
+        })
+        .join('');
+      return `<div class="facet"><span class="facet-label">${f.label}</span><div class="facet-chips">${chips}</div></div>`;
+    }).join('');
+    const activeCount = FACETS.reduce((n, f) => n + state.filters[f.key].size, 0);
+    $('#facets').innerHTML = `<details class="facet-box" ${state.filtersOpen ? 'open' : ''}>
+        <summary>Filters${activeCount ? ` <span class="n">${activeCount} on</span>` : ''}</summary>
+        <div class="facet-rows">${html}</div>
+      </details>${activeCount || state.q ? '<button type="button" class="clear" id="clear-all">Clear search and filters</button>' : ''}`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering: products
+  // ---------------------------------------------------------------------------
+  function statusPill(c) {
+    const ev = c._ev;
+    const s = STATUS[ev.status];
+    return `<span class="status tone-${s.tone}"><span class="dot" aria-hidden="true"></span><span><span class="status-label">${esc(s.label)}</span>${ev.detail ? `<small>${esc(ev.detail)}</small>` : ''}</span></span>`;
+  }
+
+  const shopStrip = (c) => c._ev.links.map((l) => shopIcon(l.s.shop || 'Shop', l.st.kind)).join('');
+
+  function card(c) {
+    const i = data.chocolates.indexOf(c);
+    const seen = lastSeen(c);
+    const pieces = piecesOf(c);
     const flags = [
-      c.contains_alcohol !== 'no' ? `<span class="flag" title="${c.contains_alcohol === 'some' ? 'Some contain alcohol' : 'Contains alcohol'}">🍸</span>` : '',
-      c.vegan === 'check' ? '<span class="flag" title="Not sure it’s vegan, check the label">❓</span>' : '',
+      c.contains_alcohol !== 'no' ? `<span class="flag" title="${ALCOHOL[c.contains_alcohol].label}">🍸</span>` : '',
+      c.vegan === 'check' ? `<span class="flag" title="${VEGAN.check.label}">❓</span>` : '',
     ].join('');
-    const flavours = c.flavours
-      .map((f) => `<span class="ficon" title="${esc(f.flavour)}${f.qty != null ? ` ×${f.qty}` : ''}">${flavourIcon(f.flavour)}${f.qty != null ? `<small>${esc(f.qty)}</small>` : ''}</span>`)
-      .join('');
     return `<button type="button" class="card compact" data-id="${esc(c.id)}" style="--foil:${FOILS[i % FOILS.length]}" aria-haspopup="dialog">
       <span class="card-body">
         <span class="title-row"><span><span class="name">${esc(c.name)}</span>${c.brand ? `<span class="brand">${esc(c.brand)}</span>` : ''}</span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
-        <span class="status ${sum.tone}"><span class="dot"></span><span>${esc(sum.label)}</span></span>
-        <span class="icon-rows">
-          ${flavours ? `<span class="icons flavour-icons" aria-label="Flavours">${flavours}</span>` : ''}
-          ${c.shops.length ? `<span class="icons shop-icons" aria-label="Shops">${shopIcons(c)}</span>` : ''}
+        ${statusPill(c)}
+        <span class="facts">
+          ${seen ? `<span>Last seen <b>${esc(seenText(seen.at))}</b>${seen.where ? ` · ${esc(seen.where)}` : ''}</span>` : '<span class="muted">Never recorded in stock or seen</span>'}
+          ${pieces != null ? `<span><b>${pieces}</b> pieces per pack</span>` : ''}
         </span>
+        ${c.flavours.length ? `<span class="fchips">${c.flavours.map(flavourChip).join('')}</span>` : '<span class="muted small">Flavours not recorded</span>'}
+        <span class="shop-row">${c.shops.length ? shopStrip(c) : '<span class="muted small">No shops recorded</span>'}</span>
       </span>
     </button>`;
   }
 
-  // ---------- full details (popup) ----------
+  function table(list) {
+    const th = (label, sort, cls = '') => `<th scope="col" class="${cls}">${sort ? `<button type="button" class="th-sort ${state.sort === sort ? 'on' : ''}" data-sort="${sort}">${label}</button>` : label}</th>`;
+    return `<div class="table-wrap panel"><table class="data">
+      <thead><tr>${th('Product', 'name')}${th('Stock', 'stock')}${th('Shops', 'shops')}${th('Last checked', 'checked')}${th('Last in stock / seen', 'recent')}${th('Pieces', 'pieces', 'num')}<th scope="col">Flavours</th><th scope="col">Vegan</th><th scope="col">Alcohol</th></tr></thead>
+      <tbody>${list
+        .map((c) => {
+          const seen = lastSeen(c);
+          const ev = c._ev;
+          return `<tr data-id="${esc(c.id)}" tabindex="0">
+            <th scope="row"><span class="t-name">${esc(c.name)}</span><span class="t-brand">${esc(c.brand)}</span></th>
+            <td>${statusPill(c)}</td>
+            <td class="t-shops"><span class="shop-row">${c.shops.length ? shopStrip(c) : '—'}</span><span class="t-count">${ev.tracked.length ? `${ev.inStock.length}/${ev.tracked.length} links in stock` : 'no tracked links'}</span></td>
+            <td>${ev.lastChecked ? esc(ago(ev.lastChecked)) : '—'}</td>
+            <td>${seen ? `${esc(seenText(seen.at))}${seen.where ? `<br><span class="muted">${esc(seen.where)}</span>` : ''}` : '—'}</td>
+            <td class="num">${piecesOf(c) ?? '—'}</td>
+            <td>${c.flavours.length ? c.flavours.map((f) => `${esc(f.flavour)}${f.qty != null ? ` ×${f.qty}` : ''}`).join(', ') : '—'}</td>
+            <td>${VEGAN[c.vegan].short}</td>
+            <td>${ALCOHOL[c.contains_alcohol].short}</td>
+          </tr>`;
+        })
+        .join('')}</tbody></table></div>`;
+  }
+
+  function shopView(list) {
+    const groups = new Map();
+    for (const c of list) {
+      for (const l of c._ev.links) {
+        const key = l.s.shop || 'Shop';
+        if (state.filters.shop.size && !state.filters.shop.has(key)) continue;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({ c, l });
+      }
+    }
+    return `<div class="grid shops-grid">${[...groups.entries()]
+      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      .map(([shop, rows]) => {
+        const tally = {};
+        for (const r of rows) tally[LINK[r.l.st.kind].tone] = (tally[LINK[r.l.st.kind].tone] || 0) + 1;
+        const info = data.shops[shop] || {};
+        const summary = [['good', 'in stock'], ['bad', 'out'], ['warn', "couldn't check"], ['none', 'no data']]
+          .filter(([t]) => tally[t])
+          .map(([t, w]) => `<span class="tally tone-${t}"><span class="glyph-inline tone-${t}" aria-hidden="true">${{ good: '✓', bad: '✕', warn: '!', none: '·' }[t]}</span>${tally[t]} ${w}</span>`)
+          .join('');
+        return `<article class="card shop-group"><div class="card-body">
+          <header class="shop-head">${shopIcon(shop, null, 'large')}<div><h2>${esc(shop)}</h2>${info.website ? `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.domain)} ↗</a>` : '<span class="muted small">No website recorded</span>'}</div></header>
+          <div class="tallies">${summary}</div>
+          <div>${rows
+            .sort((a, b) => STATUS[a.c._ev.status].rank - STATUS[b.c._ev.status].rank || byName(a.c, b.c))
+            .map(({ c, l }) => {
+              const st = LINK[l.st.kind];
+              const when = l.st.r?.checked_at ? ` · ${ago(l.st.r.checked_at)}` : '';
+              const label = `<span class="glyph-inline tone-${st.tone}" aria-hidden="true">${st.glyph}</span>${esc(st.label)}${esc(when)}`;
+              return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}">${esc(c.name)}</button>${l.s.url ? `<a class="row-status" href="${esc(l.s.url)}" target="_blank" rel="noopener">${label} ↗</a>` : `<span class="row-status">${label}</span>`}</div>`;
+            })
+            .join('')}</div>
+        </div></article>`;
+      })
+      .join('')}</div>`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Popup with everything known about one product
+  // ---------------------------------------------------------------------------
+  function segmentsOf(r) {
+    const start = now - HISTORY_DAYS * DAY;
+    const hist = (r?.history || []).map((h) => ({ t: ms(h.at), s: h.status }));
+    const segs = [];
+    hist.forEach((h, i) => {
+      const from = Math.max(h.t, start);
+      const to = i + 1 < hist.length ? hist[i + 1].t : now;
+      if (to > from) segs.push({ from, to, s: h.s });
+    });
+    return { start, segs };
+  }
+
+  function linkTimeline(r) {
+    const { start, segs } = segmentsOf(r);
+    if (!segs.length) return '<span class="muted small">no history yet</span>';
+    const W = 120, H = 10;
+    const x = (t) => ((t - start) / (now - start)) * W;
+    return `<svg class="timeline" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Status over the last ${HISTORY_DAYS} days">
+      <rect class="tl-bg" x="0" y="0" width="${W}" height="${H}" rx="2"/>
+      ${segs.map((g) => `<rect class="tl tone-${LINK[g.s]?.tone || 'none'}" x="${x(g.from)}" y="0" width="${Math.max(0.8, x(g.to) - x(g.from))}" height="${H}" data-tip="${esc(`${LINK[g.s]?.label || g.s}: ${fmtDate(isoOf(g.from))} – ${g.to >= now - 36e5 ? 'now' : fmtDate(isoOf(g.to))}`)}"/>`).join('')}
+    </svg>`;
+  }
+
+  function inStockShare(r) {
+    const { segs } = segmentsOf(r);
+    const total = segs.reduce((n, g) => n + g.to - g.from, 0);
+    const good = segs.filter((g) => g.s === 'in_stock').reduce((n, g) => n + g.to - g.from, 0);
+    return total ? Math.round((good / total) * 100) : null;
+  }
+
+  const METHOD = { 'structured data': 'structured data', 'meta tags': 'meta tags', 'page data': 'page data', 'page text': 'page wording', http: 'HTTP response' };
+
   function details(c) {
-    const sum = c._summary;
+    const ev = c._ev;
     const i = data.chocolates.indexOf(c);
-    const flavours = c.flavours.length
-      ? `<section><h3 class="section-label">Flavours</h3><ul class="flavours">${c.flavours
-          .map((f) => `<li><span>${flavourIcon(f.flavour)} ${esc(f.flavour)}</span>${f.qty != null ? `<span class="qty">×${esc(f.qty)}</span>` : '<span class="muted">qty ?</span>'}</li>`)
-          .join('')}</ul></section>`
-      : '';
-    const sizes = c.sizes.length ? `<section><h3 class="section-label">Sizes</h3><p class="sizes">${c.sizes.map(esc).join(' · ')}</p></section>` : '';
-    const shops = c.shops.length
-      ? `<section><h3 class="section-label">Where to buy</h3><ul class="shops">${c.shops
-          .map((s) => {
-            const l = shopLine(s);
-            const label = s.shop || new URL(s.url).host;
-            const name = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : `<strong>${esc(label)}</strong>`;
-            return `<li><span class="shop-icon small ${l.kind}" style="--shop:${shopColour(label)}">${esc(shopCode(label))}</span>${name}<span class="meta">${esc(l.text)}</span></li>`;
-          })
-          .join('')}</ul></section>`
-      : '';
+    const seen = lastSeen(c);
+    const pieces = piecesOf(c);
+    const shopRows = ev.links
+      .map(({ s, st }) => {
+        const r = st.r || data.stock[s.url];
+        const L = LINK[st.kind];
+        const share = inStockShare(r);
+        const name = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)} ↗</a>` : esc(s.shop);
+        return `<tr>
+          <th scope="row"><span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}${name}</span></th>
+          <td><span class="glyph-inline tone-${L.tone}" aria-hidden="true">${L.glyph}</span>${esc(L.label)}${r?.detail && st.kind !== 'in_stock' ? `<br><span class="muted small">${esc(r.detail)}</span>` : ''}${r?.method ? `<br><span class="muted small">read from ${esc(METHOD[r.method] || r.method)}</span>` : ''}</td>
+          <td>${r?.checked_at ? esc(ago(r.checked_at)) : '—'}</td>
+          <td>${r?.changed_at ? esc(fmtDate(r.changed_at)) : '—'}</td>
+          <td>${r?.last_in_stock_at ? esc(fmtDate(r.last_in_stock_at)) : '—'}</td>
+          <td class="num">${share != null ? `${share}%` : '—'}</td>
+          <td>${s.url && s.auto_check ? linkTimeline(r) : '<span class="muted small">—</span>'}</td>
+        </tr>`;
+      })
+      .join('');
+
     return `<div class="detail-foil" style="--foil:${FOILS[i % FOILS.length]}"></div>
       <div class="detail-body">
         <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
-        <div class="tags">${VEGAN_TAG[c.vegan] || ''}${ALCOHOL_TAG[c.contains_alcohol] || ''}</div>
-        <div class="status ${sum.tone}"><span class="dot"></span><div>${esc(sum.label)}${sum.sub ? `<small>${esc(sum.sub)}</small>` : ''}</div></div>
-        ${seenLine(c)}
-        ${flavours}${sizes}${shops}
-        ${c.notes ? `<p class="notes">${esc(c.notes)}</p>` : ''}
+        <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span><span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
+        ${statusPill(c)}
+        <dl class="kv">
+          <div><dt>Last seen</dt><dd>${seen ? `${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''} <span class="muted">(${seen.auto ? 'stock check' : 'sighting'})</span>` : '—'}</dd></div>
+          <div><dt>Pieces per pack</dt><dd>${pieces ?? '—'}${pieces != null && c.pieces_per_pack == null ? ' <span class="muted">(sum of flavours)</span>' : ''}</dd></div>
+          <div><dt>Sizes</dt><dd>${c.sizes.length ? c.sizes.map(esc).join(' · ') : '—'}</dd></div>
+          <div><dt>Tracked links</dt><dd>${ev.tracked.length}${ev.firstTracked ? ` · checked since ${esc(fmtDate(ev.firstTracked, true))}` : ''}</dd></div>
+        </dl>
+        <section>
+          <h3 class="section-label">Flavours</h3>
+          ${c.flavours.length
+            ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
+                .map((f) => `<tr><td>${flavourEmoji(f.flavour) ? `${flavourEmoji(f.flavour)} ` : ''}${esc(f.flavour)}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
+                .join('')}</tbody></table>`
+            : '<p class="muted">Not recorded.</p>'}
+        </section>
+        <section>
+          <h3 class="section-label">Shops</h3>
+          ${ev.links.length
+            ? `<div class="table-scroll"><table class="data mini shops-table"><thead><tr><th scope="col">Shop</th><th scope="col">Current result</th><th scope="col">Checked</th><th scope="col">Since</th><th scope="col">Last in stock</th><th scope="col" class="num">In stock, ${HISTORY_DAYS}d</th><th scope="col">${HISTORY_DAYS}-day history</th></tr></thead><tbody>${shopRows}</tbody></table></div>`
+            : '<p class="muted">No shops recorded.</p>'}
+        </section>
+        ${c.notes ? `<section><h3 class="section-label">Notes</h3><p class="notes">${esc(c.notes)}</p></section>` : ''}
       </div>`;
   }
 
   function openDetail(id) {
     const c = data.chocolates.find((x) => x.id === id);
-    const dlg = $('#detail');
     if (!c) return;
+    const dlg = $('#detail');
     $('#detail-content').innerHTML = details(c);
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
-    history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+    history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
   }
 
-  // Short status for one chocolate at one shop in the "By shop" view.
-  function rowText(c, l) {
-    if (l.kind === 'none' || l.kind === 'unchecked') {
-      if (['widely', 'in-store', 'seasonal', 'discontinued'].includes(c.availability)) return c._summary.label;
-      return l.text;
-    }
-    return l.text.split(' · ')[0];
+  // ---------------------------------------------------------------------------
+  // Page state <-> URL, so a filtered view can be shared
+  // ---------------------------------------------------------------------------
+  function readUrl() {
+    const p = new URLSearchParams(location.search);
+    state.q = p.get('q') || '';
+    state.sort = SORTS[p.get('sort')] ? p.get('sort') : 'stock';
+    state.view = ['cards', 'table', 'shops'].includes(p.get('view')) ? p.get('view') : 'cards';
+    for (const f of FACETS) state.filters[f.key] = new Set((p.get(f.key) || '').split('|').filter(Boolean));
   }
-
-  function shopView(list, shopFilter) {
-    const groups = new Map();
-    for (const c of list) {
-      for (const s of c.shops) {
-        const key = s.shop || 'Other';
-        if (shopFilter && key !== shopFilter) continue;
-        if (!groups.has(key)) groups.set(key, []);
-        if (!groups.get(key).some((x) => x.c === c)) groups.get(key).push({ c, s });
-      }
-    }
-    return [...groups.entries()]
-      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-      .map(([shop, items], i) => `<article class="card shop-group" style="--foil:${FOILS[i % FOILS.length]}"><div class="card-body">
-        <h2>${esc(shop)}</h2>
-        <div>${items
-          .map(({ c, s }) => {
-            const l = shopLine(s);
-            const tone = l.kind === 'in_stock' ? 'var(--green-ok)' : ['out_of_stock', 'gone'].includes(l.kind) ? 'var(--berry)' : 'var(--ink-soft)';
-            const status = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:${tone}">${esc(rowText(c, l))} ↗</a>` : `<span style="color:${tone}">${esc(rowText(c, l))}</span>`;
-            return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}">${esc(c.name)}${c.contains_alcohol !== 'no' ? ' 🍸' : ''}</button>${status}</div>`;
-          })
-          .join('')}</div>
-      </div></article>`)
-      .join('');
+  function writeUrl() {
+    const p = new URLSearchParams();
+    if (state.q) p.set('q', state.q);
+    if (state.sort !== 'stock') p.set('sort', state.sort);
+    if (state.view !== 'cards') p.set('view', state.view);
+    for (const f of FACETS) if (state.filters[f.key].size) p.set(f.key, [...state.filters[f.key]].join('|'));
+    const qs = p.toString();
+    history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`);
   }
-
-  const state = { view: 'cards' };
 
   function render() {
-    const q = $('#q').value.trim().toLowerCase();
-    const onlyAvailable = $('#f-available').checked;
-    const noAlcohol = $('#f-noalcohol').checked;
-    const certified = $('#f-certified').checked;
-    const shop = $('#f-shop').value;
+    const { textMatch, fuzzyUsed } = runSearch();
+    const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort(SORTS[state.sort]);
 
-    const list = data.chocolates.filter((c) => {
-      if (onlyAvailable && c._summary.tone !== 'green') return false;
-      if (noAlcohol && c.contains_alcohol !== 'no') return false;
-      if (certified && c.vegan !== 'certified') return false;
-      if (shop && !c.shops.some((s) => s.shop === shop)) return false;
-      if (q) {
-        const hay = [c.name, c.brand, c.notes, ...c.sizes, ...c.flavours.map((f) => f.flavour), ...c.shops.map((s) => s.shop)].join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
+    renderDashboard(list);
+    renderFacets(textMatch);
+
+    const meta = [`Showing <b>${list.length}</b> of ${data.chocolates.length} products`];
+    if (fuzzyUsed.length) meta.push(`no exact match for ${fuzzyUsed.map((w) => `“${esc(w)}”`).join(', ')}, so close spellings are included`);
+    $('#result-meta').innerHTML = meta.join(' · ');
+
+    $('#list').innerHTML = !list.length
+      ? '<p class="empty">Nothing matches. Try fewer words or clear the filters.</p>'
+      : state.view === 'table'
+        ? table(list)
+        : state.view === 'shops'
+          ? shopView(list)
+          : `<div class="grid">${list.map(card).join('')}</div>`;
+
+    if ($('#q').value !== state.q) $('#q').value = state.q;
+    $('#sort').value = state.sort;
+    $$('.view-toggle [data-view]').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === state.view));
+    writeUrl();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tooltip for chart marks
+  // ---------------------------------------------------------------------------
+  function initTooltip() {
+    const tip = $('#tooltip');
+    const hide = () => {
+      tip.hidden = true;
+      $$('svg.history .cross').forEach((c) => c.setAttribute('visibility', 'hidden'));
+    };
+    document.addEventListener('pointermove', (e) => {
+      const el = e.target.closest?.('[data-tip]');
+      if (!el) return hide();
+      tip.textContent = el.dataset.tip;
+      tip.hidden = false;
+      const x = Math.max(8, Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8));
+      tip.style.transform = `translate(${x}px, ${e.clientY + 16}px)`;
+      const svg = el.closest('svg.history');
+      if (svg && el.dataset.x) {
+        const cross = $('.cross', svg);
+        cross.setAttribute('x1', el.dataset.x);
+        cross.setAttribute('x2', el.dataset.x);
+        cross.setAttribute('visibility', 'visible');
       }
-      return true;
     });
-
-    $('#list').innerHTML = state.view === 'cards' ? list.map((c) => card(c, data.chocolates.indexOf(c))).join('') : shopView(list, shop);
-    $('#empty').hidden = list.length > 0;
+    document.addEventListener('scroll', hide, { passive: true });
   }
 
-  function setView(v) {
-    state.view = v;
-    $('#v-cards').setAttribute('aria-selected', v === 'cards');
-    $('#v-shops').setAttribute('aria-selected', v === 'shops');
-    try { localStorage.setItem('tub-view', v); } catch { /* ignore */ }
-    render();
-  }
-
+  // ---------------------------------------------------------------------------
+  // Start
+  // ---------------------------------------------------------------------------
   async function init() {
     try {
       const res = await fetch('data.json', { cache: 'no-cache' });
       data = await res.json();
+      data.shops ||= {};
     } catch {
       $('#list').innerHTML = '<p class="empty">Couldn’t load the chocolate list. Try refreshing.</p>';
       return;
     }
-    data.chocolates.forEach((c) => (c._summary = summarise(c)));
+    for (const c of data.chocolates) {
+      c._ev = evidence(c);
+      c._idx = buildIndex(c);
+      for (const f of c.flavours) flavourNames[f.flavour.toLowerCase()] ||= f.flavour;
+    }
+    $('#updated').textContent = data.stock_checked_at
+      ? `Stock last checked ${ago(data.stock_checked_at)} · page built ${ago(data.built_at)}.`
+      : `No stock checks have run yet · page built ${ago(data.built_at)}.`;
 
-    const shops = unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
-    $('#f-shop').insertAdjacentHTML('beforeend', shops.map((s) => `<option>${esc(s)}</option>`).join(''));
+    readUrl();
 
-    const available = data.chocolates.filter((c) => c._summary.tone === 'green').length;
-    const flavourCount = data.chocolates.reduce((n, c) => n + c.flavours.length, 0);
-    $('#stats').textContent = `${data.chocolates.length} chocolates · ${flavourCount} flavours · ${available} available right now`;
-    $('#updated').textContent = data.stock_checked_at ? `Stock last checked ${ago(data.stock_checked_at)}.` : 'Stock hasn’t been checked yet.';
-
-    ['#q', '#f-available', '#f-noalcohol', '#f-certified', '#f-shop'].forEach((s) => $(s).addEventListener('input', render));
-    $('#v-cards').addEventListener('click', () => setView('cards'));
-    $('#v-shops').addEventListener('click', () => setView('shops'));
-    // Popup: click a card (or a name in the shop view) for full details.
-    $('#list').addEventListener('click', (e) => {
-      const el = e.target.closest('[data-id]');
-      if (el) openDetail(el.dataset.id);
+    let typing;
+    $('#q').addEventListener('input', (e) => {
+      clearTimeout(typing);
+      typing = setTimeout(() => { state.q = e.target.value; render(); }, 120);
+    });
+    $('#sort').addEventListener('change', (e) => { state.sort = e.target.value; render(); });
+    document.addEventListener('click', (e) => {
+      const facet = e.target.closest('[data-facet]');
+      if (facet) {
+        const set = state.filters[facet.dataset.facet];
+        if (set.has(facet.dataset.value)) set.delete(facet.dataset.value);
+        else set.add(facet.dataset.value);
+        return render();
+      }
+      if (e.target.closest('#clear-all')) {
+        state.q = '';
+        FACETS.forEach((f) => state.filters[f.key].clear());
+        return render();
+      }
+      const view = e.target.closest('.view-toggle [data-view]');
+      if (view) { state.view = view.dataset.view; return render(); }
+      const sort = e.target.closest('[data-sort]');
+      if (sort) { state.sort = sort.dataset.sort; return render(); }
+      const item = e.target.closest('#list [data-id]');
+      if (item && !e.target.closest('a')) openDetail(item.dataset.id);
+    });
+    $('#list').addEventListener('keydown', (e) => {
+      const row = e.target.closest('tr[data-id]');
+      if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(row.dataset.id); }
     });
     const dlg = $('#detail');
     $('#detail-close').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // click outside
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
 
-    let saved = 'cards';
-    try { saved = localStorage.getItem('tub-view') || 'cards'; } catch { /* ignore */ }
-    setView(saved === 'shops' ? 'shops' : 'cards');
-    // Links like /#nomo-sharing-box open that chocolate straight away.
+    // Remember whether the filter list is open across re-renders.
+    $('#facets').addEventListener('toggle', (e) => { if (e.target.matches('.facet-box')) state.filtersOpen = e.target.open; }, true);
+
+    initTooltip();
+    render();
     if (location.hash.length > 1) openDetail(decodeURIComponent(location.hash.slice(1)));
   }
 
-  // ---------- snow ----------
+  // ---------------------------------------------------------------------------
+  // Snow
+  // ---------------------------------------------------------------------------
   function snow() {
     const canvas = $('#snow');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -342,8 +770,7 @@
     const resize = () => {
       canvas.width = innerWidth * devicePixelRatio;
       canvas.height = innerHeight * devicePixelRatio;
-      const n = Math.min(120, Math.round(innerWidth / 12));
-      flakes = Array.from({ length: n }, () => ({
+      flakes = Array.from({ length: Math.min(110, Math.round(innerWidth / 13)) }, () => ({
         x: Math.random() * canvas.width, y: Math.random() * canvas.height,
         r: (Math.random() * 2 + 0.6) * devicePixelRatio, s: Math.random() * 0.5 + 0.25, d: Math.random() * Math.PI * 2,
       }));
@@ -352,7 +779,7 @@
     addEventListener('resize', resize);
     (function tick() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.fillStyle = 'rgba(255,255,255,.7)';
       for (const f of flakes) {
         f.y += f.s * devicePixelRatio;
         f.d += 0.01;

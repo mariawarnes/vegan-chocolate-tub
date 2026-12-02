@@ -1,9 +1,11 @@
 name: NOMO Mini Cookie Dough Reindeers
 brand: NOMO
-vegan: certified
+vegan: check
 contains_alcohol: "no"
 sizes:
-  - 53g multipack (5 reindeers)
+  - 5 pack, 53g (Morrisons listing)
+  - 5 x 53g (Sainsbury's listing)
+pieces_per_pack: 5
 flavours:
   - flavour: Cookie dough
     qty: 5
@@ -14,7 +16,6 @@ shops:
   - shop: Morrisons
     url: https://groceries.morrisons.com/products/nomo-mini-cookie-dough-chocolate-reindeers-5-pack-53g/113965853
     auto_check: true
-availability: auto
 last_seen:
 seen_where:
-notes: Christmas multipack.
+notes: The two shops list the pack size differently.

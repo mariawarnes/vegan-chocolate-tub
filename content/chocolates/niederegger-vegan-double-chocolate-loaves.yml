@@ -1,0 +1,17 @@
+name: Niederegger Vegan Double Chocolate Loaves
+brand: Niederegger
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 100g
+pieces_per_pack: 8
+flavours:
+  - flavour: Double chocolate
+    qty: 8
+shops:
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/products/niederegger-vegan-double-chocolate-loaves-100g
+    auto_check: true
+last_seen:
+seen_where:
+notes: Lakeland's listing says 8 individually wrapped mini loaves.

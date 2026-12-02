@@ -3,6 +3,20 @@
 # a simple form for every chocolate. Each one is saved as a small, readable
 # YAML file in content/chocolates/.
 content:
+  - name: shops
+    label: Shops
+    type: file
+    path: content/shops.yml
+    format: yaml
+    fields:
+      - name: shops
+        label: Shops
+        description: The website is used to show each shop's own icon on the page.
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Shop name (same as on the chocolates), type: string }
+          - { name: website, label: Website, type: string }
   - name: chocolates
     label: Chocolates
     type: collection
@@ -11,7 +25,7 @@ content:
     filename: "{primary}.yml"
     view:
       primary: name
-      fields: [name, brand, availability, contains_alcohol]
+      fields: [name, brand, vegan, contains_alcohol]
       sort: [name]
     fields:
       - name: name
@@ -24,12 +38,12 @@ content:
       - name: vegan
         label: Vegan?
         type: select
-        default: certified
+        default: check
         options:
           values:
-            - { value: certified, label: "Labelled vegan" }
-            - { value: accidentally, label: "Accidentally vegan (not labelled, but the ingredients are fine)" }
-            - { value: check, label: "Not sure, check the label" }
+            - { value: certified, label: "Labelled vegan (the pack or a shop listing says vegan)" }
+            - { value: accidentally, label: "Vegan ingredients, not labelled (accidentally vegan)" }
+            - { value: check, label: "Not verified yet" }
       - name: contains_alcohol
         label: Contains alcohol
         type: select
@@ -44,6 +58,10 @@ content:
         description: e.g. "200g carton (11 pieces)". Add one line per size.
         type: string
         list: true
+      - name: pieces_per_pack
+        label: Pieces per pack
+        description: How many individually wrapped pieces are in one pack. Leave blank if you don't know.
+        type: number
       - name: flavours
         label: Flavours
         description: Flavours in one pack, with how many of each (leave the number blank if you don't know).
@@ -64,20 +82,6 @@ content:
             label: Check this link for stock automatically
             type: boolean
             default: true
-      - name: availability
-        label: Availability
-        description: >-
-          "Auto" works it out from the shop links. Pick another option for
-          things that can't be checked online.
-        type: select
-        default: auto
-        options:
-          values:
-            - { value: auto, label: "Auto, from the shop links" }
-            - { value: widely, label: "Widely available, almost always in stock" }
-            - { value: in-store, label: "In shops only, hit & miss (e.g. TK Maxx)" }
-            - { value: seasonal, label: "Seasonal, only around Christmas" }
-            - { value: discontinued, label: "Discontinued" }
       - name: last_seen
         label: Last seen (date or year)
         description: >-

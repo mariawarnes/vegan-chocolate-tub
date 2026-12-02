@@ -1,0 +1,33 @@
+# Each shop's website is used to show its real icon on the page.
+# The name must match the shop name used on the chocolates.
+shops:
+  - name: Holland & Barrett
+    website: https://www.hollandandbarrett.com
+  - name: Tesco
+    website: https://www.tesco.com
+  - name: Sainsbury's
+    website: https://www.sainsburys.co.uk
+  - name: Asda
+    website: https://www.asda.com
+  - name: Waitrose
+    website: https://www.waitrose.com
+  - name: Ocado
+    website: https://www.ocado.com
+  - name: Morrisons
+    website: https://www.morrisons.com
+  - name: Lakeland
+    website: https://www.lakeland.co.uk
+  - name: TK Maxx
+    website: https://www.tkmaxx.com
+  - name: Poundland
+    website: https://www.poundland.co.uk
+  - name: Grape Tree
+    website: https://www.grapetree.co.uk
+  - name: Fab Finds
+    website: https://fabfinds.co.uk
+  - name: Whitakers
+    website: https://www.whitakerschocolates.com
+  - name: One Beyond
+    website:
+  - name: Polish shops
+    website:

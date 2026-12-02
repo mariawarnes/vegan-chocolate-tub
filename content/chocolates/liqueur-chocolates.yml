@@ -3,15 +3,12 @@ brand: Anthon Berg, Famous Names
 vegan: check
 contains_alcohol: "yes"
 sizes: []
-flavours:
-  - flavour: Assorted liqueurs (avoid the Irish cream ones)
-    qty:
-shops:
-  - shop: Various supermarkets
-    url:
-    auto_check: false
-availability: seasonal
+pieces_per_pack:
+flavours: []
+shops: []
+last_seen:
+seen_where:
 notes: >-
-  Not confirmed. The Irish cream / Baileys ones contain dairy. Some shops label the
-  Anthon Berg coffee liqueur box as vegetarian rather than vegan, so check each
-  box's ingredients.
+  Your original list: only the Irish cream ones might not be vegan (not confirmed).
+  Anthon Berg's Baileys products list cream and milk powder. Some retailers label the
+  Anthon Berg coffee liqueur box as vegetarian rather than vegan.
