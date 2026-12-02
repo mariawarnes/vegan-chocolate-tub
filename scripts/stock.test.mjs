@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { detectStock, interpretResponse, applyResult, isDue, inSeason, HOUR } from './stock.mjs';
-import { normaliseChocolate } from './lib.mjs';
+import { normaliseChocolate, cleanUrl, seenDate } from './lib.mjs';
 
 const ld = (obj) => `<html><head><script type="application/ld+json">${JSON.stringify(obj)}</script></head><body></body></html>`;
 
@@ -97,4 +97,21 @@ test('normalises loosely-written chocolate files', () => {
   assert.deepEqual(c.flavours, [{ flavour: 'Mint', qty: null }, { flavour: 'Orange', qty: 3 }]);
   assert.equal(c.shops[0].url, '');
   assert.equal(c.availability, 'auto');
+});
+
+test('last seen accepts a date, a month or a year', () => {
+  assert.equal(seenDate(2025), '2025');
+  assert.equal(seenDate('2025-12'), '2025-12');
+  assert.equal(seenDate(new Date('2025-12-03')), '2025-12-03'); // YAML turns dates into Date objects
+  assert.equal(seenDate('whenever'), '');
+  assert.equal(normaliseChocolate({ last_seen: 2024, seen_where: 'TK Maxx' }, 'x').last_seen, '2024');
+});
+
+test('strips tracking from shared shop links', () => {
+  assert.equal(
+    cleanUrl('https://www.tesco.com/groceries/en-GB/products/330755596/?icid=ghsandapp_ghs_pdp_share'),
+    'https://www.tesco.com/groceries/en-GB/products/330755596/',
+  );
+  assert.equal(cleanUrl('https://shop.test/p?id=3&utm_source=x'), 'https://shop.test/p?id=3');
+  assert.equal(cleanUrl('not a link'), '');
 });

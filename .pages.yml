@@ -78,12 +78,19 @@ content:
             - { value: in-store, label: "In shops only, hit & miss (e.g. TK Maxx)" }
             - { value: seasonal, label: "Seasonal, only around Christmas" }
             - { value: discontinued, label: "Discontinued" }
-      - name: last_spotted
-        label: Last spotted in a shop
-        description: Seen one in real life? Put the date here. It shows as available for 3 weeks.
-        type: date
-      - name: spotted_where
-        label: Where you spotted it
+      - name: last_seen
+        label: Last seen (date or year)
+        description: >-
+          When you last saw it in a shop. A full date (2026-12-03), a month
+          (2025-12) or just a year (2025) all work. A full date in the last
+          3 weeks shows it as available. If a shop link was found in stock
+          more recently, the page shows that date instead.
+        type: string
+        pattern:
+          regex: '^\d{4}(-\d{2}(-\d{2})?)?$'
+          message: Use a year (2025), a month (2025-12) or a date (2025-12-03).
+      - name: seen_where
+        label: Where you saw it
         type: string
       - name: notes
         label: Notes

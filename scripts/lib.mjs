@@ -23,6 +23,33 @@ const oneOf = (v, allowed, fallback) => {
   return allowed.includes(v) ? v : fallback;
 };
 
+// "Last seen" can be a full date, a month or just a year:
+// 2025-12-03, 2025-12 or 2025. Anything else is ignored.
+export function seenDate(v) {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? '' : v.toISOString().slice(0, 10);
+  v = text(v);
+  if (/^\d{4}(-\d{2}(-\d{2})?)?$/.test(v)) return v;
+  const d = new Date(v);
+  return v && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
+}
+
+// Shared links from shop apps carry tracking junk (?icid=..., utm_...); drop it
+// so the same product is always the same link.
+export function cleanUrl(v) {
+  v = text(v);
+  if (!/^https?:\/\//i.test(v)) return '';
+  try {
+    const u = new URL(v);
+    for (const k of [...u.searchParams.keys()]) {
+      if (/^(icid|utm_.*|gclid|gclsrc|fbclid|mc_.*|ref|cmpid|sc_cmp|s_kwcid)$/i.test(k)) u.searchParams.delete(k);
+    }
+    if (![...u.searchParams.keys()].length) u.search = '';
+    return u.toString();
+  } catch {
+    return '';
+  }
+}
+
 export function normaliseChocolate(raw, id) {
   raw = raw || {};
   return {
@@ -43,13 +70,13 @@ export function normaliseChocolate(raw, id) {
       .map((s) => (typeof s === 'string' ? { shop: s } : s || {}))
       .map((s) => ({
         shop: text(s.shop),
-        url: /^https?:\/\//i.test(text(s.url)) ? text(s.url) : '',
+        url: cleanUrl(s.url),
         auto_check: s.auto_check !== false,
       }))
       .filter((s) => s.shop || s.url),
     availability: oneOf(raw.availability, AVAILABILITY, 'auto'),
-    last_spotted: raw.last_spotted ? new Date(raw.last_spotted).toISOString().slice(0, 10) : '',
-    spotted_where: text(raw.spotted_where),
+    last_seen: seenDate(raw.last_seen),
+    seen_where: text(raw.seen_where),
     notes: text(raw.notes),
   };
 }

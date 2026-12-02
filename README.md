@@ -23,8 +23,8 @@ shops:
     url: https://www.tesco.com/groceries/en-GB/products/255579074
     auto_check: true        # check this link for stock automatically
 availability: widely        # auto | widely | in-store | seasonal | discontinued
-last_spotted: 2026-12-01    # optional: date you last saw it in a shop
-spotted_where: Tesco Extra
+last_seen: 2025-12          # optional: 2025-12-03, 2025-12 or just 2025
+seen_where: Tesco Extra
 notes: Registered with The Vegan Society.
 ```
 
@@ -60,12 +60,19 @@ are shown as unknown.
 The page combines this into one **Available** badge per chocolate:
 
 - **In stock online** – at least one shop link was in stock in the last week.
-- **Spotted in store** – someone set *Last spotted* in the last 3 weeks. Use this
+- **Spotted in store** – *Last seen* is a full date in the last 3 weeks. Use this
   for places that can't be checked online, like TK Maxx and Polish shops.
 - **Widely available / In shops only / Seasonal / Discontinued** – from the
   *Availability* field.
 - **Out of stock online** – every checked link says out of stock. The badge also
   shows when it was last seen in stock.
+
+Each card also shows **Last seen**: the most recent of the date you typed (a full
+date, a month, or just a year) and the last time the checker found it in stock
+online.
+
+Shared links from shop apps (with `?icid=…`, `utm_…` and so on) are tidied up
+automatically, so you can paste them straight in.
 
 Results are saved to the `availability-data` branch rather than `main`, so the
 main history only contains your edits. To check everything immediately, open
@@ -73,7 +80,7 @@ main history only contains your edits. To check everything immediately, open
 shop link now*. Each run's summary page lists what was checked and what changed.
 
 Some big supermarket sites (Tesco, Sainsbury's) often block automated checks. If
-they do, the page says so, and the *Last spotted* field covers it.
+they do, the page says so, and the *Last seen* field covers it.
 
 ## One-time setup
 

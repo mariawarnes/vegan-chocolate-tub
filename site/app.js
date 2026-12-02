@@ -59,9 +59,10 @@
 
     if (inStock.length) return { tone: 'green', label: 'In stock online', sub: `at ${unique(inStock.map((x) => x.s.shop)).join(', ')}` };
 
-    const spottedMs = c.last_spotted ? now - Date.parse(c.last_spotted) : Infinity;
-    if (spottedMs < SPOTTED_FRESH_FOR) {
-      return { tone: 'green', label: 'Spotted in store', sub: `${ago(c.last_spotted)}${c.spotted_where ? ` at ${c.spotted_where}` : ''}` };
+    // Only a full date counts as "seen recently"; a month or year is too vague.
+    const seenMs = /^\d{4}-\d{2}-\d{2}$/.test(c.last_seen) ? now - Date.parse(c.last_seen) : Infinity;
+    if (seenMs < SPOTTED_FRESH_FOR) {
+      return { tone: 'green', label: 'Spotted in store', sub: `${seenText(c.last_seen)}${c.seen_where ? ` at ${c.seen_where}` : ''}` };
     }
     if (c.availability === 'widely') return { tone: 'green', label: 'Widely available', sub: 'Most supermarkets stock these' };
 
@@ -77,9 +78,34 @@
         : { tone: 'grey', label: 'Seasonal', sub: 'Usually back around November' };
     }
     if (c.availability === 'in-store') return { tone: 'amber', label: 'In shops only, hit & miss', sub: `Worth a look in ${unique(c.shops.map((s) => s.shop)).join(' / ') || 'store'}` };
-    if (c.last_spotted) return { tone: 'grey', label: 'Unknown', sub: `Last spotted ${ago(c.last_spotted)}` };
     if (!checked.length) return { tone: 'grey', label: 'Unknown', sub: 'Add a shop link so it can be checked' };
+    if (checked.every((x) => x.st.kind === 'unchecked')) return { tone: 'grey', label: 'Unknown', sub: 'Waiting for the first stock check' };
     return { tone: 'grey', label: 'Unknown', sub: 'Shops couldn’t be checked right now' };
+  }
+
+  // ---------- last seen ----------
+  // The most recent of: the date/month/year typed in the editor, and the last
+  // time the stock checker saw it in stock at one of the linked shops.
+  function lastSeen(c) {
+    let auto = null;
+    for (const s of c.shops) {
+      const t = s.url && data.stock[s.url]?.last_in_stock_at;
+      if (t && (!auto || t > auto.at)) auto = { at: t.slice(0, 10), where: s.shop, auto: true };
+    }
+    const manual = c.last_seen ? { at: c.last_seen, where: c.seen_where } : null;
+    if (!auto || !manual) return auto || manual;
+    // Compare at the precision the person typed, preferring the exact date on a tie.
+    return auto.at.slice(0, manual.at.length) >= manual.at ? auto : manual;
+  }
+
+  function seenText(at) {
+    if (/^\d{4}$/.test(at)) return at;
+    if (/^\d{4}-\d{2}$/.test(at)) return new Date(`${at}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const days = Math.floor((now - Date.parse(`${at}T00:00:00`)) / DAY);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 30) return `${days} days ago`;
+    return new Date(`${at}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   // ---------- rendering ----------
@@ -89,6 +115,14 @@
     check: '<span class="tag check">Check the label</span>',
   };
   const ALCOHOL_TAG = { yes: '<span class="tag alcohol">Contains alcohol</span>', some: '<span class="tag alcohol">Some contain alcohol</span>', no: '' };
+
+  function seenLine(c) {
+    const seen = lastSeen(c);
+    const body = seen
+      ? `${esc(seenText(seen.at))}${seen.where ? ` at ${esc(seen.where)}` : ''}${seen.auto ? ' <span class="muted">(in stock online)</span>' : ''}`
+      : '<span class="muted">not recorded yet</span>';
+    return `<p class="last-seen"><span class="section-label">Last seen</span> ${body}</p>`;
+  }
 
   function card(c, i) {
     const sum = c._summary;
@@ -112,6 +146,7 @@
         <div><h2>${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</div>
         <div class="tags">${VEGAN_TAG[c.vegan] || ''}${ALCOHOL_TAG[c.contains_alcohol] || ''}</div>
         <div class="status ${sum.tone}"><span class="dot"></span><div>${esc(sum.label)}${sum.sub ? `<small>${esc(sum.sub)}</small>` : ''}</div></div>
+        ${seenLine(c)}
         ${flavours}${sizes}${shops}
         ${c.notes ? `<p class="notes">${esc(c.notes)}</p>` : ''}
       </div>

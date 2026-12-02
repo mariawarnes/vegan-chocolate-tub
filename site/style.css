@@ -140,6 +140,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
 .pip.blocked, .pip.error, .pip.unknown, .pip.stale { background: var(--gold); }
 .shops a { color: #8a3a10; font-weight: 700; }
 .shops .meta { color: var(--ink-soft); font-size: .8rem; }
+.last-seen { margin: 0; font-size: .92rem; }
+.last-seen .section-label { display: inline; margin-right: 6px; }
 .notes { margin: 0; font-size: .9rem; color: var(--ink-soft); font-style: italic; }
 .muted { color: var(--ink-soft); }
 

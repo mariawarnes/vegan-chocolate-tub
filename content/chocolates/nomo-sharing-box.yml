@@ -1,4 +1,4 @@
-name: NOMO Mixed Sharing Box
+name: NOMO Sharing Box
 brand: NOMO
 vegan: certified
 contains_alcohol: "no"
@@ -20,5 +20,15 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/nomo-mixed-sharing-box/640120011
     auto_check: true
+  - shop: Asda
+    url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654
+    auto_check: true
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/316803949
+    auto_check: true
 availability: auto
-notes: Also free from gluten, egg and nuts. Sainsbury's and Morrisons sell it too.
+last_seen:
+seen_where:
+notes: >-
+  Different shops call it "Mixed Sharing Box", "Ultimate Sharing Box" or "Mini
+  Bars 140g". Check the flavour mix on the box. Also free from gluten, egg and nuts.

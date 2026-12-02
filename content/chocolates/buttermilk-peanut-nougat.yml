@@ -1,0 +1,17 @@
+name: Buttermilk Mini Peanut Nougat Choc Bars
+brand: Buttermilk
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 5 x 25g multipack
+flavours:
+  - flavour: Peanut nougat
+    qty: 5
+shops:
+  - shop: Asda
+    url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/buttermilk-mini-peanut-nougat-choc-bars-5-x-25g/9399234
+    auto_check: true
+availability: auto
+last_seen:
+seen_where:
+notes: Contains peanuts.

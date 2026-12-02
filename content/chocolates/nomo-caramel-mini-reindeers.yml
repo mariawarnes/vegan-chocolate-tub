@@ -1,0 +1,20 @@
+name: NOMO Caramel Mini Reindeers
+brand: NOMO
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 5 x 10.6g multipack
+flavours:
+  - flavour: Caramel
+    qty: 5
+shops:
+  - shop: Asda
+    url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-chocolate-caramel-mini-reindeers-5-x-10-6g-/9400848
+    auto_check: true
+  - shop: Sainsbury's
+    url: https://www.sainsburys.co.uk/groceries/product/nomo-5-x-10-6g-caramel-chocolate-bars
+    auto_check: true
+availability: auto
+last_seen:
+seen_where:
+notes: Christmas multipack. Sainsbury's lists it as "5 x 10.6g caramel chocolate bars".
