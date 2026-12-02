@@ -82,6 +82,15 @@ shop link now*. Each run's summary page lists what was checked and what changed.
 Some big supermarket sites (Tesco, Sainsbury's) often block automated checks. If
 they do, the page says so, and the *Last seen* field covers it.
 
+## The page
+
+Each chocolate is a small card showing its name, brand, availability, flavour icons
+(with how many of each) and shop icons. A shop icon's ring is green for in stock,
+red for out of stock and gold when it couldn't be checked. 🍸 means it contains
+alcohol and ❓ means it might not be vegan, so check the label. Click a card for
+the full details. Each popup has its own link (e.g. `…/#nomo-sharing-box`) that you
+can share.
+
 ## One-time setup
 
 1. Merge this into `main`.

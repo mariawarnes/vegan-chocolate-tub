@@ -124,33 +124,107 @@
     return `<p class="last-seen"><span class="section-label">Last seen</span> ${body}</p>`;
   }
 
+  // ---------- icons ----------
+  // Flavour → emoji. First match wins, so more specific words come first.
+  const FLAVOUR_ICONS = [
+    [/coconut/, '🥥'], [/cookie/, '🍪'], [/salted caramel/, '🧂'], [/caramel|toffee|fudge/, '🍮'],
+    [/mint/, '🌿'], [/orange/, '🍊'], [/coffee|espresso|mocha/, '☕'], [/strawberr|raspberr/, '🍓'],
+    [/cherr/, '🍒'], [/peanut/, '🥜'], [/hazelnut|gianduja|nut|praline|almond|marzipan/, '🌰'],
+    [/rose|violet/, '🌹'], [/liqueur|rum|whisk|brandy|gin\b|baileys/, '🍸'], [/jell|fruit/, '🍬'],
+    [/truffle/, '🍫'], [/assorted|mix|selection/, '🎁'], [/choc|cocoa|cream/, '🍫'],
+  ];
+  const flavourIcon = (name) => (FLAVOUR_ICONS.find(([re]) => re.test(name.toLowerCase())) || [, '🍬'])[1];
+
+  // Shops get a little monogram badge in a colour of their own.
+  const SHOP_CODES = { 'holland & barrett': 'H&B', "sainsbury's": 'S', tesco: 'T', waitrose: 'W', ocado: 'O', asda: 'A', morrisons: 'M', lakeland: 'L', 'tk maxx': 'TK', poundland: 'P', 'one beyond': '1B', 'grape tree': 'GT', 'fab finds': 'FF', boots: 'B', 'polish shops': 'PL', 'various supermarkets': '•••' };
+  const SHOP_COLOURS = ['#5b3a8c', '#1f6f68', '#9a4a1c', '#2c5aa0', '#7a2840', '#4f6b1f', '#8a6a12', '#3b4a6b', '#a0372f'];
+  function shopCode(name) {
+    const key = name.toLowerCase().replace(/\s*\(.*\)\s*/, '').trim();
+    if (SHOP_CODES[key]) return SHOP_CODES[key];
+    const words = key.split(/[^a-z0-9]+/).filter(Boolean);
+    return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [words[0]?.[0] || '?']).join('').toUpperCase();
+  }
+  function shopColour(name) {
+    let h = 0;
+    for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return SHOP_COLOURS[h % SHOP_COLOURS.length];
+  }
+  // One icon per shop name; if a shop has several links, show the best news.
+  const RANK = { in_stock: 5, out_of_stock: 4, gone: 3, blocked: 2, error: 2, unknown: 2, stale: 2, unchecked: 1, none: 0 };
+  function shopIcons(c) {
+    const byShop = new Map();
+    for (const s of c.shops) {
+      const name = s.shop || 'Shop';
+      const l = shopLine(s);
+      const prev = byShop.get(name);
+      if (!prev || RANK[l.kind] > RANK[prev.kind]) byShop.set(name, { name, ...l });
+    }
+    return [...byShop.values()]
+      .map((x) => `<span class="shop-icon ${x.kind}" style="--shop:${shopColour(x.name)}" title="${esc(`${x.name}: ${x.text}`)}">${esc(shopCode(x.name))}</span>`)
+      .join('');
+  }
+
+  // ---------- compact card ----------
   function card(c, i) {
     const sum = c._summary;
+    const flags = [
+      c.contains_alcohol !== 'no' ? `<span class="flag" title="${c.contains_alcohol === 'some' ? 'Some contain alcohol' : 'Contains alcohol'}">🍸</span>` : '',
+      c.vegan === 'check' ? '<span class="flag" title="Not sure it’s vegan, check the label">❓</span>' : '',
+    ].join('');
+    const flavours = c.flavours
+      .map((f) => `<span class="ficon" title="${esc(f.flavour)}${f.qty != null ? ` ×${f.qty}` : ''}">${flavourIcon(f.flavour)}${f.qty != null ? `<small>${esc(f.qty)}</small>` : ''}</span>`)
+      .join('');
+    return `<button type="button" class="card compact" data-id="${esc(c.id)}" style="--foil:${FOILS[i % FOILS.length]}" aria-haspopup="dialog">
+      <span class="card-body">
+        <span class="title-row"><span><span class="name">${esc(c.name)}</span>${c.brand ? `<span class="brand">${esc(c.brand)}</span>` : ''}</span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
+        <span class="status ${sum.tone}"><span class="dot"></span><span>${esc(sum.label)}</span></span>
+        <span class="icon-rows">
+          ${flavours ? `<span class="icons flavour-icons" aria-label="Flavours">${flavours}</span>` : ''}
+          ${c.shops.length ? `<span class="icons shop-icons" aria-label="Shops">${shopIcons(c)}</span>` : ''}
+        </span>
+      </span>
+    </button>`;
+  }
+
+  // ---------- full details (popup) ----------
+  function details(c) {
+    const sum = c._summary;
+    const i = data.chocolates.indexOf(c);
     const flavours = c.flavours.length
-      ? `<div><p class="section-label">Flavours</p><ul class="flavours">${c.flavours
-          .map((f) => `<li><span>${esc(f.flavour)}</span>${f.qty != null ? `<span class="qty">×${esc(f.qty)}</span>` : ''}</li>`)
-          .join('')}</ul></div>`
+      ? `<section><h3 class="section-label">Flavours</h3><ul class="flavours">${c.flavours
+          .map((f) => `<li><span>${flavourIcon(f.flavour)} ${esc(f.flavour)}</span>${f.qty != null ? `<span class="qty">×${esc(f.qty)}</span>` : '<span class="muted">qty ?</span>'}</li>`)
+          .join('')}</ul></section>`
       : '';
-    const sizes = c.sizes.length ? `<div><p class="section-label">Sizes</p><p class="sizes">${c.sizes.map(esc).join(' · ')}</p></div>` : '';
+    const sizes = c.sizes.length ? `<section><h3 class="section-label">Sizes</h3><p class="sizes">${c.sizes.map(esc).join(' · ')}</p></section>` : '';
     const shops = c.shops.length
-      ? `<div><p class="section-label">Where to buy</p><ul class="shops">${c.shops
+      ? `<section><h3 class="section-label">Where to buy</h3><ul class="shops">${c.shops
           .map((s) => {
             const l = shopLine(s);
-            const name = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).host)}</a>` : `<strong>${esc(s.shop)}</strong>`;
-            return `<li><span class="pip ${l.kind}"></span>${name}<span class="meta">${esc(l.text)}</span></li>`;
+            const label = s.shop || new URL(s.url).host;
+            const name = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : `<strong>${esc(label)}</strong>`;
+            return `<li><span class="shop-icon small ${l.kind}" style="--shop:${shopColour(label)}">${esc(shopCode(label))}</span>${name}<span class="meta">${esc(l.text)}</span></li>`;
           })
-          .join('')}</ul></div>`
+          .join('')}</ul></section>`
       : '';
-    return `<article class="card" style="--foil:${FOILS[i % FOILS.length]}">
-      <div class="card-body">
-        <div><h2>${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</div>
+    return `<div class="detail-foil" style="--foil:${FOILS[i % FOILS.length]}"></div>
+      <div class="detail-body">
+        <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
         <div class="tags">${VEGAN_TAG[c.vegan] || ''}${ALCOHOL_TAG[c.contains_alcohol] || ''}</div>
         <div class="status ${sum.tone}"><span class="dot"></span><div>${esc(sum.label)}${sum.sub ? `<small>${esc(sum.sub)}</small>` : ''}</div></div>
         ${seenLine(c)}
         ${flavours}${sizes}${shops}
         ${c.notes ? `<p class="notes">${esc(c.notes)}</p>` : ''}
-      </div>
-    </article>`;
+      </div>`;
+  }
+
+  function openDetail(id) {
+    const c = data.chocolates.find((x) => x.id === id);
+    const dlg = $('#detail');
+    if (!c) return;
+    $('#detail-content').innerHTML = details(c);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    history.replaceState(null, '', `#${encodeURIComponent(id)}`);
   }
 
   // Short status for one chocolate at one shop in the "By shop" view.
@@ -179,9 +253,9 @@
         <div>${items
           .map(({ c, s }) => {
             const l = shopLine(s);
-            const name = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name);
             const tone = l.kind === 'in_stock' ? 'var(--green-ok)' : ['out_of_stock', 'gone'].includes(l.kind) ? 'var(--berry)' : 'var(--ink-soft)';
-            return `<div class="row"><span>${name}${c.contains_alcohol !== 'no' ? ' 🍸' : ''}</span><span style="color:${tone}">${esc(rowText(c, l))}</span></div>`;
+            const status = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:${tone}">${esc(rowText(c, l))} ↗</a>` : `<span style="color:${tone}">${esc(rowText(c, l))}</span>`;
+            return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}">${esc(c.name)}${c.contains_alcohol !== 'no' ? ' 🍸' : ''}</button>${status}</div>`;
           })
           .join('')}</div>
       </div></article>`)
@@ -242,9 +316,21 @@
     ['#q', '#f-available', '#f-noalcohol', '#f-certified', '#f-shop'].forEach((s) => $(s).addEventListener('input', render));
     $('#v-cards').addEventListener('click', () => setView('cards'));
     $('#v-shops').addEventListener('click', () => setView('shops'));
+    // Popup: click a card (or a name in the shop view) for full details.
+    $('#list').addEventListener('click', (e) => {
+      const el = e.target.closest('[data-id]');
+      if (el) openDetail(el.dataset.id);
+    });
+    const dlg = $('#detail');
+    $('#detail-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // click outside
+    dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+
     let saved = 'cards';
     try { saved = localStorage.getItem('tub-view') || 'cards'; } catch { /* ignore */ }
     setView(saved === 'shops' ? 'shops' : 'cards');
+    // Links like /#nomo-sharing-box open that chocolate straight away.
+    if (location.hash.length > 1) openDetail(decodeURIComponent(location.hash.slice(1)));
   }
 
   // ---------- snow ----------
