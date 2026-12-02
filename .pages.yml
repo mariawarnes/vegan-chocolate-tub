@@ -100,6 +100,13 @@ content:
             label: Check this link for stock automatically
             type: boolean
             default: true
+          - { name: size, label: Pack size at this shop (optional), description: 'Only if this link is a different pack, e.g. 400g.', type: string }
+          - { name: pieces, label: Pieces in this pack (optional), description: Only if different from the product's pieces per pack., type: number }
+          - { name: price, label: Price you saw (£), description: The checker reads prices too. Use this for a price you saw yourself., type: string }
+          - { name: was_price, label: Was price (£), description: The crossed-out price, if it's on offer., type: string }
+          - { name: member_price, label: Loyalty card price (£), description: 'Nectar, Clubcard and so on.', type: string }
+          - { name: offer_ends, label: Offer ends, type: date }
+          - { name: price_seen, label: Date you saw the price, description: Needed for the price to be used., type: date }
       - name: last_seen
         label: Last seen (date or year)
         description: >-

@@ -6,7 +6,13 @@ sizes:
   - 135g box (14 truffles)
   - 300g gift tower (Boots)
 pieces_per_pack: 14
-flavours: []
+flavours:
+  - flavour: Cocoa Nib Nights
+    qty:
+  - flavour: Cocoberry Blush
+    qty:
+  - flavour: Caramel Haze
+    qty:
 shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/311668949
@@ -17,6 +23,10 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/monty-bojangles-vegan-truffle-selection/614664011
     auto_check: true
-last_seen:
-seen_where:
+    price: "4.00"
+    was_price: "4.50"
+    offer_ends: 2026-12-29
+    price_seen: 2026-12-02
+last_seen: 2026-12-02
+seen_where: Ocado website
 notes: Truffles are individually wrapped. The flavour mix can vary from box to box. The pack warns of possible traces of milk.

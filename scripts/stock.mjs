@@ -152,6 +152,38 @@ function collectOffers(node, out, depth = 0, currency = '') {
   }
 }
 
+// schema.org price specifications that mark a struck-through ("was") price or
+// a loyalty-card price.
+function specPrices(node, out = {}, depth = 0) {
+  if (!node || depth > 12 || typeof node !== 'object') return out;
+  if (Array.isArray(node)) {
+    node.forEach((n) => specPrices(n, out, depth + 1));
+    return out;
+  }
+  const amount = toAmount(node.price);
+  if (okAmount(amount)) {
+    const type = String(node.priceType || '');
+    if (/StrikethroughPrice|ListPrice/i.test(type)) out.was ??= amount;
+    if (node.validForMemberTier) out.member ??= amount;
+  }
+  for (const [k, v] of Object.entries(node)) {
+    if (typeof v === 'object' && !/^(isRelatedTo|isSimilarTo|review)$/i.test(k)) specPrices(v, out, depth + 1);
+  }
+  return out;
+}
+
+// "Was" and loyalty-card prices from named fields in the page data.
+const WAS_FIELD = /"(?:wasPrice|was_price|previousPrice|previous_price|strikethroughPrice|oldPrice)"\s*:\s*(?:\{\s*"(?:price|amount|value)"\s*:\s*)?"?£?(\d{1,3}\.\d{1,2})"?/;
+const MEMBER_FIELD = /"(?:clubcardPrice|clubcard_price|nectarPrice|nectar_price|memberPrice|member_price|loyaltyPrice|loyalty_price)"\s*:\s*(?:\{\s*"(?:price|amount|value)"\s*:\s*)?"?£?(\d{1,3}\.\d{1,2})"?/;
+
+function withExtras(price, extra, html) {
+  const was = extra.was ?? Number(html.match(WAS_FIELD)?.[1]);
+  const member = extra.member ?? Number(html.match(MEMBER_FIELD)?.[1]);
+  if (okAmount(was) && was > price.amount) price.was = round2(was);
+  if (okAmount(member) && member < price.amount) price.member = round2(member);
+  return price;
+}
+
 function findProducts(node, out, depth = 0) {
   if (!node || depth > 12 || typeof node !== 'object') return;
   if (Array.isArray(node)) return node.forEach((n) => findProducts(n, out, depth + 1));
@@ -185,7 +217,8 @@ export function detectPrice(html) {
     collectOffers(pool, offers);
     if (offers.length) {
       const best = offers.reduce((a, b) => (b.amount < a.amount ? b : a));
-      return { amount: round2(best.amount), currency: (best.currency || 'GBP').toUpperCase(), method: 'structured data' };
+      const extra = specPrices(pool);
+      return withExtras({ amount: round2(best.amount), currency: (best.currency || 'GBP').toUpperCase(), method: 'structured data' }, extra, html);
     }
   }
 
@@ -201,14 +234,14 @@ export function detectPrice(html) {
   const metaAmount = toAmount(metaVal(/(?:product:price:amount|og:price:amount|itemprop=["']price["'])/i));
   if (okAmount(metaAmount)) {
     const cur = metaVal(/(?:product:price:currency|og:price:currency|itemprop=["']priceCurrency["'])/i);
-    return { amount: round2(metaAmount), currency: (cur || 'GBP').toUpperCase(), method: 'meta tags' };
+    return withExtras({ amount: round2(metaAmount), currency: (cur || 'GBP').toUpperCase(), method: 'meta tags' }, {}, html);
   }
 
   // 3. Embedded page data. The first mention is usually the main product.
   const field = html.match(
     /"(?:price|currentPrice|current_price|retail_price|nowPrice|sellingPrice|salePrice|actualPrice|displayPrice)"\s*:\s*(?:\{\s*"(?:price|amount|value|actual|current)"\s*:\s*)?"?£?(\d{1,3}\.\d{1,2})"?/,
   );
-  if (field && okAmount(Number(field[1]))) return { amount: round2(Number(field[1])), currency: 'GBP', method: 'page data' };
+  if (field && okAmount(Number(field[1]))) return withExtras({ amount: round2(Number(field[1])), currency: 'GBP', method: 'page data' }, {}, html);
 
   return null;
 }
@@ -305,7 +338,7 @@ export function applyResult(prev, result, now = new Date(), rand = Math.random) 
  */
 export function recordPrice(rec, price, at) {
   const prev = rec.price;
-  rec.price = { amount: price.amount, currency: price.currency, method: price.method, at };
+  rec.price = { ...price, at };
   const hist = [...(rec.price_history || [])];
   if (!hist.length || hist[hist.length - 1].amount !== price.amount) hist.push({ amount: price.amount, at });
   rec.price_history = hist.slice(-30);

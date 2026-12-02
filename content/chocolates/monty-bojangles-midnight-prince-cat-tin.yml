@@ -12,8 +12,12 @@ shops:
   - shop: Boots
     url: https://www.boots.com/monty-bojangles-midnight-prince-cat-tin-gift-with-caramel-haze-vegan-cocoa-dusted-truffles-135g-10387318
     auto_check: true
-last_seen:
-seen_where:
+    price: "11.62"
+    was_price: "15.50"
+    price_seen: 2026-12-02
+last_seen: 2026-12-02
+seen_where: Boots website
 notes: >-
-  Boots names it as vegan cocoa-dusted truffles in a reusable cat tin. Boots has also sold the
+  Boots names it as vegan truffles in a reusable cat tin (Boots item 7288719). The
+  Caramel Haze flavour is from the Boots link; the page title doesn't name the flavour. Boots has also sold the
   same tin with Cocoa Nib Nights truffles instead.

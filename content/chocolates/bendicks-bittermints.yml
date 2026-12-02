@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 200g carton (11 pieces)
+  - 400g carton
 pieces_per_pack: 11
 flavours:
   - flavour: Mint
@@ -12,18 +13,33 @@ shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/255579074
     auto_check: true
+    size: 200g
+    pieces: 11
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/gol-ui/product/bendicks-bittermints-200g
     auto_check: true
+    size: 200g
+    pieces: 11
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/bendicks-bittermints/009506-4670-4671
     auto_check: true
+    size: 200g
+    pieces: 11
+    price: "5.25"
+    was_price: "7.00"
+    price_seen: 2026-12-02
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/bendicks-bittermints/829632-767209-767210
     auto_check: true
+    size: 400g
+    price: "7.50"
+    was_price: "12.50"
+    price_seen: 2026-12-02
   - shop: Ocado
     url: https://www.ocado.com/products/bendicks-bittermints/11314011
     auto_check: true
-last_seen:
-seen_where:
+    size: 200g
+    pieces: 11
+last_seen: 2026-12-02
+seen_where: Waitrose website
 notes: Registered with The Vegan Society.

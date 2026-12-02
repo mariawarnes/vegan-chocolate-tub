@@ -66,7 +66,7 @@
     if (!s.url) return { kind: 'nolink' };
     if (!s.auto_check) return { kind: 'manual' };
     const r = data.stock[s.url];
-    if (!r) return { kind: 'unchecked' };
+    if (!r || !r.checked_at) return { kind: 'unchecked' };
     const lk = r.last_known;
     if (lk && now - ms(lk.at) < FRESH_FOR) return { kind: lk.status, r };
     if (['blocked', 'error', 'unknown'].includes(r.status)) return { kind: r.status, r };
@@ -130,36 +130,54 @@
   const money = (n, currency = 'GBP') =>
     new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(n);
 
-  function linkPrice(s) {
-    const r = s.url && s.auto_check ? data.stock[s.url] : null;
+  const today = new Date(now).toISOString().slice(0, 10);
+  const LOYALTY = { Tesco: 'Clubcard', "Sainsbury's": 'Nectar', Boots: 'Advantage Card', Morrisons: 'More Card', Waitrose: 'myWaitrose' };
+  const memberLabel = (shop) => `with ${LOYALTY[shop] || 'loyalty card'}`;
+
+  // Pieces in the pack this link sells: its own count, or the product's when
+  // the product only comes in one size.
+  const linkPieces = (s, c) => s.pieces ?? (c.sizes.length <= 1 ? piecesOf(c) : null);
+
+  function linkPrice(s, c) {
+    const r = s.url ? data.stock[s.url] : null;
     if (!r?.price) return null;
     const hist = r.price_history || [];
     const prev = hist.length > 1 ? hist[hist.length - 2] : null;
     const recent = r.price_changed_at && now - ms(r.price_changed_at) < HISTORY_DAYS * DAY;
+    const offerEnds = r.price.offer_ends || '';
+    const offerOver = offerEnds && offerEnds < today;
+    const pieces = c ? linkPieces(s, c) : null;
     return {
       s, r,
       amount: r.price.amount,
       currency: r.price.currency,
+      was: offerOver ? null : r.price.was ?? null,
+      member: r.price.member ?? null,
+      offerEnds,
+      offerOver,
       at: r.price.at,
-      fresh: now - ms(r.price.at) < FRESH_FOR,
+      // Current if read in the last week, or the shop said the offer runs until a later date.
+      fresh: !offerOver && (now - ms(r.price.at) < FRESH_FOR || (offerEnds && offerEnds >= today)),
       prev,
       delta: prev && recent ? r.price.amount - prev.amount : 0,
+      pieces,
+      perPiece: pieces ? r.price.amount / pieces : null,
     };
   }
 
   // Cheapest current price (older prices only if there's nothing current),
   // price per piece when the product has a single pack size, and recent moves.
   function priceInfo(c) {
-    const rows = c.shops.map(linkPrice).filter(Boolean);
+    const rows = c.shops.map((s) => linkPrice(s, c)).filter(Boolean);
     const current = rows.filter((x) => x.fresh);
     const pool = current.length ? current : rows;
     const best = pool.length ? pool.reduce((a, b) => (b.amount < a.amount ? b : a)) : null;
-    const pieces = piecesOf(c);
-    const perPiece = best && pieces && c.sizes.length <= 1 ? best.amount / pieces : null;
+    const perPiece = best?.perPiece ?? null;
+    const offers = rows.filter((x) => x.fresh && x.was);
     const drop = rows.filter((x) => x.delta < 0).sort((a, b) => a.delta - b.delta)[0] || null;
     const rise = rows.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta)[0] || null;
     const varies = unique(pool.map((x) => x.amount)).length > 1;
-    return { rows, best, isCurrent: !!current.length, perPiece, drop, rise, varies };
+    return { rows, best, isCurrent: !!current.length, perPiece, drop, rise, varies, offers };
   }
 
   function priceLine(c) {
@@ -171,7 +189,10 @@
       : p.rise
         ? `<span class="pchg" title="${esc(`${p.rise.s.shop}: was ${money(p.rise.prev.amount)} until ${fmtDate(p.rise.r.price_changed_at)}`)}">↑ ${money(p.rise.delta)}</span>`
         : '';
-    return `<span class="price-line">${p.varies ? 'From ' : ''}<b class="price">${money(b.amount, b.currency)}</b> <span class="muted">${esc(b.s.shop)}${p.isCurrent ? '' : ` · ${esc(ago(b.at))}`}</span>${p.perPiece != null ? ` <span class="muted">· ${money(p.perPiece)} a piece</span>` : ''}${move}</span>`;
+    const was = b.was && b.fresh ? ` <s class="was">${money(b.was)}</s>` : '';
+    const offer = b.was && b.fresh ? `<span class="pchg offer" title="${esc(b.offerEnds ? `Offer until ${fmtDate(b.offerEnds, true)}` : 'On offer')}">Offer${b.offerEnds ? ` to ${esc(fmtDate(b.offerEnds))}` : ''}</span>` : '';
+    const member = b.member ? ` <span class="muted">· ${money(b.member)} ${esc(memberLabel(b.s.shop))}</span>` : '';
+    return `<span class="price-line">${p.varies ? 'From ' : ''}<b class="price">${money(b.amount, b.currency)}</b>${was} <span class="muted">${esc(b.s.shop)}${b.s.size ? ` (${esc(b.s.size)})` : ''}${p.isCurrent ? '' : ` · ${esc(ago(b.at))}`}</span>${member}${p.perPiece != null ? ` <span class="muted">· ${money(p.perPiece)} a piece</span>` : ''}${offer}${move}</span>`;
   }
 
   const VEGAN = {
@@ -234,7 +255,7 @@
       name: [c.name],
       brand: [c.brand],
       flavour: c.flavours.map((f) => f.flavour),
-      size: [...c.sizes, c.pieces_per_pack ? `${c.pieces_per_pack} pieces` : ''],
+      size: [...c.sizes, ...c.shops.map((s) => s.size), c.pieces_per_pack ? `${c.pieces_per_pack} pieces` : ''],
       shop: c.shops.flatMap((s) => [s.shop, initials(s.shop || ''), data.shops[s.shop]?.domain || '', host(s.url)]),
       status: [STATUS[ev.status].label, STATUS[ev.status].short],
       // Problems with individual links (blocked, removed, not checked) are searchable too.
@@ -247,6 +268,7 @@
         c._price.best ? 'has price' : 'no price yet',
         c._price.drop ? 'price drop dropped cheaper down' : '',
         c._price.rise ? 'price rise rose dearer up' : '',
+        c._price.offers.length ? 'offer deal sale reduced' : '',
       ],
     };
     const idx = {};
@@ -265,7 +287,7 @@
     status: { in: 'in stock', instock: 'in stock', out: 'out of stock', oos: 'out of stock', none: 'no data', nodata: 'no data', unknown: 'no data' },
     vegan: { labelled: 'labelled', labeled: 'labelled', yes: 'labelled', accidental: 'accidentally', unverified: 'unverified', no: 'unverified' },
     alcohol: { yes: 'contains alcohol', some: 'contains alcohol' },
-    price: { none: 'no price', no: 'no price', unpriced: 'no price', any: 'has price', yes: 'has price', priced: 'has price', down: 'drop', up: 'rise' },
+    price: { none: 'no price', no: 'no price', unpriced: 'no price', any: 'has price', yes: 'has price', priced: 'has price', down: 'drop', up: 'rise', deal: 'offer', sale: 'offer' },
   };
 
   function parseQuery(q) {
@@ -339,7 +361,7 @@
   // Facets (filter chips with live counts)
   // ---------------------------------------------------------------------------
   const flavourNames = {};
-  const PRICE_FACET = { drop: `Dropped, last ${HISTORY_DAYS}d`, rise: `Went up, last ${HISTORY_DAYS}d`, priced: 'Has a price', unpriced: 'No price yet' };
+  const PRICE_FACET = { offer: 'On offer', drop: `Dropped, last ${HISTORY_DAYS}d`, rise: `Went up, last ${HISTORY_DAYS}d`, priced: 'Has a price', unpriced: 'No price yet' };
   const FACETS = [
     { key: 'status', label: 'Stock', values: (c) => [c._ev.status], name: (v) => STATUS[v].short, order: Object.keys(STATUS) },
     { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
@@ -348,7 +370,7 @@
     { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
     {
       key: 'price', label: 'Price',
-      values: (c) => [c._price.drop ? 'drop' : '', c._price.rise ? 'rise' : '', c._price.best ? 'priced' : 'unpriced'].filter(Boolean),
+      values: (c) => [c._price.offers.length ? 'offer' : '', c._price.drop ? 'drop' : '', c._price.rise ? 'rise' : '', c._price.best ? 'priced' : 'unpriced'].filter(Boolean),
       name: (v) => PRICE_FACET[v], order: Object.keys(PRICE_FACET),
     },
     { key: 'alcohol', label: 'Alcohol', values: (c) => [c.contains_alcohol], name: (v) => ALCOHOL[v].short, order: Object.keys(ALCOHOL) },
@@ -440,7 +462,7 @@
       { label: 'Out of stock', value: count('out'), sub: 'all current results say out', tone: 'bad' },
       { label: 'Links checked', value: `${checkedLinks}/${links.length}`, sub: data.stock_checked_at ? `last run ${ago(data.stock_checked_at)}` : 'no checks have run yet' },
       { label: 'Priced', value: `${priced.length}/${list.length}`, sub: priced.length ? `${money(total)} for one pack of each, cheapest shop` : 'prices come from the stock checks' },
-      { label: `Price changes, ${HISTORY_DAYS}d`, value: `↓${drops} ↑${rises}`, sub: 'products with a price drop / rise' },
+      { label: 'On offer', value: list.filter((c) => c._price.offers.length).length, sub: `price changes in ${HISTORY_DAYS}d: ↓${drops} ↑${rises}` },
       { label: 'Pieces per pack known', value: `${pieces.length}/${list.length}`, sub: pieces.length ? `${pieces.reduce((a, b) => a + b, 0)} pieces across those packs` : 'add counts in the editor' },
     ];
 
@@ -561,7 +583,7 @@
             <td class="t-shops"><span class="shop-row">${c.shops.length ? shopStrip(c) : '—'}</span><span class="t-count">${ev.tracked.length ? `${ev.inStock.length}/${ev.tracked.length} links in stock` : 'no tracked links'}</span></td>
             <td>${ev.lastChecked ? esc(ago(ev.lastChecked)) : '—'}</td>
             <td>${seen ? `${esc(seenText(seen.at))}${seen.where ? `<br><span class="muted">${esc(seen.where)}</span>` : ''}` : '—'}</td>
-            <td class="num">${c._price.best ? `${money(c._price.best.amount)}${c._price.drop ? ' ↓' : c._price.rise ? ' ↑' : ''}<br><span class="muted">${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : `, ${esc(ago(c._price.best.at))}`}</span>` : '—'}</td>
+            <td class="num">${c._price.best ? `${money(c._price.best.amount)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''}${c._price.drop ? ' ↓' : c._price.rise ? ' ↑' : ''}<br><span class="muted">${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : `, ${esc(ago(c._price.best.at))}`}</span>` : '—'}</td>
             <td class="num">${c._price.perPiece != null ? money(c._price.perPiece) : '—'}</td>
             <td class="num">${piecesOf(c) ?? '—'}</td>
             <td>${c.flavours.length ? c.flavours.map((f) => `${esc(f.flavour)}${f.qty != null ? ` ×${f.qty}` : ''}`).join(', ') : '—'}</td>
@@ -599,10 +621,10 @@
             .sort((a, b) => STATUS[a.c._ev.status].rank - STATUS[b.c._ev.status].rank || byName(a.c, b.c))
             .map(({ c, l }) => {
               const st = LINK[l.st.kind];
-              const lp = linkPrice(l.s);
-              const when = `${lp ? ` · ${money(lp.amount, lp.currency)}${lp.delta < 0 ? ' ↓' : lp.delta > 0 ? ' ↑' : ''}` : ''}${l.st.r?.checked_at ? ` · ${ago(l.st.r.checked_at)}` : ''}`;
+              const lp = linkPrice(l.s, c);
+              const when = `${lp ? ` · ${money(lp.amount, lp.currency)}${lp.was && lp.fresh ? ` (was ${money(lp.was)})` : ''}${lp.delta < 0 ? ' ↓' : lp.delta > 0 ? ' ↑' : ''}` : ''}${l.st.r?.checked_at ? ` · ${ago(l.st.r.checked_at)}` : ''}`;
               const label = `<span class="glyph-inline tone-${st.tone}" aria-hidden="true">${st.glyph}</span>${esc(st.label)}${esc(when)}`;
-              return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}">${esc(c.name)}</button>${l.s.url ? `<a class="row-status" href="${esc(l.s.url)}" target="_blank" rel="noopener">${label} ↗</a>` : `<span class="row-status">${label}</span>`}</div>`;
+              return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}">${esc(c.name)}${l.s.size ? ` <span class="muted">${esc(l.s.size)}</span>` : ''}</button>${l.s.url ? `<a class="row-status" href="${esc(l.s.url)}" target="_blank" rel="noopener">${label} ↗</a>` : `<span class="row-status">${label}</span>`}</div>`;
             })
             .join('')}</div>
         </div></article>`;
@@ -648,6 +670,7 @@
   function priceChart(r, lo, hi) {
     const hist = (r?.price_history || []).map((h) => ({ t: ms(h.at), v: h.amount }));
     if (!hist.length) return '<span class="muted small">—</span>';
+    if (hist.length < 2) return `<span class="muted small">one price so far, ${esc(fmtDate(isoOf(hist[0].t)))}</span>`;
     const start = Math.min(hist[0].t, now - HISTORY_DAYS * DAY);
     const W = 140, H = 30, pad = 4;
     const x = (t) => ((Math.max(t, start) - start) / (now - start || 1)) * W;
@@ -666,25 +689,28 @@
 
   function priceSection(c) {
     const p = c._price;
-    const tracked = c._ev.tracked;
-    if (!tracked.length) return '<p class="muted">No tracked links, so no prices.</p>';
-    if (!p.rows.length) return '<p class="muted">No price found yet. Prices are read from each shop link at every stock check.</p>';
+    if (!c.shops.some((s) => s.url)) return '<p class="muted">No product links, so no prices.</p>';
+    if (!p.rows.length) return '<p class="muted">No price yet. Prices are read from each shop link at every stock check, or you can type one in the editor.</p>';
     const all = p.rows.flatMap((x) => (x.r.price_history || []).map((h) => h.amount));
     const lo = Math.min(...all), hi = Math.max(...all);
-    const pieces = piecesOf(c);
-    const rows = tracked
+    const rows = c._ev.links
+      .filter(({ s }) => s.url)
       .map(({ s }) => {
-        const lp = linkPrice(s);
-        const shop = `<span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}${esc(s.shop)}</span>`;
-        if (!lp) return `<tr><th scope="row">${shop}</th><td colspan="6" class="muted">No price found on this page yet</td></tr>`;
+        const lp = linkPrice(s, c);
+        const shop = `<span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}</span></span>`;
+        if (!lp) return `<tr><th scope="row">${shop}</th><td colspan="6" class="muted">${s.auto_check ? 'No price found on this page yet' : 'Not auto-checked and no price entered'}</td></tr>`;
         const r = lp.r;
         const change = lp.prev && r.price_changed_at
           ? `${lp.amount < lp.prev.amount ? '↓' : '↑'} from ${money(lp.prev.amount)}<br><span class="muted small">${esc(fmtDate(r.price_changed_at))}</span>`
           : `<span class="muted">no change since ${esc(fmtDate(r.price_history?.[0]?.at || lp.at))}</span>`;
         return `<tr${lp === p.best ? ' class="best"' : ''}>
           <th scope="row">${shop}</th>
-          <td class="num"><b>${money(lp.amount, lp.currency)}</b>${lp.fresh ? '' : `<br><span class="muted small">as of ${esc(ago(lp.at))}</span>`}${r.price.method ? `<br><span class="muted small">${esc(METHOD[r.price.method] || r.price.method)}</span>` : ''}</td>
-          <td class="num">${pieces && c.sizes.length <= 1 ? money(lp.amount / pieces) : '—'}</td>
+          <td class="num"><b>${money(lp.amount, lp.currency)}</b>${lp.was ? ` <s class="was">${money(lp.was)}</s>` : ''}
+            ${lp.member ? `<br><span class="small">${money(lp.member)} ${esc(memberLabel(s.shop))}</span>` : ''}
+            ${lp.offerEnds ? `<br><span class="muted small">${lp.offerOver ? 'offer ended' : 'offer until'} ${esc(fmtDate(lp.offerEnds))}</span>` : ''}
+            ${lp.fresh ? '' : `<br><span class="muted small">as of ${esc(ago(lp.at))}</span>`}
+            <br><span class="muted small">${esc(METHOD[r.price.method] || r.price.method)}${r.price.method === 'entered by hand' ? `, ${esc(fmtDate(lp.at))}` : ''}</span></td>
+          <td class="num">${lp.perPiece != null ? money(lp.perPiece) : '—'}</td>
           <td class="num">${r.price_low ? `${money(r.price_low.amount)}<br><span class="muted small">${esc(fmtDate(r.price_low.at))}</span>` : '—'}</td>
           <td class="num">${r.price_high ? `${money(r.price_high.amount)}<br><span class="muted small">${esc(fmtDate(r.price_high.at))}</span>` : '—'}</td>
           <td>${change}</td>
@@ -693,10 +719,10 @@
       })
       .join('');
     return `<div class="table-scroll"><table class="data mini shops-table prices-table"><thead><tr><th scope="col">Shop</th><th scope="col" class="num">Price</th><th scope="col" class="num">Per piece</th><th scope="col" class="num">Lowest</th><th scope="col" class="num">Highest</th><th scope="col">Last change</th><th scope="col">Price over time</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${pieces && c.sizes.length > 1 ? '<p class="muted small">Per piece isn’t shown because this product comes in more than one size.</p>' : ''}`;
+      ${c.sizes.length > 1 && p.rows.some((x) => x.perPiece == null) ? '<p class="muted small">Per piece needs the piece count of that pack, because this product comes in more than one size.</p>' : ''}`;
   }
 
-  const METHOD = { 'structured data': 'structured data', 'meta tags': 'meta tags', 'page data': 'page data', 'page text': 'page wording', http: 'HTTP response' };
+  const METHOD = { 'structured data': 'structured data', 'meta tags': 'meta tags', 'page data': 'page data', 'page text': 'page wording', http: 'HTTP response', 'entered by hand': 'entered by hand' };
 
   function details(c) {
     const ev = c._ev;
@@ -708,9 +734,9 @@
         const r = st.r || data.stock[s.url];
         const L = LINK[st.kind];
         const share = inStockShare(r);
-        const name = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)} ↗</a>` : esc(s.shop);
+        const name = `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)} ↗</a>` : esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}`;
         return `<tr>
-          <th scope="row"><span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}${name}</span></th>
+          <th scope="row"><span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${name}</span></span></th>
           <td><span class="glyph-inline tone-${L.tone}" aria-hidden="true">${L.glyph}</span>${esc(L.label)}${r?.detail && st.kind !== 'in_stock' ? `<br><span class="muted small">${esc(r.detail)}</span>` : ''}${r?.method ? `<br><span class="muted small">read from ${esc(METHOD[r.method] || r.method)}</span>` : ''}</td>
           <td>${r?.checked_at ? esc(ago(r.checked_at)) : '—'}</td>
           <td>${r?.changed_at ? esc(fmtDate(r.changed_at)) : '—'}</td>
@@ -730,7 +756,7 @@
           <div><dt>Last seen</dt><dd>${seen ? `${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''} <span class="muted">(${seen.auto ? 'stock check' : 'sighting'})</span>` : '—'}</dd></div>
           <div><dt>Pieces per pack</dt><dd>${pieces ?? '—'}${pieces != null && c.pieces_per_pack == null ? ' <span class="muted">(sum of flavours)</span>' : ''}</dd></div>
           <div><dt>Sizes</dt><dd>${c.sizes.length ? c.sizes.map(esc).join(' · ') : '—'}</dd></div>
-          <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
+          <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
           <div><dt>Tracked links</dt><dd>${ev.tracked.length}${ev.firstTracked ? ` · checked since ${esc(fmtDate(ev.firstTracked, true))}` : ''}</dd></div>
         </dl>
         <section>
@@ -895,6 +921,7 @@
     $('#detail-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+    addEventListener('hashchange', () => { if (location.hash.length > 1) openDetail(decodeURIComponent(location.hash.slice(1))); });
 
     // Remember whether the filter list is open across re-renders.
     $('#facets').addEventListener('toggle', (e) => { if (e.target.matches('.facet-box')) state.filtersOpen = e.target.open; }, true);

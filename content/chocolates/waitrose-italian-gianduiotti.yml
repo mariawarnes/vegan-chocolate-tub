@@ -4,16 +4,21 @@ vegan: check
 contains_alcohol: "no"
 sizes:
   - 240g box
-pieces_per_pack:
+pieces_per_pack: 24
 flavours:
-  - flavour: Gianduja
+  - flavour: Classic gianduja
+    qty:
+  - flavour: Dark gianduja
     qty:
 shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/waitrose-italian-gianduiotti-box/635794-674620-674621
     auto_check: true
-last_seen:
-seen_where:
+    price: "7.00"
+    price_seen: 2026-12-02
+last_seen: 2026-12-02
+seen_where: Waitrose website
 notes: >-
-  No ingredients list found online yet, so check the label. Gianduiotti are often
+  Waitrose describes it as a mix of classic and dark gianduja pralines made by an
+  Italian chocolatier. No ingredients list found online yet, so check the label. Gianduiotti are often
   accidentally vegan, but some brands' versions (for example Caffarel) contain milk powder.

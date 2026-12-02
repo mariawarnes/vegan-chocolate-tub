@@ -169,3 +169,32 @@ test('every chocolate uses a shop from the shop list, and the editor offers exac
   const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
   assert.deepEqual(field.options.values, listed);
 });
+
+test('reads was and loyalty-card prices when the page names them', () => {
+  const p = detectPrice(
+    ld({ '@type': 'Product', offers: { price: '6.00', priceSpecification: [{ priceType: 'https://schema.org/StrikethroughPrice', price: '7.50' }] } }),
+  );
+  assert.equal(p.was, 7.5);
+  const q = detectPrice('<script>{"price":{"actual":5.00},"nectarPrice":4.00,"wasPrice":"6.00"}</script>');
+  assert.deepEqual([q.amount, q.member, q.was], [5, 4, 6]);
+  // a "was" price lower than the price is nonsense and is dropped
+  assert.equal(detectPrice('<script>{"price":5.00,"wasPrice":4.00}</script>').was, undefined);
+});
+
+test('a price typed in the editor joins the automatic ones', async () => {
+  const { mergePrice } = await import('./lib.mjs');
+  const shop = normaliseChocolate({ shops: [{ shop: 'Ocado', url: 'https://x.test/p', price: '£6', was_price: '7.50', offer_ends: '2026-12-29', price_seen: '2026-12-02' }] }, 'x').shops[0];
+  assert.deepEqual([shop.price, shop.was_price, shop.offer_ends], [6, 7.5, '2026-12-29']);
+  const m = mergePrice(null, shop);
+  assert.equal(m.price.amount, 6);
+  assert.equal(m.price.was, 7.5);
+  assert.equal(m.price.method, 'entered by hand');
+  // a newer automatic price wins, and both are in the history
+  const auto = applyResult(null, { status: 'in_stock', price: { amount: 7.5, currency: 'GBP', method: 'structured data' } }, new Date('2026-12-30T08:00:00Z'));
+  const both = mergePrice(auto, shop);
+  assert.equal(both.price.amount, 7.5);
+  assert.deepEqual(both.price_history.map((h) => h.amount), [6, 7.5]);
+  assert.equal(both.price_low.amount, 6);
+  // no date, no price
+  assert.equal(mergePrice(null, { ...shop, price_seen: '' }).price, null);
+});

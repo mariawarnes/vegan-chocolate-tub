@@ -54,6 +54,17 @@ const positiveInt = (v) => {
   return text(v) !== '' && Number.isInteger(n) && n > 0 ? n : null;
 };
 
+// A price typed in the editor: "£4", "4.00" and 4 all mean £4.00.
+const pounds = (v) => {
+  const n = Number(text(v).replace(/[£,\s]/g, ''));
+  return text(v) !== '' && Number.isFinite(n) && n > 0 && n < 500 ? Math.round(n * 100) / 100 : null;
+};
+// Only a full date counts for prices and offers.
+const fullDate = (v) => {
+  const d = seenDate(v);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+};
+
 export function normaliseChocolate(raw, id) {
   raw = raw || {};
   return {
@@ -77,12 +88,56 @@ export function normaliseChocolate(raw, id) {
         shop: text(s.shop),
         url: cleanUrl(s.url),
         auto_check: s.auto_check !== false,
+        size: text(s.size),
+        pieces: positiveInt(s.pieces),
+        // A price you saw yourself, and the day you saw it.
+        price: pounds(s.price),
+        was_price: pounds(s.was_price),
+        member_price: pounds(s.member_price),
+        offer_ends: fullDate(s.offer_ends),
+        price_seen: fullDate(s.price_seen),
       }))
       .filter((s) => s.shop || s.url),
     last_seen: seenDate(raw.last_seen),
     seen_where: text(raw.seen_where),
     notes: text(raw.notes),
   };
+}
+
+/**
+ * Combine a link's automatic price record with a price typed in the editor,
+ * for publishing. The newer of the two is the current price, and both go
+ * into the price history. A typed price needs the date it was seen.
+ */
+export function mergePrice(rec, shop) {
+  rec = rec || {};
+  const out = {
+    price: rec.price || null,
+    price_history: [...(rec.price_history || [])],
+    price_low: rec.price_low || null,
+    price_high: rec.price_high || null,
+    price_changed_at: rec.price_changed_at || null,
+  };
+  if (shop.price == null || !shop.price_seen) return out;
+  const at = `${shop.price_seen}T12:00:00.000Z`;
+  const typed = {
+    amount: shop.price,
+    currency: 'GBP',
+    method: 'entered by hand',
+    at,
+    ...(shop.was_price && shop.was_price > shop.price ? { was: shop.was_price } : {}),
+    ...(shop.member_price && shop.member_price < shop.price ? { member: shop.member_price } : {}),
+    ...(shop.offer_ends ? { offer_ends: shop.offer_ends } : {}),
+  };
+  if (!out.price || Date.parse(out.price.at) <= Date.parse(at)) out.price = typed;
+
+  const hist = [...out.price_history.filter((h) => h.at !== at), { amount: shop.price, at }].sort((a, b) => a.at.localeCompare(b.at));
+  out.price_history = hist.filter((h, i) => !i || h.amount !== hist[i - 1].amount).slice(-30);
+  const ph = out.price_history;
+  if (!out.price_low || shop.price < out.price_low.amount) out.price_low = { amount: shop.price, at };
+  if (!out.price_high || shop.price > out.price_high.amount) out.price_high = { amount: shop.price, at };
+  out.price_changed_at = ph.length > 1 ? ph[ph.length - 1].at : null;
+  return out;
 }
 
 export async function loadChocolates() {

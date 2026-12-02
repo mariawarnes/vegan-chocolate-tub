@@ -18,6 +18,8 @@ shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/eastern-european-snacks-drinks/wawel-michalki-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g/7527916
     auto_check: true
-last_seen:
-seen_where:
+    price: "2.74"
+    price_seen: 2026-12-02
+last_seen: 2026-12-02
+seen_where: Asda website
 notes: Check the label. Some versions are coated in milk chocolate, so make sure you get one coated in dark chocolate.

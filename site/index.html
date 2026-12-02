@@ -53,7 +53,7 @@
         <ul>
           <li>Words are matched against everything: name, brand, flavours, sizes, shops, notes, stock status and where it was seen. Every word must match.</li>
           <li>Narrow to one field: <code>shop:tesco</code> <code>flavour:mint</code> <code>brand:nomo</code> <code>size:140g</code> <code>status:out</code> <code>vegan:labelled</code> <code>alcohol:no</code> <code>check:blocked</code></li>
-          <li>Prices: <code>price:&lt;5</code> <code>price:&gt;=2.50</code> <code>price:2-4</code> <code>price:drop</code> <code>price:rise</code> <code>price:none</code>. A plain number means “up to”.</li>
+          <li>Prices: <code>price:&lt;5</code> <code>price:&gt;=2.50</code> <code>price:2-4</code> <code>price:offer</code> <code>price:drop</code> <code>price:rise</code> <code>price:none</code>. A plain number means “up to”.</li>
           <li>Exclude with a minus: <code>-alcohol</code> <code>-shop:tesco</code>. Use quotes for a phrase: <code>"cookie dough"</code></li>
           <li>Shop initials work too, like <code>hb</code> or <code>tk</code>. If a word matches nothing exactly, close spellings are used and the page says so.</li>
         </ul>
@@ -69,7 +69,7 @@
       <ul>
         <li>Each product link is checked automatically. It reads the structured data shops publish for search engines, then meta tags, then the shop's page data, and only then the page wording (“out of stock”, “add to basket”). Each result records how it was read.</li>
         <li>Checks run more often when it matters: out-of-stock links every ~6 hours from October to mid-January, in-stock links every ~12 hours, and less often the rest of the year. Shops that block the checker are retried with growing gaps.</li>
-        <li>Prices are read at every check from the same structured data, meta tags or page data, never from loose page text (unit prices and other products' prices sit right next to the real one). Each price change is kept, with the lowest and highest ever seen. “Cheapest” uses prices from the last 7 days when there are any. Price per piece is only shown when a product has one pack size.</li>
+        <li>Prices are read at every check from the same structured data, meta tags or page data, never from loose page text (unit prices and other products' prices sit right next to the real one). Each price change is kept, with the lowest and highest ever seen. Prices you type in the editor (with the date you saw them) count too, alongside “was” prices, loyalty-card prices and offer end dates. “Cheapest” uses prices from the last 7 days when there are any. Price per piece is only shown when a product has one pack size.</li>
         <li>A check result counts as current for 7 days. A sighting you enter with a full date counts for 21 days.</li>
         <li>History charts start from the first check, so they fill in over time.</li>
       </ul>

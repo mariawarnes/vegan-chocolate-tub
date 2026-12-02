@@ -20,6 +20,10 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/famous-names-signature-collection-liqueurs/21550011
     auto_check: true
+    price: "6.00"
+    was_price: "7.50"
+    offer_ends: 2026-12-29
+    price_seen: 2026-12-02
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/297061478
     auto_check: true
@@ -29,8 +33,8 @@ shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/famous-names-signature-liqueur-collection/030034-14657-14658
     auto_check: true
-last_seen:
-seen_where:
+last_seen: 2026-12-02
+seen_where: Ocado website
 notes: >-
   Dark chocolates with liqueur centres. Ocado labels it vegetarian, not vegan. The
   fillings listed are the ones Ocado names; there may be more. Your original list:

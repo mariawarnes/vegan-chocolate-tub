@@ -102,6 +102,29 @@ just has no price. Nothing is guessed.
 For each link it keeps the latest price and when it was read, every change of
 price (the last 30), and the lowest and highest price ever read, with dates.
 
+It also picks up a crossed-out "was" price and a loyalty-card price (Nectar,
+Clubcard…) when the page names them in its data.
+
+**Prices you see yourself** can be typed in for any shop link, under that link in
+the editor (or in the YAML):
+
+```yaml
+  - shop: Ocado
+    url: https://www.ocado.com/products/anthon-berg-chocolate-cocktails/698996011
+    auto_check: true
+    size: 125g              # only if this link is a different pack from the others
+    pieces:                 # pieces in this pack, if different
+    price: "7.00"
+    was_price: "8.99"       # the crossed-out price, if on offer
+    member_price:           # Nectar / Clubcard price, if any
+    offer_ends: 2026-12-29
+    price_seen: 2026-12-02  # needed: a price without a date isn't used
+```
+
+A typed price and the checker's prices sit in the same history; whichever is newer
+is the current price. A price counts as current for 7 days, or until the offer end
+date if the shop gave one. Once an offer has ended, it shows as ended.
+
 - **Cards:** the cheapest current price and which shop, "From" when shops differ,
   price per piece, and ↓ / ↑ with the amount if a price changed in the last 30 days.
   A price older than 7 days is only used when there's no newer one, and then
@@ -113,10 +136,12 @@ price (the last 30), and the lowest and highest price ever read, with dates.
   cheapest shop, and how many dropped or went up in price in the last 30 days.
 - **Sort** by cheapest or cheapest per piece. **Search** with `price:<5`,
   `price:>=2.50`, `price:2-4`, `price:drop`, `price:rise` or `price:none`. **Filter**
-  by price dropped, went up, has a price, or no price yet.
+  by on offer, price dropped, went up, has a price, or no price yet. `price:offer`
+finds what's on offer.
 
-Price per piece is only worked out when a product lists a single size, so a
-price is never divided by the piece count of a different pack.
+Price per piece uses the link's own `pieces` if given, otherwise the product's
+pieces per pack when the product only comes in one size. A price is never divided
+by the piece count of a different pack.
 
 ## The page
 

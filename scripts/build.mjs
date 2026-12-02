@@ -6,7 +6,7 @@
 import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { ROOT, loadChocolates, loadAvailability, loadShops } from './lib.mjs';
+import { ROOT, loadChocolates, loadAvailability, loadShops, mergePrice } from './lib.mjs';
 
 const OUT = path.join(ROOT, '_site');
 
@@ -45,24 +45,29 @@ async function build() {
   const stock = {};
   for (const c of chocolates) {
     for (const s of c.shops) {
-      const r = s.url && links[s.url];
-      if (!r) continue;
+      if (!s.url) continue;
+      const r = (s.auto_check && links[s.url]) || null;
+      const prices = mergePrice(r, s);
+      if (!r && !prices.price) continue;
       stock[s.url] = {
-        status: r.status,
-        detail: r.detail,
-        checked_at: r.checked_at,
-        last_known: r.last_known || null,
-        last_in_stock_at: r.last_in_stock_at || null,
-        method: r.method || '',
-        changed_at: r.changed_at || null,
+        status: r?.status || null,
+        detail: r?.detail || '',
+        checked_at: r?.checked_at || null,
+        last_known: r?.last_known || null,
+        last_in_stock_at: r?.last_in_stock_at || null,
+        method: r?.method || '',
+        changed_at: r?.changed_at || null,
         // Status changes over time, so the page can chart stock history.
-        history: (r.history || []).slice(-20),
-        price: r.price || null,
-        price_history: (r.price_history || []).slice(-30),
-        price_low: r.price_low || null,
-        price_high: r.price_high || null,
-        price_changed_at: r.price_changed_at || null,
+        history: (r?.history || []).slice(-20),
+        ...prices,
       };
+    }
+  }
+
+  for (const c of chocolates) {
+    for (const s of c.shops) {
+      if (s.price != null && !s.price_seen) console.warn(`${c.id}: ${s.shop} price £${s.price} has no "price seen" date, so it isn't used.`);
+      if (s.price != null && !s.url) console.warn(`${c.id}: ${s.shop} price needs a product link to be shown.`);
     }
   }
 
@@ -82,7 +87,7 @@ async function build() {
     JSON.stringify({ built_at: new Date().toISOString(), stock_checked_at: generated_at || null, chocolates, stock, shops }, null, 1),
   );
   console.log(
-    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock data, ${Object.keys(icons).length} shop icons).`,
+    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock or price data, ${Object.keys(icons).length} shop icons).`,
   );
 }
 
