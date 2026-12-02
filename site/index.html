@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vegan Selection Box</title>
   <meta name="description" content="Build your own vegan selection box: vegan and accidentally vegan individually wrapped chocolates, a vegan alternative to Quality Street, Roses and Celebrations, with where to buy them and current prices.">
+  <link rel="canonical" href="https://veganselectionbox.co.uk/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://veganselectionbox.co.uk/">
+  <meta property="og:title" content="The Vegan Selection Box">
+  <meta property="og:description" content="Build your own vegan selection box from vegan and accidentally vegan individually wrapped chocolates, with where to buy them and current prices.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍫</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +23,8 @@
     <p class="eyebrow">✶ Homemade Christmas selection box ✶</p>
     <h1>The Vegan Selection Box</h1>
     <p class="lede">Vegan and accidentally vegan individually wrapped chocolates.</p>
-    <p id="updated" class="updated"></p>
-    <p class="hero-actions"><button type="button" class="btn hero-btn" data-open-box>🎁 Build your own box</button><button type="button" class="btn hero-btn alt" data-share="">📣 Share a sighting</button></p>
+    <p class="hero-actions"><button type="button" class="btn hero-btn" data-open-box>🎁 Build your own box</button></p>
+    <p class="hero-hint">Spotted one in a shop? Post it on Bluesky or Mastodon with <a href="https://bsky.app/hashtag/VeganSelectionBox" target="_blank" rel="noopener">#VeganSelectionBox</a> and it shows up here.</p>
   </header>
 
   <main>
@@ -86,10 +91,7 @@
     <div id="box-content"></div>
   </dialog>
 
-  <dialog id="share" aria-labelledby="share-title">
-    <button type="button" id="share-close" class="close" aria-label="Close">×</button>
-    <div id="share-content"></div>
-  </dialog>
+  <details id="live" class="live"></details>
 
   <div id="tooltip" class="tooltip" role="status" hidden></div>
 

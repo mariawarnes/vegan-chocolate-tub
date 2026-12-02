@@ -209,3 +209,57 @@ test('every chocolate flavour is from the shared flavour list, and the editor of
   const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields.find((f) => f.name === 'flavour');
   assert.deepEqual(field.options.values, names);
 });
+
+// ---------------------------------------------------------------------------
+// #VeganSelectionBox posts
+// ---------------------------------------------------------------------------
+import { matchProduct, matchShop, matchPrice, fromHtml, mergePosts, matchPosts, hasHashtag } from './social.mjs';
+
+const CHOCS = [
+  { id: 'whitakers-coffee-creams', name: 'Whitakers Coffee Creams', brand: 'Whitakers' },
+  { id: 'whitakers-peppermint-creams', name: 'Whitakers Peppermint Creams', brand: 'Whitakers' },
+  { id: 'bendicks-bittermints', name: "Bendick's Bittermints", brand: "Bendick's" },
+  { id: 'famous-names', name: 'Famous Names Signature Collection Liqueurs', brand: 'Famous Names' },
+];
+const SHOPS = ['Tesco', "Sainsbury's", 'Holland & Barrett', 'Lakeland', 'Card Factory', 'Asda'];
+
+test('matches a post to a chocolate', () => {
+  assert.equal(matchProduct('Spotted whitakers coffee creams in Lakeland! #VeganSelectionBox', CHOCS), 'whitakers-coffee-creams');
+  assert.equal(matchProduct('Bendicks bittermints £5 at Tesco #VeganSelectionBox', CHOCS), 'bendicks-bittermints');
+  assert.equal(matchProduct('Famous Names signature liqueurs on offer', CHOCS), 'famous-names');
+  // which Whitakers? too vague to guess
+  assert.equal(matchProduct('Whitakers creams everywhere #VeganSelectionBox', CHOCS), null);
+  assert.equal(matchProduct('Lovely day for it #VeganSelectionBox', CHOCS), null);
+  // a link to the product on the site wins
+  assert.equal(matchProduct('look at these', CHOCS, ['https://veganselectionbox.co.uk/#bendicks-bittermints']), 'bendicks-bittermints');
+});
+
+test('finds the shop and price in a post', () => {
+  assert.equal(matchShop('Spotted at Sainsburys today', SHOPS), "Sainsbury's");
+  assert.equal(matchShop('in holland and barrett', SHOPS), null); // "and" isn't "&"
+  assert.equal(matchShop('in Holland & Barrett', SHOPS), 'Holland & Barrett');
+  assert.equal(matchShop('card factory had loads', SHOPS), 'Card Factory');
+  assert.equal(matchShop('no shop named', SHOPS), null);
+  assert.equal(matchPrice('only £2.79!'), '2.79');
+  assert.equal(matchPrice('£3 each'), '3.00');
+  assert.equal(matchPrice('99p'), '0.99');
+  assert.equal(matchPrice('2 for 1'), null);
+});
+
+test('reads Mastodon HTML and keeps recent tagged posts', () => {
+  const { text, links } = fromHtml('<p>Whitakers coffee creams at <a href="https://x.test/#a">Lakeland</a> &amp; Tesco <a href="https://m.social/tags/VeganSelectionBox">#<span>VeganSelectionBox</span></a></p>');
+  assert.equal(text, 'Whitakers coffee creams at Lakeland & Tesco #VeganSelectionBox');
+  assert.deepEqual(links, ['https://x.test/#a', 'https://m.social/tags/VeganSelectionBox']);
+  assert.ok(hasHashtag(text));
+  const now = Date.parse('2026-12-02T12:00:00Z');
+  const kept = mergePosts(
+    [{ id: 'a', text: 'old #VeganSelectionBox', created_at: '2026-01-01T00:00:00Z' }, { id: 'b', text: 'x #VeganSelectionBox', created_at: '2026-11-30T00:00:00Z' }],
+    [{ id: 'c', text: 'no tag', created_at: '2026-12-01T00:00:00Z' }, { id: 'b', text: 'x #veganselectionbox edited', created_at: '2026-11-30T00:00:00Z' }],
+    now,
+  );
+  assert.deepEqual(kept.map((p) => p.id), ['b']);
+  assert.equal(kept[0].text, 'x #veganselectionbox edited');
+  const m = matchPosts([{ network: 'Bluesky', url: 'u1', author: '@a', created_at: '2026-12-01T00:00:00Z', text: 'Bendicks bittermints £5.25 at Tesco #VeganSelectionBox' }, { url: 'u2', text: 'hide me', created_at: '2026-12-01T00:00:00Z' }], CHOCS, SHOPS, ['u2']);
+  assert.equal(m.length, 1);
+  assert.deepEqual([m[0].product, m[0].shop, m[0].price], ['bendicks-bittermints', 'Tesco', '5.25']);
+});

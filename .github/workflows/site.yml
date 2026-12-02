@@ -41,6 +41,7 @@ jobs:
           mkdir -p data
           if git fetch --depth=1 origin availability-data:refs/remotes/origin/availability-data 2>/dev/null; then
             git show origin/availability-data:availability.json > data/availability.json
+            git show origin/availability-data:sightings.json > data/sightings.json 2>/dev/null || rm -f data/sightings.json
           else
             echo "No saved results yet; starting fresh."
           fi
@@ -50,11 +51,20 @@ jobs:
         continue-on-error: true
         run: node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
 
-      - name: Save stock results
+      - name: Collect #VeganSelectionBox posts
+        # Bluesky and Mastodon. A failure here must never stop the site from publishing.
+        continue-on-error: true
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          MASTODON_INSTANCES: ${{ vars.MASTODON_INSTANCES }}
+        run: node scripts/fetch-sightings.mjs
+
+      - name: Save stock results and posts
         # Kept on a separate branch so the main branch history stays readable.
         continue-on-error: true
         run: |
-          [ -f data/availability.json ] || exit 0
+          [ -f data/availability.json ] || [ -f data/sightings.json ] || exit 0
           git config user.name "chocolate-stock-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           dir="$(mktemp -d)"
@@ -64,9 +74,9 @@ jobs:
             git worktree add --detach "$dir"
             (cd "$dir" && git checkout -q --orphan availability-data && git rm -rfq .)
           fi
-          cp data/availability.json "$dir/availability.json"
+          for f in availability.json sightings.json; do [ -f "data/$f" ] && cp "data/$f" "$dir/$f"; done
           cd "$dir"
-          git add availability.json
+          git add -A
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -qm "Stock check $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push origin HEAD:refs/heads/availability-data

@@ -31,6 +31,17 @@ content:
         fields:
           - { name: name, label: Flavour, type: string }
           - { name: icon, label: Icon (one emoji, optional), type: string }
+  - name: social
+    label: Social media posts
+    type: file
+    path: content/social.yml
+    format: yaml
+    fields:
+      - name: hidden_posts
+        label: Hidden posts
+        description: Links to #VeganSelectionBox posts that shouldn't show on the page (spam, wrong product, jokes). Paste the post's link.
+        type: string
+        list: true
   - name: chocolates
     label: Chocolates
     type: collection

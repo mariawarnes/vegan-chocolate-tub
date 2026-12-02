@@ -3,10 +3,14 @@
 //
 //   npm run build      build once
 //   npm run preview    build, then serve on http://localhost:8080
-import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile, readFile, appendFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import yaml from 'js-yaml';
 import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice } from './lib.mjs';
+import { HASHTAG, matchPosts } from './social.mjs';
+
+export const SITE_URL = 'https://veganselectionbox.co.uk/';
 
 const OUT = path.join(ROOT, '_site');
 
@@ -83,12 +87,36 @@ async function build() {
   const shops = {};
   for (const [name, s] of Object.entries(shopInfo)) shops[name] = { website: s.website, domain: s.domain, icon: icons[s.domain] || null };
 
+  // #VeganSelectionBox posts collected from social media, matched to products.
+  let social = { posts: [] };
+  try { social = JSON.parse(await readFile(path.join(ROOT, 'data', 'sightings.json'), 'utf8')); } catch { /* none collected yet */ }
+  let hidden = [];
+  try { hidden = (yaml.load(await readFile(path.join(ROOT, 'content', 'social.yml'), 'utf8')) || {}).hidden_posts || []; } catch { /* no file */ }
+  const matched = matchPosts(social.posts || [], chocolates, Object.keys(shopInfo), hidden);
+  const posts = matched.filter((p) => p.product);
+  const unmatched = matched.filter((p) => !p.product);
+  if (process.env.GITHUB_STEP_SUMMARY && unmatched.length) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, [
+      `## #${HASHTAG} posts not matched to a chocolate`, '',
+      'Add the product, or a clearer name, and they\'ll be matched on the next build.', '',
+      ...unmatched.slice(0, 30).map((p) => `- [${p.author} on ${p.network}](${p.url}): ${p.text.replace(/\s+/g, ' ').slice(0, 140)}`), '',
+    ].join('\n'));
+  }
+
   await writeFile(
     path.join(OUT, 'data.json'),
-    JSON.stringify({ built_at: new Date().toISOString(), stock_checked_at: generated_at || null, chocolates, stock, shops, flavours }, null, 1),
+    JSON.stringify({
+      built_at: new Date().toISOString(),
+      stock_checked_at: generated_at || null,
+      social: { hashtag: HASHTAG, checked_at: social.checked_at || null, sources: social.sources || {} },
+      chocolates, stock, shops, flavours, posts,
+    }, null, 1),
   );
+  // For search engines.
+  await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
+  await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n`);
   console.log(
-    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock or price data, ${Object.keys(icons).length} shop icons).`,
+    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock or price data, ${posts.length} matched posts, ${Object.keys(icons).length} shop icons).`,
   );
 }
 

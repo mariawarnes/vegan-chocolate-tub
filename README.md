@@ -172,9 +172,11 @@ by the piece count of a different pack.
 
 ## The page
 
-- **Top:** "Last updated" (the newest date anything was added or checked) and "Last
-  checked" (the last automatic stock check, once one has run). The page never says
-  how something got in, only when it was added or checked.
+- **Liveness indicator:** a floating pill in the bottom-left corner. Green and pulsing
+  when a check ran in the last 6 hours, amber when it's older, grey before any check.
+  Tap it for when the list was last updated, when stock and prices were last checked,
+  and when posts were last collected (and from which networks). The page never says
+  how something got in, only when it was added, posted or checked.
 - **Search:** matches every field (name, brand, flavours, sizes, shops, notes, stock
   status, sightings). Every word must match. Field filters like `shop:tesco`,
   `flavour:mint`, `status:out`, `alcohol:no`, `-shop:asda` and `"cookie dough"` work,
@@ -200,12 +202,18 @@ by the piece count of a different pack.
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
   where any flavour isn't vegan. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are listed separately.
-- **Share a sighting:** a button at the top, and one in each popup with the product
-  filled in. Pick the shop and (optionally) the price, and it writes a post with
-  `#VeganSelectionBox` and a link to the product, ready for X, Bluesky, Threads or
-  Facebook, the phone's own share menu (Instagram, WhatsApp…), or to copy. Search the
-  hashtag to find new sightings and prices to add. The hashtag is set in `HASHTAG` at
-  the top of the sharing code in `site/app.js`.
+- **Sightings from social media:** people post on Bluesky or Mastodon with
+  `#VeganSelectionBox`, naming the chocolate, the shop and (optionally) the price. Every
+  3 hours the job collects those posts; each build matches them to a chocolate (it must
+  name most of the product's name, and only one product can fit), a shop on the list,
+  and a price (`£3.50` or `99p`). Matched posts show in the product's popup under
+  *Spotted on social media* and count as a sighting ("posted today · Tesco"). Their
+  prices are shown with the post but not used as the product's price. Posts that don't
+  match a chocolate are listed in the run's summary page, so you can add the product.
+  To hide a post, paste its link into **Social media posts → Hidden posts** in the
+  editor (`content/social.yml`).
+  Instagram, Threads and Facebook only allow hashtag search to approved Meta business
+  apps, and X charges for reading posts, so those networks aren't collected.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.
@@ -220,10 +228,33 @@ by the piece count of a different pack.
 2. In the repo go to **Settings → Pages** and set *Source* to **GitHub Actions**.
 3. In **Settings → Actions → General → Workflow permissions**, choose **Read and write**
    so the checker can save its results.
-4. Run the workflow once from the Actions tab. The site is published at
+4. Optional, only if the run's summary says Bluesky refused the search: create a free
+   app password in Bluesky (**Settings → Privacy and security → App passwords**) and
+   add it in **Settings → Secrets and variables → Actions** as `BSKY_HANDLE` (e.g.
+   `you.bsky.social`) and `BSKY_APP_PASSWORD`. To read more Mastodon servers than
+   mastodon.social, add a variable `MASTODON_INSTANCES` (e.g.
+   `mastodon.social,mastodon.online`).
+5. Run the workflow once from the Actions tab. The site is published at
    `https://<your-username>.github.io/vegan-chocolate-tub/` (the address follows the
    repository's name: rename the repository in **Settings → General** to change it,
    or add your own domain under **Settings → Pages**).
+
+### The domain: veganselectionbox.co.uk
+
+At the registrar (Spaceship), in the domain's DNS records, remove any parking or
+redirect records for `@` and `www`, then add:
+
+| Type | Host | Value |
+|---|---|---|
+| A | @ | 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 (one record each) |
+| AAAA | @ | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 (one record each) |
+| CNAME | www | mariawarnes.github.io |
+
+Then in the repo's **Settings → Pages**, enter `veganselectionbox.co.uk` as the custom
+domain and, once the check passes, tick **Enforce HTTPS**. To stop anyone else using
+the domain with GitHub Pages, verify it under your account's **Settings → Pages**
+(it gives you a TXT record to add at the registrar). The page's canonical address,
+`robots.txt` and `sitemap.xml` already point to https://veganselectionbox.co.uk/.
 
 ## Running locally
 

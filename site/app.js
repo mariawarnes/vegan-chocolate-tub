@@ -5,6 +5,7 @@
   // Rules (the only fixed numbers on the page)
   // ---------------------------------------------------------------------------
   const DAY = 864e5;
+  const HOUR = 36e5;
   const FRESH_FOR = 7 * DAY;   // a check result counts as current for a week
   const SEEN_FOR = 21 * DAY;   // something added with a date counts as seen for three weeks
   const HISTORY_DAYS = 30;     // span of the history charts
@@ -47,7 +48,9 @@
   // ---------------------------------------------------------------------------
   // Data
   // ---------------------------------------------------------------------------
-  let data = { chocolates: [], stock: {}, shops: {} };
+  let data = { chocolates: [], stock: {}, shops: {}, posts: [], social: {} };
+  const postsFor = (c) => (data.posts || []).filter((p) => p.product === c.id);
+  const hashtag = () => `#${data.social?.hashtag || 'VeganSelectionBox'}`;
 
   // State of one shop entry, straight from the latest check results.
   const LINK = {
@@ -84,17 +87,25 @@
 
   // The latest dated sighting: the "last seen" date typed in the editor, or a price
   // typed with the date it was seen on a shop's page (it was listed there that day).
+  // Posts tagged with the hashtag count too: "posted" rather than "added".
   function sighting(c) {
     const typed = c.last_seen ? { at: c.last_seen, where: c.seen_where || '' } : null;
     const priced = c.shops.filter((s) => s.price != null && s.price_seen).map((s) => ({ at: s.price_seen, shop: s.shop }));
-    const dates = [typed?.at, ...priced.map((p) => p.at)].filter(Boolean).sort();
+    const posted = postsFor(c).map((p) => ({ at: p.created_at.slice(0, 10), shop: p.shop }));
+    const dates = [typed?.at, ...priced.map((p) => p.at), ...posted.map((p) => p.at)].filter(Boolean).sort();
     if (!dates.length) return null;
     const at = dates.pop();
     const where = typed && typed.at === at ? typed.where : '';
+    const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
     // Shops that had a price that day, unless the typed note already names them.
     const shops = unique(priced.filter((p) => p.at === at).map((p) => p.shop)).filter((sh) => !where.includes(sh));
-    const list = shops.length > 1 ? `${shops.slice(0, -1).join(', ')} and ${shops.at(-1)}` : shops[0];
-    return { at, where: [where, list ? `${list} website${shops.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') };
+    const postShops = unique(posted.filter((p) => p.at === at && p.shop).map((p) => p.shop)).filter((sh) => !where.includes(sh) && !shops.includes(sh));
+    const onlyPosts = !where && !shops.length;
+    return {
+      at,
+      how: onlyPosts ? 'posted' : 'added',
+      where: [where, shops.length ? `${list(shops)} website${shops.length > 1 ? 's' : ''}` : '', postShops.length ? list(postShops) : ''].filter(Boolean).join(' · '),
+    };
   }
 
   function evidence(c) {
@@ -117,7 +128,7 @@
     const names = (ls) => unique(ls.map((l) => l.s.shop)).join(', ');
     let detail;
     if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
-    else if (status === 'seen') detail = `added ${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
+    else if (status === 'seen') detail = `${seen.how} ${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
     else if (status === 'out') detail = `${out.length} of ${plural(tracked.length, 'tracked link')} · ${lastInStock ? `last in stock ${fmtDate(lastInStock)}` : `not in stock since checks began${firstTracked ? ` ${fmtDate(firstTracked)}` : ''}`}`;
     else {
       const parts = [];
@@ -706,11 +717,10 @@
       <div class="detail-body">
         <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
         ${nonVeganBanner(c)}
-        <p class="share-row"><button type="button" class="btn ghost share-btn" data-share="${esc(c.id)}">📣 Seen it in a shop? Share it with ${HASHTAG}</button></p>
         <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">⚠ ${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
         ${statusPill(c)}
         <dl class="kv">
-          <div><dt>Last seen</dt><dd>${seen ? `${seen.auto ? 'checked' : 'added'} ${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''}` : '—'}</dd></div>
+          <div><dt>Last seen</dt><dd>${seen ? `${seen.auto ? 'checked' : seen.how} ${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''}` : '—'}</dd></div>
           <div><dt>Pieces per pack</dt><dd>${pieces ?? '—'}${pieces != null && c.pieces_per_pack == null ? ' <span class="muted">(sum of flavours)</span>' : ''}</dd></div>
           <div><dt>Sizes</dt><dd>${c.sizes.length ? c.sizes.map(esc).join(' · ') : '—'}</dd></div>
           <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
@@ -723,6 +733,10 @@
                 .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `${flavourIcon(f.flavour)} ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">⚠ Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
+        </section>
+        <section>
+          <h3 class="section-label">Spotted on social media</h3>
+          ${postsList(c)}
         </section>
         <section>
           <h3 class="section-label">Shops</h3>
@@ -738,6 +752,42 @@
       </div>`;
   }
 
+  // Posts tagged with the hashtag that name this chocolate, newest first.
+  function postsList(c) {
+    const ps = postsFor(c);
+    if (!ps.length) return `<p class="muted small">No posts yet. Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>`;
+    return `<ul class="posts">${ps.slice(0, 8).map((p) => `<li>
+        <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)} ↗</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
+        ${p.shop || p.price ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
+        <p class="post-text">${esc(p.text)}</p>
+      </li>`).join('')}</ul>`;
+  }
+
+  // Floating "liveness" indicator: how fresh the data is, with details on tap.
+  function renderLive() {
+    const el = $('#live');
+    if (!el) return;
+    const added = data.chocolates.flatMap((c) => [c.last_seen, ...c.shops.map((s) => s.price_seen)])
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).map((d) => `${d}T12:00:00.000Z`);
+    const postTimes = (data.posts || []).map((p) => p.created_at);
+    const checks = [data.stock_checked_at, data.social?.checked_at].filter(Boolean).sort();
+    const lastCheck = checks.at(-1) || null;
+    const updated = [...added, ...postTimes, ...checks].filter(Boolean).sort().pop();
+    const age = lastCheck ? now - ms(lastCheck) : Infinity;
+    const tone = age < 6 * HOUR ? 'live' : age < 2 * DAY ? 'late' : 'idle';
+    const label = tone === 'live' ? `Live · checked ${ago(lastCheck)}` : lastCheck ? `Checked ${ago(lastCheck)}` : `Updated ${updated ? seenText(updated.slice(0, 10)) : '—'}`;
+    const src = Object.entries(data.social?.sources || {});
+    el.innerHTML = `<summary><span class="live-dot ${tone}" aria-hidden="true"></span><span>${esc(label)}</span></summary>
+      <div class="live-panel">
+        <dl>
+          <div><dt>Last updated</dt><dd>${updated ? esc(seenText(updated.slice(0, 10))) : '—'}</dd></div>
+          <div><dt>Stock and prices checked</dt><dd>${data.stock_checked_at ? esc(ago(data.stock_checked_at)) : 'not yet'}</dd></div>
+          <div><dt>${esc(hashtag())} posts checked</dt><dd>${data.social?.checked_at ? esc(ago(data.social.checked_at)) : 'not yet'}${src.length ? `<br><span class="muted small">${src.map(([n, v]) => `${esc(n)} ${v.ok ? '✓' : '✕'}`).join(' · ')}</span>` : ''}</dd></div>
+        </dl>
+        <p class="muted small">Checks run every 3 hours.</p>
+      </div>`;
+  }
+
   function openDetail(id) {
     const c = data.chocolates.find((x) => x.id === id);
     if (!c) return;
@@ -746,106 +796,6 @@
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
-  }
-
-  // ---------------------------------------------------------------------------
-  // Share a sighting: post where a chocolate was seen (and its price) with the
-  // hashtag, on any social network, so it can be added to the list.
-  // ---------------------------------------------------------------------------
-  const HASHTAG = '#VeganSelectionBox';
-  const share = { id: '', name: '', shop: '', where: '', price: '' };
-  const siteUrl = () => `${location.origin}${location.pathname}`;
-
-  function shareText() {
-    const c = data.chocolates.find((x) => x.id === share.id);
-    const name = c ? c.name : share.name.trim() || 'a vegan chocolate';
-    const shop = share.shop === '__other' ? share.where.trim() : share.shop;
-    const price = share.price.trim().replace(/^£/, '');
-    const day = new Date(now).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    const parts = [`Spotted ${name}${shop ? ` at ${shop}` : ''}${price ? ` for £${price}` : ''} (${day}) 🎄`];
-    if (!c) parts.push('Could it go in a vegan selection box?');
-    return `${parts.join(' ')} ${HASHTAG}`;
-  }
-  const shareUrl = () => (share.id ? `${siteUrl()}#${encodeURIComponent(share.id)}` : siteUrl());
-
-  function renderShare() {
-    const c = data.chocolates.find((x) => x.id === share.id);
-    const products = [...data.chocolates].sort((a, b) => a.name.localeCompare(b.name));
-    const shops = c ? unique(c.shops.map((s) => s.shop).filter(Boolean)) : Object.keys(data.shops);
-    const text = shareText();
-    const url = shareUrl();
-    const enc = encodeURIComponent;
-    const full = `${text} ${url}`;
-    const links = [
-      ['X', `https://x.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
-      ['Bluesky', `https://bsky.app/intent/compose?text=${enc(full)}`],
-      ['Threads', `https://www.threads.net/intent/post?text=${enc(full)}`],
-      ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}&hashtag=${enc(HASHTAG)}`],
-    ];
-    $('#share-content').innerHTML = `
-      <div class="detail-foil" style="--foil:var(--gold)"></div>
-      <div class="detail-body">
-        <header><h2 id="share-title">Share a sighting</h2>
-          <p class="muted">Seen a vegan chocolate in a shop, or a good price? Post it with <b>${HASHTAG}</b> so it can be added to the list.</p></header>
-        <div class="share-form">
-          <label><span>Chocolate</span>
-            <select id="share-product"><option value="">Something not on the list</option>${products.map((p) => `<option value="${esc(p.id)}" ${p.id === share.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
-          ${c ? '' : `<label><span>What is it?</span><input id="share-name" type="text" value="${esc(share.name)}" placeholder="e.g. NOMO Caramel Truffles"></label>`}
-          <label><span>Shop</span>
-            <select id="share-shop"><option value="">Choose a shop</option>${shops.map((s) => `<option ${s === share.shop ? 'selected' : ''}>${esc(s)}</option>`).join('')}<option value="__other" ${share.shop === '__other' ? 'selected' : ''}>Another shop</option></select></label>
-          ${share.shop === '__other' ? `<label><span>Which shop?</span><input id="share-where" type="text" value="${esc(share.where)}" placeholder="e.g. Home Bargains"></label>` : ''}
-          <label><span>Price (optional)</span><span class="price-in">£<input id="share-price" type="text" inputmode="decimal" value="${esc(share.price)}" placeholder="3.50"></span></label>
-        </div>
-        <section>
-          <h3 class="section-label">Your post</h3>
-          <p class="share-preview" id="share-preview">${esc(text)} <span class="muted">${esc(url)}</span></p>
-        </section>
-        <div class="share-buttons">
-          ${navigator.share ? '<button type="button" class="btn" data-share-native>Share…</button>' : ''}
-          ${links.map(([n, href]) => `<a class="btn ghost" href="${esc(href)}" target="_blank" rel="noopener">${n}</a>`).join('')}
-          <button type="button" class="btn ghost" data-share-copy>Copy text</button>
-        </div>
-        <p class="muted small">Instagram and TikTok don't accept ready-made posts from a web page: use <b>Share…</b> on your phone, or <b>Copy text</b> and paste it into your post or story. Facebook only takes the link and hashtag, so paste the text in yourself.</p>
-      </div>`;
-  }
-
-  function initShare() {
-    const dlg = $('#share');
-    const open = (id = '') => {
-      Object.assign(share, { id, name: '', shop: '', where: '', price: '' });
-      renderShare();
-      if (!dlg.open) dlg.showModal();
-    };
-    document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-share]');
-      if (t) open(t.dataset.share);
-    });
-    $('#share-close').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', async (e) => {
-      if (e.target === dlg) return dlg.close();
-      if (e.target.closest('[data-share-copy]')) {
-        const b = e.target.closest('[data-share-copy]');
-        try { await navigator.clipboard.writeText(`${shareText()} ${shareUrl()}`); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Copy failed'; }
-        setTimeout(() => { b.textContent = 'Copy text'; }, 2000);
-      } else if (e.target.closest('[data-share-native]')) {
-        try { await navigator.share({ text: shareText(), url: shareUrl() }); } catch { /* cancelled */ }
-      }
-    });
-    // Selects change the form, so re-render; typing only updates the preview and links.
-    dlg.addEventListener('change', (e) => {
-      if (e.target.id === 'share-product') { share.id = e.target.value; share.shop = ''; renderShare(); }
-      else if (e.target.id === 'share-shop') { share.shop = e.target.value; renderShare(); }
-    });
-    dlg.addEventListener('input', (e) => {
-      const key = { 'share-name': 'name', 'share-where': 'where', 'share-price': 'price' }[e.target.id];
-      if (!key) return;
-      share[key] = e.target.value;
-      const active = e.target.id;
-      const pos = e.target.selectionStart;
-      renderShare();
-      const el = $(`#${active}`);
-      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch { /* not a text input */ } }
-    });
   }
 
   // ---------------------------------------------------------------------------
@@ -1201,14 +1151,6 @@
       c._price = priceInfo(c);
       c._idx = buildIndex(c);
     }
-    // Last updated: the newest date anything was added (a price or a sighting) or checked.
-    const added = data.chocolates.flatMap((c) => [c.last_seen, ...c.shops.map((s) => s.price_seen)])
-      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).map((d) => `${d}T12:00:00.000Z`);
-    const updated = [...added, data.stock_checked_at].filter(Boolean).sort().pop();
-    $('#updated').innerHTML = [
-      updated ? `Last updated <b>${esc(seenText(updated.slice(0, 10)))}</b>` : '',
-      data.stock_checked_at ? `Last checked <b>${esc(ago(data.stock_checked_at))}</b>` : '',
-    ].filter(Boolean).join('<span aria-hidden="true"> · </span>');
 
     readUrl();
 
@@ -1253,7 +1195,7 @@
 
     initTooltip();
     initBox();
-    initShare();
+    renderLive();
     render();
     if (location.hash.length > 1 && location.hash !== '#box') openDetail(decodeURIComponent(location.hash.slice(1)));
   }
