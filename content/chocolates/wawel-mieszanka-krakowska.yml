@@ -4,10 +4,16 @@ vegan: check
 contains_alcohol: "no"
 sizes:
   - 245g bag
-pieces_per_pack:
+pieces_per_pack: 16
 flavours:
-  - flavour: Fruit jelly
-    qty:
+  - flavour: Pineapple
+    qty: 4
+  - flavour: Lemon
+    qty: 4
+  - flavour: Raspberry
+    qty: 4
+  - flavour: Orange
+    qty: 4
 shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/eastern-european-snacks-drinks/wawel-michalki-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g/7527916
