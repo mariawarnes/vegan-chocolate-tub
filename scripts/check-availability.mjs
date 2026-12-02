@@ -75,11 +75,16 @@ async function main() {
       for (const [i, url] of urls.entries()) {
         if (i) await sleep(DELAY_BETWEEN_SAME_SHOP_MS);
         const before = state.links[url]?.last_known?.status;
+        const priceBefore = state.links[url]?.price?.amount;
         const result = await checkUrl(url);
         state.links[url] = applyResult(state.links[url], result, new Date());
         const changed = DEFINITIVE.includes(result.status) && before && before !== result.status;
-        rows.push({ label: watched.get(url).join(', '), url, result, before, changed });
-        console.log(`${changed ? '★' : ' '} ${result.status.padEnd(12)} ${watched.get(url)[0]} — ${result.detail || result.method}`);
+        const price = result.price?.amount;
+        const priceChanged = price != null && priceBefore != null && price !== priceBefore;
+        rows.push({ label: watched.get(url).join(', '), url, result, before, changed, price, priceBefore, priceChanged });
+        console.log(
+          `${changed || priceChanged ? '★' : ' '} ${result.status.padEnd(12)} ${(price != null ? `£${price.toFixed(2)}` : '').padEnd(8)} ${watched.get(url)[0]} — ${result.detail || result.method}`,
+        );
       }
     }
   }
@@ -95,11 +100,11 @@ async function main() {
     const lines = [
       '### Stock check',
       '',
-      '| | Chocolate | Result | How |',
-      '|---|---|---|---|',
+      '| | Chocolate | Result | Price | How |',
+      '|---|---|---|---|---|',
       ...rows.map(
         (r) =>
-          `| ${r.changed ? '★' : ''} | [${r.label}](${r.url}) | ${r.changed ? `${label(r.before)} → ` : ''}**${label(r.result.status)}** | ${r.result.detail || r.result.method} |`,
+          `| ${r.changed || r.priceChanged ? '★' : ''} | [${r.label}](${r.url}) | ${r.changed ? `${label(r.before)} → ` : ''}**${label(r.result.status)}** | ${r.price == null ? '' : `${r.priceChanged ? `£${r.priceBefore.toFixed(2)} → ` : ''}**£${r.price.toFixed(2)}**`} | ${r.result.detail || r.result.method} |`,
       ),
     ];
     await appendFile(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');

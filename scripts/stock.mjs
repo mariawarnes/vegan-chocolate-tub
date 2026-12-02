@@ -116,6 +116,103 @@ export function detectStock(html) {
   return { status: 'unknown', method: 'page text', detail: 'No stock information found on the page' };
 }
 
+// ---------------------------------------------------------------------------
+// Reading the price
+// ---------------------------------------------------------------------------
+
+const MAX_PRICE = 500; // anything above this is not a box of chocolates
+
+function toAmount(v) {
+  if (typeof v === 'number') return v;
+  const m = String(v ?? '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : NaN;
+}
+const okAmount = (n) => Number.isFinite(n) && n > 0 && n < MAX_PRICE;
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Offers found in JSON-LD, each with a price and currency if given.
+function collectOffers(node, out, depth = 0, currency = '') {
+  if (!node || depth > 12) return;
+  if (Array.isArray(node)) return node.forEach((n) => collectOffers(n, out, depth + 1, currency));
+  if (typeof node !== 'object') return;
+  const cur = node.priceCurrency || currency;
+  const type = [].concat(node['@type'] || []).join(' ');
+  if (/Offer/i.test(type) || 'price' in node || 'lowPrice' in node) {
+    for (const key of ['price', 'lowPrice']) {
+      if (node[key] != null && okAmount(toAmount(node[key]))) {
+        out.push({ amount: toAmount(node[key]), currency: cur });
+        break;
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(node)) {
+    if (typeof v === 'object' && !/^(isRelatedTo|isSimilarTo|isAccessoryOrSparePartFor|review|aggregateRating)$/i.test(k)) {
+      collectOffers(v, out, depth + 1, cur);
+    }
+  }
+}
+
+function findProducts(node, out, depth = 0) {
+  if (!node || depth > 12 || typeof node !== 'object') return;
+  if (Array.isArray(node)) return node.forEach((n) => findProducts(n, out, depth + 1));
+  if (/\bProduct\b/.test([].concat(node['@type'] || []).join(' '))) out.push(node);
+  for (const v of Object.values(node)) if (typeof v === 'object') findProducts(v, out, depth + 1);
+}
+
+/**
+ * Find the product's price on its page, from the same sources as the stock
+ * status, most reliable first. Returns { amount, currency, method } or null.
+ * Visible text is not used: unit prices ("£3.70/kg") and other products'
+ * prices sit right next to the real one.
+ */
+export function detectPrice(html) {
+  html = String(html || '');
+
+  // 1. JSON-LD offers: the first Product's offers (cheapest if there are
+  //    several). Other offers on the page are only used if there's no Product.
+  const blocks = [];
+  for (const m of html.matchAll(/<script[^>]*type=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      blocks.push(JSON.parse(m[1].trim()));
+    } catch {
+      /* ignore malformed JSON-LD */
+    }
+  }
+  const products = [];
+  findProducts(blocks, products);
+  for (const pool of [products.slice(0, 1), blocks]) {
+    const offers = [];
+    collectOffers(pool, offers);
+    if (offers.length) {
+      const best = offers.reduce((a, b) => (b.amount < a.amount ? b : a));
+      return { amount: round2(best.amount), currency: (best.currency || 'GBP').toUpperCase(), method: 'structured data' };
+    }
+  }
+
+  // 2. Meta tags and microdata
+  const metaVal = (re) => {
+    for (const m of html.matchAll(/<(?:meta|span|div|data)\b[^>]*>/gi)) {
+      if (!re.test(m[0])) continue;
+      const v = m[0].match(/\b(?:content|value)=["']([^"']+)["']/i);
+      if (v) return v[1];
+    }
+    return null;
+  };
+  const metaAmount = toAmount(metaVal(/(?:product:price:amount|og:price:amount|itemprop=["']price["'])/i));
+  if (okAmount(metaAmount)) {
+    const cur = metaVal(/(?:product:price:currency|og:price:currency|itemprop=["']priceCurrency["'])/i);
+    return { amount: round2(metaAmount), currency: (cur || 'GBP').toUpperCase(), method: 'meta tags' };
+  }
+
+  // 3. Embedded page data. The first mention is usually the main product.
+  const field = html.match(
+    /"(?:price|currentPrice|current_price|retail_price|nowPrice|sellingPrice|salePrice|actualPrice|displayPrice)"\s*:\s*(?:\{\s*"(?:price|amount|value|actual|current)"\s*:\s*)?"?£?(\d{1,3}\.\d{1,2})"?/,
+  );
+  if (field && okAmount(Number(field[1]))) return { amount: round2(Number(field[1])), currency: 'GBP', method: 'page data' };
+
+  return null;
+}
+
 /** Turn an HTTP response into a result, without needing the network. */
 export function interpretResponse({ status, finalUrl, requestedUrl, body }) {
   if (status === 404 || status === 410) return { status: 'gone', method: 'http', detail: `Page not found (HTTP ${status})` };
@@ -130,7 +227,12 @@ export function interpretResponse({ status, finalUrl, requestedUrl, body }) {
   } catch {
     /* ignore bad URLs */
   }
-  return detectStock(body);
+  const result = detectStock(body);
+  if (result.status !== 'blocked') {
+    const price = detectPrice(body);
+    if (price) result.price = price;
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -172,6 +274,7 @@ export function applyResult(prev, result, now = new Date(), rand = Math.random) 
     checked_at: at,
     history: [...(prev.history || [])],
   };
+  if (result.price) recordPrice(rec, result.price, at);
   let interval;
   if (DEFINITIVE.includes(result.status)) {
     const changed = prev.last_known?.status !== result.status;
@@ -192,6 +295,23 @@ export function applyResult(prev, result, now = new Date(), rand = Math.random) 
   }
   const jitter = 0.85 + 0.3 * rand(); // spread checks out a bit
   rec.next_check_at = new Date(now.getTime() + interval * jitter).toISOString();
+  return rec;
+}
+
+/**
+ * Keep the latest price, every change of price (the last 30), and the lowest
+ * and highest ever read. A check that finds no price leaves the last one, with
+ * its own date, so the page can say how old it is.
+ */
+export function recordPrice(rec, price, at) {
+  const prev = rec.price;
+  rec.price = { amount: price.amount, currency: price.currency, method: price.method, at };
+  const hist = [...(rec.price_history || [])];
+  if (!hist.length || hist[hist.length - 1].amount !== price.amount) hist.push({ amount: price.amount, at });
+  rec.price_history = hist.slice(-30);
+  if (!rec.price_low || price.amount < rec.price_low.amount) rec.price_low = { amount: price.amount, at };
+  if (!rec.price_high || price.amount > rec.price_high.amount) rec.price_high = { amount: price.amount, at };
+  if (prev && prev.amount !== price.amount) rec.price_changed_at = at;
   return rec;
 }
 

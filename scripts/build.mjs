@@ -57,6 +57,11 @@ async function build() {
         changed_at: r.changed_at || null,
         // Status changes over time, so the page can chart stock history.
         history: (r.history || []).slice(-20),
+        price: r.price || null,
+        price_history: (r.price_history || []).slice(-30),
+        price_low: r.price_low || null,
+        price_high: r.price_high || null,
+        price_changed_at: r.price_changed_at || null,
       };
     }
   }

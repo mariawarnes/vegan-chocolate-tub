@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectStock, interpretResponse, applyResult, isDue, inSeason, HOUR } from './stock.mjs';
+import { detectStock, detectPrice, interpretResponse, applyResult, isDue, inSeason, HOUR } from './stock.mjs';
 import { normaliseChocolate, cleanUrl, seenDate } from './lib.mjs';
 
 const ld = (obj) => `<html><head><script type="application/ld+json">${JSON.stringify(obj)}</script></head><body></body></html>`;
@@ -115,4 +115,46 @@ test('strips tracking from shared shop links', () => {
   );
   assert.equal(cleanUrl('https://shop.test/p?id=3&utm_source=x'), 'https://shop.test/p?id=3');
   assert.equal(cleanUrl('not a link'), '');
+});
+
+test('reads the price from structured data, meta tags or page data', () => {
+  const p = detectPrice(ld({ '@type': 'Product', offers: { '@type': 'Offer', price: '6.75', priceCurrency: 'GBP' } }));
+  assert.deepEqual(p, { amount: 6.75, currency: 'GBP', method: 'structured data' });
+  // several offers: the cheapest
+  assert.equal(detectPrice(ld({ '@type': 'Product', offers: [{ price: 5 }, { price: 4.5 }] })).amount, 4.5);
+  // the main product wins over "related" products listed first
+  assert.equal(
+    detectPrice(ld({ '@graph': [{ '@type': 'ItemList', itemListElement: [{ offers: { price: 1 } }] }, { '@type': 'Product', offers: { price: '3.00' } }] })).amount,
+    3,
+  );
+  assert.equal(detectPrice('<meta property="product:price:amount" content="2.50"><meta property="product:price:currency" content="GBP">').amount, 2.5);
+  assert.equal(detectPrice('<script>{"product":{"name":"x","price":{"actual":1.85}}}</script>').amount, 1.85);
+  assert.equal(detectPrice('<script>{"retail_price":{"price":3.25}}</script>').amount, 3.25);
+  // no guessing from page wording, and silly values are ignored
+  assert.equal(detectPrice('<body>Only £2.00! £3.70/kg</body>'), null);
+  assert.equal(detectPrice(ld({ '@type': 'Product', offers: { price: '0.00' } })), null);
+});
+
+test('price comes with the stock result, but not from a bot-check page', () => {
+  const body = ld({ '@type': 'Product', offers: { availability: 'InStock', price: '4.00' } });
+  assert.equal(interpretResponse({ status: 200, body }).price.amount, 4);
+  assert.equal(interpretResponse({ status: 200, body: '<title>Just a moment...</title><meta property="product:price:amount" content="4">' }).price, undefined);
+});
+
+test('keeps price history, lowest and highest', () => {
+  const r = (status, amount) => ({ status, ...(amount ? { price: { amount, currency: 'GBP', method: 'structured data' } } : {}) });
+  let rec = applyResult(null, r('in_stock', 6.75), new Date('2026-11-01T00:00:00Z'));
+  rec = applyResult(rec, r('in_stock', 6.75), new Date('2026-11-02T00:00:00Z'));
+  rec = applyResult(rec, r('in_stock', 5), new Date('2026-11-03T00:00:00Z'));
+  rec = applyResult(rec, r('blocked'), new Date('2026-11-04T00:00:00Z'));
+  rec = applyResult(rec, r('out_of_stock', 7), new Date('2026-11-05T00:00:00Z'));
+  assert.deepEqual(rec.price_history.map((h) => h.amount), [6.75, 5, 7]);
+  assert.equal(rec.price.amount, 7);
+  assert.equal(rec.price_low.amount, 5);
+  assert.equal(rec.price_low.at, '2026-11-03T00:00:00.000Z');
+  assert.equal(rec.price_high.amount, 7);
+  assert.equal(rec.price_changed_at, '2026-11-05T00:00:00.000Z');
+  // a check with no price keeps the last one and its date
+  rec = applyResult(rec, r('in_stock'), new Date('2026-11-06T00:00:00Z'));
+  assert.equal(rec.price.at, '2026-11-05T00:00:00.000Z');
 });

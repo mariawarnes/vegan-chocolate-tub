@@ -87,9 +87,36 @@ shop link now*. Each run's summary page lists what was checked and what changed.
 If a shop blocks automated checks, the page shows that for the link, and a dated
 *Last seen* sighting covers it.
 
+## Prices
+
+Every stock check also reads the price, from the same places in order: the
+shop's structured data, then meta tags, then its embedded page data. It never
+takes a price from loose page text, because unit prices ("£3.70/kg") and other
+products' prices sit right next to the real one. If no price is found, the link
+just has no price. Nothing is guessed.
+
+For each link it keeps the latest price and when it was read, every change of
+price (the last 30), and the lowest and highest price ever read, with dates.
+
+- **Cards:** the cheapest current price and which shop, "From" when shops differ,
+  price per piece, and ↓ / ↑ with the amount if a price changed in the last 30 days.
+  A price older than 7 days is only used when there's no newer one, and then
+  shows its age.
+- **Popup:** a Prices table per link with the price, price per piece, lowest and
+  highest with dates, the last change, and a price-over-time chart. Hover a step
+  for its dates.
+- **Summary:** how many products have a price, what one pack of each costs at the
+  cheapest shop, and how many dropped or went up in price in the last 30 days.
+- **Sort** by cheapest or cheapest per piece. **Search** with `price:<5`,
+  `price:>=2.50`, `price:2-4`, `price:drop`, `price:rise` or `price:none`. **Filter**
+  by price dropped, went up, has a price, or no price yet.
+
+Price per piece is only worked out when a product lists a single size, so a
+price is never divided by the piece count of a different pack.
+
 ## The page
 
-- **Summary:** counts by stock status, links checked, pieces per pack known, a stock
+- **Summary:** counts by stock status, links checked, prices, pieces per pack known, a stock
   status bar (click a segment to filter) and a day-by-day chart of products in stock.
   These all follow the current search and filters.
 - **Search:** matches every field (name, brand, flavours, sizes, shops, notes, stock
@@ -100,7 +127,7 @@ If a shop blocks automated checks, the page shows that for the link, and a dated
 - **Filters:** chips for stock, shop, flavour, brand, vegan and alcohol, each showing how
   many products it would leave.
 - **Sorting and views:** sort by stock, name, most recently in stock or seen, most
-  recently checked, number of shops, or pieces per pack. Switch between cards, a
+  recently checked, number of shops, pieces per pack, cheapest, or cheapest per piece. Switch between cards, a
   sortable table, and a by-shop view. The URL keeps your search, filters and view, so
   you can share them.
 - **Cards:** name, brand, stock status with its evidence, last seen, pieces, flavour
@@ -126,5 +153,5 @@ If a shop blocks automated checks, the page shows that for the link, and a dated
 npm install
 npm run preview   # builds into _site/ and serves on http://localhost:8080
 npm run check     # check due shop links now (writes data/availability.json)
-npm test          # tests for the stock detection and scheduling
+npm test          # tests for stock and price detection, and scheduling
 ```

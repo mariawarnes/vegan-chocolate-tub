@@ -18,6 +18,9 @@ shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/bendicks-bittermints/009506-4670-4671
     auto_check: true
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/bendicks-bittermints/829632-767209-767210
+    auto_check: true
   - shop: Ocado
     url: https://www.ocado.com/products/bendicks-bittermints/11314011
     auto_check: true

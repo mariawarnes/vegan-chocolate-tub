@@ -1,0 +1,28 @@
+name: Elizabeth Shaw Dark Chocolate Mint Crisp
+brand: Elizabeth Shaw
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 162g box
+pieces_per_pack: 26
+flavours:
+  - flavour: Mint crisp
+    qty: 26
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/elizabeth-shaw-dark-chocolate-mint-crisp/009826-4868-4869
+    auto_check: true
+  - shop: Sainsbury's
+    url: https://www.sainsburys.co.uk/groceries/product/elizabeth-shaw-dark-chocolate-mint-crisp
+    auto_check: true
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/311796549
+    auto_check: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/elizabeth-shaw-dark-mint-crisp-chocolates/21474011
+    auto_check: true
+last_seen:
+seen_where:
+notes: >-
+  Individually wrapped in gold foil. Tesco's listing says suitable for vegans. Not the
+  same as the Elizabeth Shaw Mint Collection box, which is only labelled vegetarian.
