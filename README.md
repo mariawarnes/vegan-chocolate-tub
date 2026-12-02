@@ -159,9 +159,18 @@ by the piece count of a different pack.
   recently checked, number of shops, pieces per pack, cheapest, or cheapest per piece. Switch between cards, a
   sortable table, and a by-shop view. The URL keeps your search, filters and view, so
   you can share them.
-- **Cards:** name, brand, stock status with its evidence, last seen, pieces, flavour
-  chips, and shop icons. Each icon is ringed by that link's latest result: ✓ in stock,
-  ✕ out, ! couldn't check, · no data.
+- **Cards** are kept minimal: name, brand, stock status, cheapest price, flavour icons
+  with a count, and shop icons. Each shop icon is ringed by that link's latest result:
+  ✓ in stock, ✕ out, ! couldn't check, · no data. Everything else is in the popup.
+- **Build your own box:** a four-step builder (button at the top). Pick the shops you
+  can get to, a budget, and the flavours you like (or none for any). It fills a box
+  with one pack of each chocolate at the cheapest of your shops, skipping links that
+  are out of stock: first packs that add a flavour you asked for, then the most pieces
+  for the money. You get the total, pieces, price per piece and a shopping list per
+  shop, can swap any chocolate out, and see what couldn't fit and why. Options: use
+  loyalty-card prices, leave out alcohol, only labelled vegan. Only chocolates with a
+  known price can be budgeted; ones without are listed separately. Flavour groups
+  (Mint, Orange, Nutty & praline…) only gather flavours with that word in their name.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.

@@ -546,25 +546,30 @@
 
   const shopStrip = (c) => c._ev.links.map((l) => shopIcon(l.s.shop || 'Shop', l.st.kind)).join('');
 
+  // Cards stay minimal: name, brand, stock, price, flavour icons and shop icons.
+  // Everything else is in the popup.
   function card(c) {
     const i = data.chocolates.indexOf(c);
-    const seen = lastSeen(c);
-    const pieces = piecesOf(c);
+    const st = STATUS[c._ev.status];
+    const p = c._price;
     const flags = [
       c.contains_alcohol !== 'no' ? `<span class="flag" title="${ALCOHOL[c.contains_alcohol].label}">🍸</span>` : '',
       c.vegan === 'check' ? `<span class="flag" title="${VEGAN.check.label}">❓</span>` : '',
     ].join('');
-    return `<button type="button" class="card compact" data-id="${esc(c.id)}" style="--foil:${FOILS[i % FOILS.length]}" aria-haspopup="dialog">
+    const price = p.best
+      ? `<span class="mini-price">${p.varies ? '<small>from</small> ' : ''}<b>${money(p.best.amount, p.best.currency)}</b>${p.best.was && p.best.fresh ? ` <s class="was">${money(p.best.was)}</s>` : ''}</span>`
+      : '';
+    const icons = unique(c.flavours.map((f) => flavourEmoji(f.flavour)).filter(Boolean));
+    const names = c.flavours.map((f) => f.flavour).join(', ');
+    const flav = c.flavours.length
+      ? `<span class="mini-flavours" title="${esc(names)}">${icons.map((e) => `<span aria-hidden="true">${e}</span>`).join('')}<span class="muted">${plural(c.flavours.length, 'flavour')}</span></span>`
+      : '';
+    return `<button type="button" class="card compact mini" data-id="${esc(c.id)}" style="--foil:${FOILS[i % FOILS.length]}" aria-haspopup="dialog">
       <span class="card-body">
         <span class="title-row"><span><span class="name">${esc(c.name)}</span>${c.brand ? `<span class="brand">${esc(c.brand)}</span>` : ''}</span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
-        ${statusPill(c)}
-        ${priceLine(c)}
-        <span class="facts">
-          ${seen ? `<span>Last seen <b>${esc(seenText(seen.at))}</b>${seen.where ? ` · ${esc(seen.where)}` : ''}</span>` : '<span class="muted">Never recorded in stock or seen</span>'}
-          ${pieces != null ? `<span><b>${pieces}</b> pieces per pack</span>` : ''}
-        </span>
-        ${c.flavours.length ? `<span class="fchips">${c.flavours.map(flavourChip).join('')}</span>` : '<span class="muted small">Flavours not recorded</span>'}
-        <span class="shop-row">${c.shops.length ? shopStrip(c) : '<span class="muted small">No shops recorded</span>'}</span>
+        <span class="mini-row"><span class="pill tone-${st.tone}" title="${esc(c._ev.detail)}"><span class="dot" aria-hidden="true"></span>${esc(st.short)}</span>${price}</span>
+        ${flav}
+        <span class="shop-row">${c.shops.length ? shopStrip(c) : ''}</span>
       </span>
     </button>`;
   }
@@ -792,6 +797,267 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Build your own box: pick shops, a budget and flavours
+  // ---------------------------------------------------------------------------
+  // Flavour groups only gather flavours whose names contain these words.
+  const FAMILIES = [
+    { key: 'mint', label: 'Mint', re: /mint/ },
+    { key: 'orange', label: 'Orange', re: /orange/ },
+    { key: 'caramel', label: 'Caramel & toffee', re: /caramel|toffee|fudge/ },
+    { key: 'coffee', label: 'Coffee', re: /coffee|espresso|mocha/ },
+    { key: 'cherry', label: 'Cherry', re: /cherr/ },
+    { key: 'berry', label: 'Raspberry & strawberry', re: /raspberr|strawberr/ },
+    { key: 'nut', label: 'Nutty & praline', re: /nut|gianduj|praline|almond/ },
+    { key: 'marzipan', label: 'Marzipan', re: /marzipan/ },
+    { key: 'coconut', label: 'Coconut', re: /coconut/ },
+    { key: 'chocolate', label: 'Plain chocolate', re: /^(dark |double |creamy )?choc(olate)?$/ },
+  ];
+  const LIQUEUR = { key: 'liqueur', label: 'Liqueurs & cocktails' };
+
+  function flavourTags(c) {
+    if (c._tags) return c._tags;
+    const tags = new Map(); // key -> flavour names behind it
+    const add = (k, n) => { if (!tags.has(k)) tags.set(k, new Set()); tags.get(k).add(n); };
+    for (const f of c.flavours) {
+      const n = f.flavour.toLowerCase();
+      if (c.contains_alcohol !== 'no') { add(LIQUEUR.key, f.flavour); continue; }
+      const fams = FAMILIES.filter((x) => x.re.test(n));
+      if (fams.length) fams.forEach((x) => add(x.key, f.flavour));
+      else add(`f:${n}`, f.flavour);
+    }
+    if (c.contains_alcohol !== 'no' && !c.flavours.length) add(LIQUEUR.key, 'liqueur');
+    return (c._tags = tags);
+  }
+  function flavourOptions() {
+    const opts = new Map();
+    for (const c of data.chocolates) {
+      for (const [k, names] of flavourTags(c)) {
+        const fam = FAMILIES.find((x) => x.key === k) || (k === LIQUEUR.key ? LIQUEUR : null);
+        if (!opts.has(k)) opts.set(k, { key: k, label: fam ? fam.label : [...names][0], fam: !!fam, names: new Set(), products: 0 });
+        const o = opts.get(k);
+        names.forEach((n) => o.names.add(n));
+        o.products++;
+      }
+    }
+    const order = [...FAMILIES.map((f) => f.key), LIQUEUR.key];
+    return [...opts.values()].sort((a, b) => (a.fam !== b.fam ? (a.fam ? -1 : 1) : a.fam ? order.indexOf(a.key) - order.indexOf(b.key) : a.label.localeCompare(b.label)));
+  }
+
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, loyalty: false, excluded: [] };
+  const box = { ...BOX_DEFAULTS };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, excluded: [] }); } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, excluded: [] })); } catch { /* no storage */ } };
+  const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
+
+  // Each product's cheapest pack at the chosen shops, skipping links that are out of stock.
+  function boxCandidates() {
+    const shops = new Set(box.shops || boxShops());
+    const priced = [];
+    const unpriced = [];
+    for (const c of data.chocolates) {
+      if (box.noAlcohol && c.contains_alcohol !== 'no') continue;
+      if (box.veganOnly && c.vegan !== 'certified') continue;
+      const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !['out_of_stock', 'gone'].includes(l.st.kind));
+      if (!links.length) continue;
+      let best = null;
+      for (const l of links) {
+        const lp = linkPrice(l.s, c);
+        if (!lp || lp.offerOver) continue;
+        const useMember = box.loyalty && lp.member != null;
+        const price = useMember ? lp.member : lp.amount;
+        if (!best || price < best.price) best = { c, lp, s: l.s, kind: l.st.kind, price, useMember, pieces: lp.pieces, tags: flavourTags(c) };
+      }
+      if (best) priced.push(best);
+      else unpriced.push({ c, shops: unique(links.map((l) => l.s.shop)) });
+    }
+    return { priced, unpriced };
+  }
+
+  // Fill the box: first packs that add a flavour you asked for, then the most
+  // pieces for your money. One pack of each product.
+  function planBox() {
+    const { priced, unpriced } = boxCandidates();
+    const wanted = new Set(box.flavours);
+    const matches = (x) => !wanted.size || [...x.tags.keys()].some((k) => wanted.has(k));
+    const pool = priced.filter((x) => matches(x) && !box.excluded.includes(x.c.id));
+    const picks = [];
+    const covered = new Set();
+    let left = box.budget;
+    for (;;) {
+      const fit = pool.filter((x) => !picks.includes(x) && x.price <= left + 1e-9);
+      if (!fit.length) break;
+      const adds = (x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !covered.has(k)).length;
+      const value = (x) => (x.pieces || 0) / x.price;
+      fit.sort((a, b) => adds(b) - adds(a) || value(b) - value(a) || a.price - b.price);
+      const x = fit[0];
+      picks.push(x);
+      left -= x.price;
+      x.tags.forEach((_, k) => covered.add(k));
+    }
+    const missing = [...wanted].filter((k) => !covered.has(k)).map((k) => {
+      const opt = flavourOptions().find((o) => o.key === k);
+      const options = priced.filter((x) => x.tags.has(k) && !box.excluded.includes(x.c.id)).sort((a, b) => a.price - b.price);
+      const noPrice = unpriced.filter((u) => flavourTags(u.c).has(k));
+      const why = options.length
+        ? `cheapest is ${options[0].c.name}, ${money(options[0].price)} at ${options[0].s.shop}`
+        : noPrice.length
+          ? `${noPrice.map((u) => u.c.name).join(', ')} ${noPrice.length === 1 ? 'has' : 'have'} no price yet`
+          : 'not sold at your shops';
+      return { label: opt?.label || k, why };
+    });
+    const extras = unpriced.filter((u) => !wanted.size || [...flavourTags(u.c).keys()].some((k) => wanted.has(k)));
+    return { picks, left, missing, extras, pricedCount: priced.length };
+  }
+
+  const STEPS = ['Shops', 'Budget', 'Flavours', 'Your box'];
+
+  function boxStep() {
+    if (box.step === 0) {
+      const chosen = new Set(box.shops || boxShops());
+      const chips = boxShops().map((shop) => {
+        const products = data.chocolates.filter((c) => c.shops.some((s) => s.shop === shop));
+        const priced = products.filter((c) => c.shops.some((s) => s.shop === shop && linkPrice(s, c)));
+        const on = chosen.has(shop);
+        return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-box-shop="${esc(shop)}" aria-pressed="${on}">${shopIcon(shop, null, 'tiny')}${esc(shop)}<span class="n">${priced.length}/${products.length} priced</span></button>`;
+      }).join('');
+      return `<h3>Where can you shop?</h3>
+        <p class="muted">Only chocolates sold at these shops go in the box. The numbers show how many have a known price there.</p>
+        <p class="box-quick"><button type="button" class="clear" data-box-all="1">Select all</button> <button type="button" class="clear" data-box-all="0">Select none</button></p>
+        <div class="facet-chips">${chips}</div>`;
+    }
+    if (box.step === 1) {
+      return `<h3>What's your budget?</h3>
+        <label class="budget"><span>£</span><input id="box-budget" type="number" inputmode="decimal" min="1" step="0.5" value="${box.budget}"></label>
+        <p class="box-quick">${[10, 15, 20, 30, 50].map((n) => `<button type="button" class="fchip-btn ${box.budget === n ? 'on' : ''}" data-box-budget="${n}">£${n}</button>`).join('')}</p>
+        <label class="check"><input type="checkbox" id="box-loyalty" ${box.loyalty ? 'checked' : ''}> Use loyalty card prices (Clubcard, Nectar…) where known</label>`;
+    }
+    if (box.step === 2) {
+      const chosen = new Set(box.flavours);
+      const chips = flavourOptions().map((o) => {
+        const on = chosen.has(o.key);
+        const tip = o.fam ? [...o.names].join(', ') : '';
+        return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-box-flavour="${esc(o.key)}" aria-pressed="${on}" ${tip ? `title="${esc(tip)}"` : ''}>${esc(o.label)}<span class="n">${o.products}</span></button>`;
+      }).join('');
+      return `<h3>Which flavours?</h3>
+        <p class="muted">Pick the ones you like. Pick none for any flavour. Groups only include flavours with that word in their name (hover to see which).</p>
+        <div class="facet-chips">${chips}</div>
+        <label class="check"><input type="checkbox" id="box-noalcohol" ${box.noAlcohol ? 'checked' : ''}> Leave out chocolates with alcohol</label>
+        <label class="check"><input type="checkbox" id="box-vegan" ${box.veganOnly ? 'checked' : ''}> Only ones labelled vegan</label>`;
+    }
+    return boxResult();
+  }
+
+  function boxResult() {
+    const plan = planBox();
+    const { picks } = plan;
+    const total = picks.reduce((n, x) => n + x.price, 0);
+    const knownPieces = picks.filter((x) => x.pieces);
+    const pieces = knownPieces.reduce((n, x) => n + x.pieces, 0);
+    const unknownPieces = picks.length - knownPieces.length;
+    const flavours = unique(picks.flatMap((x) => x.c.flavours.map((f) => f.flavour)));
+    const byShop = new Map();
+    for (const x of picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
+
+    if (!picks.length) {
+      return `<h3>Nothing fits yet</h3>
+        <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours.` : 'None of the chocolates at your shops has a known price yet. Prices appear once the stock checker runs, or when you type one in the editor.'}</p>
+        ${plan.extras.length ? `<p class="muted">Sold at your shops but no price yet: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}`;
+    }
+    const tile = (label, value, sub) => `<div class="tile"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
+    return `<div class="tiles box-tiles">
+        ${tile('Total', money(total), `${money(Math.max(0, plan.left))} left of £${box.budget}`)}
+        ${tile('Pieces', pieces || '—', unknownPieces ? `+ ${plural(unknownPieces, 'pack')} with an unknown count` : `${picks.length} packs`)}
+        ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count')}
+        ${tile('Flavours', flavours.length, `from ${plural(picks.length, 'chocolate')}`)}
+      </div>
+      ${plan.missing.length ? `<p class="box-note">Couldn't fit: ${plan.missing.map((m) => `<b>${esc(m.label)}</b> (${esc(m.why)})`).join('; ')}.</p>` : ''}
+      <h3>Shopping list</h3>
+      ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
+          <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price, 0))}</span></header>
+          <ul>${xs.map((x) => `<li>
+            <div class="box-item">
+              <span><button type="button" class="linkish" data-open="${esc(x.c.id)}">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
+              <span class="small muted">${x.pieces ? `${x.pieces} pieces` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(x.c.flavours.map((f) => f.flavour).join(', '))}` : ''}${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
+            </div>
+            <span class="box-price"><b>${money(x.price)}</b>${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was">${money(x.lp.was)}</s>` : ''}</span>
+            <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="Open at ${esc(shop)}">↗</a>` : ''}<button type="button" class="clear" data-box-swap="${esc(x.c.id)}">Swap out</button></span>
+          </li>`).join('')}</ul>
+        </section>`).join('')}
+      ${box.excluded.length ? `<p class="small"><button type="button" class="clear" data-box-unswap="1">Bring back ${plural(box.excluded.length, 'swapped-out chocolate')}</button></p>` : ''}
+      ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
+      <p class="muted small">How it picks: one pack of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money, until the budget runs out.</p>`;
+  }
+
+  function renderBox() {
+    $('#box-content').innerHTML = `
+      <div class="detail-foil" style="--foil:var(--gold)"></div>
+      <div class="detail-body">
+        <header><h2 id="box-title">Build your own box</h2></header>
+        <ol class="steps">${STEPS.map((t, i) => `<li class="${i === box.step ? 'on' : i < box.step ? 'done' : ''}"><button type="button" data-box-step="${i}" ${i > box.step && !boxStepValid() ? 'disabled' : ''}>${i + 1}. ${t}</button></li>`).join('')}</ol>
+        <div class="box-step">${boxStep()}</div>
+        <footer class="box-nav">
+          ${box.step ? '<button type="button" class="btn ghost" data-box-go="-1">Back</button>' : '<span></span>'}
+          ${box.step < 3 ? `<span class="muted small">${boxSummary()}</span><button type="button" class="btn" data-box-go="1" ${boxStepValid() ? '' : 'disabled'}>${box.step === 2 ? 'Build my box' : 'Next'}</button>` : '<button type="button" class="btn" data-box-step="0">Start again</button>'}
+        </footer>
+      </div>`;
+  }
+  const boxStepValid = () => (box.shops || boxShops()).length > 0 && box.budget > 0;
+  function boxSummary() {
+    const { priced, unpriced } = boxCandidates();
+    return `${plural(priced.length + unpriced.length, 'chocolate')} at your shops, ${priced.length} with a price`;
+  }
+
+  function initBox() {
+    const dlg = $('#box');
+    const open = () => { box.step = 0; box.excluded = []; renderBox(); if (!dlg.open) dlg.showModal(); };
+    $$('[data-open-box]').forEach((b) => b.addEventListener('click', open));
+    $('#box-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) return dlg.close();
+      const t = e.target.closest('button');
+      if (!t) return;
+      const d = t.dataset;
+      if (d.boxShop) {
+        const set = new Set(box.shops || boxShops());
+        set.has(d.boxShop) ? set.delete(d.boxShop) : set.add(d.boxShop);
+        box.shops = [...set];
+      } else if (d.boxAll) box.shops = d.boxAll === '1' ? boxShops() : [];
+      else if (d.boxBudget) box.budget = Number(d.boxBudget);
+      else if (d.boxFlavour) {
+        const set = new Set(box.flavours);
+        set.has(d.boxFlavour) ? set.delete(d.boxFlavour) : set.add(d.boxFlavour);
+        box.flavours = [...set];
+      } else if (d.boxGo) box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo)));
+      else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.excluded = []; }
+      else if (d.boxSwap) box.excluded.push(d.boxSwap);
+      else if (d.boxUnswap) box.excluded = [];
+      else if (d.open) return openDetail(d.open);
+      else return;
+      saveBox();
+      renderBox();
+      $('.box-step', dlg)?.scrollIntoView?.({ block: 'nearest' });
+    });
+    // Typing a budget updates in place, so the Next button isn't redrawn mid-click.
+    dlg.addEventListener('input', (e) => {
+      if (e.target.id !== 'box-budget') return;
+      box.budget = Math.max(0, Number(e.target.value) || 0);
+      saveBox();
+      $$('[data-box-budget]', dlg).forEach((b) => b.classList.toggle('on', Number(b.dataset.boxBudget) === box.budget));
+      $$('[data-box-go="1"]', dlg).forEach((b) => { b.disabled = !boxStepValid(); });
+    });
+    dlg.addEventListener('change', (e) => {
+      const id = e.target.id;
+      if (id === 'box-loyalty') box.loyalty = e.target.checked;
+      else if (id === 'box-noalcohol') box.noAlcohol = e.target.checked;
+      else if (id === 'box-vegan') box.veganOnly = e.target.checked;
+      else return;
+      saveBox();
+      renderBox();
+    });
+    if (location.hash === '#box') open();
+  }
+
+  // ---------------------------------------------------------------------------
   // Page state <-> URL, so a filtered view can be shared
   // ---------------------------------------------------------------------------
   function readUrl() {
@@ -921,14 +1187,15 @@
     $('#detail-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
-    addEventListener('hashchange', () => { if (location.hash.length > 1) openDetail(decodeURIComponent(location.hash.slice(1))); });
+    addEventListener('hashchange', () => { if (location.hash.length > 1 && location.hash !== '#box') openDetail(decodeURIComponent(location.hash.slice(1))); });
 
     // Remember whether the filter list is open across re-renders.
     $('#facets').addEventListener('toggle', (e) => { if (e.target.matches('.facet-box')) state.filtersOpen = e.target.open; }, true);
 
     initTooltip();
+    initBox();
     render();
-    if (location.hash.length > 1) openDetail(decodeURIComponent(location.hash.slice(1)));
+    if (location.hash.length > 1 && location.hash !== '#box') openDetail(decodeURIComponent(location.hash.slice(1)));
   }
 
   // ---------------------------------------------------------------------------
