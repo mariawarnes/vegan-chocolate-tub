@@ -196,6 +196,7 @@
   }
 
   const VEGAN = {
+    mixed: { label: 'Some flavours not vegan', short: 'Some not vegan', cls: 'notvegan', words: 'some flavours not vegan non-vegan mixed' },
     certified: { label: 'Labelled vegan', short: 'Labelled', cls: 'vegan', words: 'labelled vegan certified' },
     accidentally: { label: 'Vegan ingredients, not labelled', short: 'By ingredients', cls: 'accidental', words: 'accidentally vegan ingredients' },
     check: { label: 'Vegan status not verified', short: 'Not verified', cls: 'check', words: 'unverified not verified check' },
@@ -241,6 +242,13 @@
     return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || a.localeCompare(b);
   };
   // One product's flavours grouped by shared flavour: qty adds up when every entry has one.
+  // Flavours in a product that aren't vegan (their reason is in not_vegan).
+  const nonVegan = (c) => c.flavours.filter((f) => f.not_vegan);
+  const nonVeganText = (c) => nonVegan(c).map((f) => `${f.detail || f.flavour} (${f.not_vegan.toLowerCase()})`).join(', ');
+  function nonVeganBanner(c) {
+    if (!nonVegan(c).length) return '';
+    return `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not all of this is vegan.</b> ${esc(nonVeganText(c))}. Take those out before the rest go in the tub.</span></div>`;
+  }
   function flavourStack(c) {
     if (c._stack) return c._stack;
     const m = new Map();
@@ -280,7 +288,7 @@
       status: [STATUS[ev.status].label, STATUS[ev.status].short],
       // Problems with individual links (blocked, removed, not checked) are searchable too.
       check: ev.links.filter((l) => !['in_stock', 'out_of_stock'].includes(l.st.kind)).map((l) => LINK[l.st.kind].label),
-      vegan: [VEGAN[c.vegan].words],
+      vegan: [VEGAN[c.vegan].words, nonVegan(c).length ? `${VEGAN.mixed.words} ${nonVegan(c).map((f) => f.not_vegan).join(' ')}` : ''],
       alcohol: [c.contains_alcohol === 'no' ? '' : 'contains alcohol alcoholic liqueur'],
       seen: [c.seen_where, c.last_seen],
       notes: [c.notes],
@@ -386,7 +394,7 @@
     { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
     { key: 'flavour', label: 'Flavour', values: (c) => [...flavourStack(c).keys()], sortBy: byFlavourOrder, icon: 'flavour' },
     { key: 'brand', label: 'Brand', values: (c) => (c.brand ? [c.brand] : []) },
-    { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
+    { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan, ...(nonVegan(c).length ? ['mixed'] : [])], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
     {
       key: 'price', label: 'Price',
       values: (c) => [c._price.offers.length ? 'offer' : '', c._price.drop ? 'drop' : '', c._price.rise ? 'rise' : '', c._price.best ? 'priced' : 'unpriced'].filter(Boolean),
@@ -589,6 +597,7 @@
         <span class="title-row"><span><span class="name">${esc(c.name)}</span>${c.brand ? `<span class="brand">${esc(c.brand)}</span>` : ''}</span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
         <span class="mini-row"><span class="pill tone-${st.tone}" title="${esc(c._ev.detail)}"><span class="dot" aria-hidden="true"></span>${esc(st.short)}</span>${price}</span>
         ${flav}
+        ${nonVegan(c).length ? `<span class="nv-pill" title="${esc(nonVeganText(c))}">⚠ ${nonVegan(c).length === 1 ? '1 flavour' : `${nonVegan(c).length} flavours`} not vegan</span>` : ''}
         <span class="shop-row">${c.shops.length ? shopStrip(c) : ''}</span>
       </span>
     </button>`;
@@ -612,7 +621,7 @@
             <td class="num">${c._price.perPiece != null ? money(c._price.perPiece) : '—'}</td>
             <td class="num">${piecesOf(c) ?? '—'}</td>
             <td>${c.flavours.length ? esc(stackText(c)) : '—'}</td>
-            <td>${VEGAN[c.vegan].short}</td>
+            <td>${VEGAN[c.vegan].short}${nonVegan(c).length ? ` <span class="nv-text">⚠ ${esc(nonVeganText(c))} not vegan</span>` : ''}</td>
             <td>${ALCOHOL[c.contains_alcohol].short}</td>
           </tr>`;
         })
@@ -775,7 +784,8 @@
     return `<div class="detail-foil" style="--foil:${FOILS[i % FOILS.length]}"></div>
       <div class="detail-body">
         <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
-        <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span><span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
+        ${nonVeganBanner(c)}
+        <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">⚠ ${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
         ${statusPill(c)}
         <dl class="kv">
           <div><dt>Last seen</dt><dd>${seen ? `${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''} <span class="muted">(${seen.auto ? 'stock check' : 'sighting'})</span>` : '—'}</dd></div>
@@ -788,7 +798,7 @@
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
             ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr><td>${flavourIcon(f.flavour) ? `${flavourIcon(f.flavour)} ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
+                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `${flavourIcon(f.flavour)} ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">⚠ Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>
@@ -841,10 +851,10 @@
   }
 
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
-  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, loyalty: false, excluded: [], qty: {} };
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
-  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, excluded: [], qty: {} }); delete box.quantity; delete box.counts; } catch { /* no storage */ }
-  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, excluded: [], qty: {} })); } catch { /* no storage */ } };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {} }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {} })); } catch { /* no storage */ } };
   let lastPlan = null;
   const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
 
@@ -856,6 +866,7 @@
     for (const c of data.chocolates) {
       if (box.noAlcohol && c.contains_alcohol !== 'no') continue;
       if (box.veganOnly && c.vegan !== 'certified') continue;
+      if (box.allVegan && nonVegan(c).length) continue;
       const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !['out_of_stock', 'gone'].includes(l.st.kind));
       if (!links.length) continue;
       let best = null;
@@ -879,7 +890,7 @@
     const { priced, unpriced } = boxCandidates();
     const wanted = new Set(box.flavours);
     const matches = (x) => !wanted.size || [...x.tags.keys()].some((k) => wanted.has(k));
-    const pool = priced.filter((x) => matches(x) && !box.excluded.includes(x.c.id));
+    const pool = priced.filter(matches);
     const picks = [];
     const covered = new Set();
     const add = (x, count) => { picks.push({ ...x, count }); x.tags.forEach((_, k) => covered.add(k)); };
@@ -894,22 +905,12 @@
       add(fit[0], 1);
       left -= fit[0].price;
     }
-    const missing = [...wanted].filter((k) => !covered.has(k)).map((k) => {
-      const options = priced.filter((x) => x.tags.has(k) && !box.excluded.includes(x.c.id)).sort((a, b) => a.price - b.price);
-      const noPrice = unpriced.filter((u) => flavourTags(u.c).has(k));
-      const why = options.length
-        ? `cheapest is ${options[0].c.name}, ${money(options[0].price)} at ${options[0].s.shop}`
-        : noPrice.length
-          ? `${noPrice.map((u) => u.c.name).join(', ')} ${noPrice.length === 1 ? 'has' : 'have'} no price yet`
-          : 'not sold at your shops';
-      return { label: k, why };
-    });
     const extras = unpriced.filter((u) => !wanted.size || [...flavourTags(u.c).keys()].some((k) => wanted.has(k)));
     // Chocolates the quantities you set pushed out of the box.
     const pushedOut = Object.keys(qty).length
       ? planBox({}).picks.filter((x) => !picks.some((p) => p.c === x.c)).map((x) => x.c.name)
       : [];
-    return (lastPlan = { picks, left, missing, extras, pushedOut, pricedCount: priced.length });
+    return (lastPlan = { picks, left, extras, pushedOut, pricedCount: priced.length });
   }
 
   const STEPS = ['Shops', 'Budget', 'Flavours', 'Your box'];
@@ -931,7 +932,7 @@
     if (box.step === 1) {
       return `<h3>What's your budget?</h3>
         <label class="budget"><span>£</span><input id="box-budget" type="number" inputmode="decimal" min="1" step="0.5" value="${box.budget}"></label>
-        <p class="box-quick">${[10, 15, 20, 30, 50].map((n) => `<button type="button" class="fchip-btn ${box.budget === n ? 'on' : ''}" data-box-budget="${n}">£${n}</button>`).join('')}</p>
+        <p class="box-quick">${[15, 20, 30, 50, 75].map((n) => `<button type="button" class="fchip-btn ${box.budget === n ? 'on' : ''}" data-box-budget="${n}">£${n}</button>`).join('')}</p>
         <label class="check"><input type="checkbox" id="box-loyalty" ${box.loyalty ? 'checked' : ''}> Use loyalty card prices (Clubcard, Nectar…) where known</label>`;
     }
     if (box.step === 2) {
@@ -944,7 +945,8 @@
         <p class="muted">Pick the ones you like, or none for any flavour. The numbers are how many chocolates have that flavour.</p>
         <div class="facet-chips">${chips}</div>
         <label class="check"><input type="checkbox" id="box-noalcohol" ${box.noAlcohol ? 'checked' : ''}> Leave out chocolates with alcohol</label>
-        <label class="check"><input type="checkbox" id="box-vegan" ${box.veganOnly ? 'checked' : ''}> Only ones labelled vegan</label>`;
+        <label class="check"><input type="checkbox" id="box-vegan" ${box.veganOnly ? 'checked' : ''}> Only ones labelled vegan</label>
+        <label class="check"><input type="checkbox" id="box-allvegan" ${box.allVegan ? 'checked' : ''}> Leave out boxes where any flavour isn't vegan</label>`;
     }
     return boxResult();
   }
@@ -991,21 +993,21 @@
       <ul class="flavour-stack">${flavourRows}</ul>
       ${plan.left < -1e-9 ? `<p class="box-note">The quantities you set come to ${money(-plan.left)} more than your £${box.budget} budget. Lower a quantity or raise the budget.</p>` : ''}
       ${plan.pushedOut.length ? `<p class="box-note">Left out to make room for your quantities: ${plan.pushedOut.map(esc).join(', ')}.</p>` : ''}
-      ${plan.missing.length ? `<p class="box-note">Couldn't fit: ${plan.missing.map((m) => `<b>${esc(m.label)}</b> (${esc(m.why)})`).join('; ')}.</p>` : ''}
+      ${picks.some((x) => nonVegan(x.c).length) ? `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not everything here is vegan.</b> ${picks.filter((x) => nonVegan(x.c).length).map((x) => `${esc(x.c.name)}: ${esc(nonVeganText(x.c))}`).join('; ')}. Take those out before the rest go in the tub.</span></div>` : ''}
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
           <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
           <ul>${xs.map((x) => `<li>
             <div class="box-item">
               <span><button type="button" class="linkish" data-open="${esc(x.c.id)}">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
-              <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
+              <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}</span>
+              ${nonVegan(x.c).length ? `<span class="nv-text">⚠ Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
             </div>
             <span class="qty" role="group" aria-label="Quantity of ${esc(x.c.name)}"><span class="qty-label">Qty</span><button type="button" data-box-dec="${esc(x.c.id)}" aria-label="One fewer" ${x.count <= 1 ? 'disabled' : ''}>−</button><b>${x.count}</b><button type="button" data-box-inc="${esc(x.c.id)}" aria-label="One more">+</button></span>
             <span class="box-price"><b>${money(x.price * x.count)}</b>${x.count > 1 ? `<br><span class="small muted">${x.count} × ${money(x.price)}</span>` : ''}${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was">${money(x.lp.was)}</s>` : ''}</span>
-            <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="Open at ${esc(shop)}">↗</a>` : ''}<button type="button" class="clear" data-box-swap="${esc(x.c.id)}">Swap out</button></span>
+            <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="Open at ${esc(shop)}">↗</a>` : ''}</span>
           </li>`).join('')}</ul>
         </section>`).join('')}
-      ${box.excluded.length ? `<p class="small"><button type="button" class="clear" data-box-unswap="1">Bring back ${plural(box.excluded.length, 'swapped-out chocolate')}</button></p>` : ''}
       ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
       <p class="muted small">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>`;
   }
@@ -1033,7 +1035,7 @@
     const dlg = $('#box');
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
-    const open = () => { box.step = 0; box.excluded = []; box.qty = {}; renderBox(); if (!dlg.open) dlg.showModal(); };
+    const open = () => { box.step = 0; box.qty = {}; renderBox(); if (!dlg.open) dlg.showModal(); };
     $$('[data-open-box]').forEach((b) => b.addEventListener('click', open));
     $('#box-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => {
@@ -1058,9 +1060,7 @@
         set.has(d.boxFlavour) ? set.delete(d.boxFlavour) : set.add(d.boxFlavour);
         box.flavours = [...set];
       } else if (d.boxGo) box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo)));
-      else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) { box.excluded = []; box.qty = {}; } }
-      else if (d.boxSwap) { box.excluded.push(d.boxSwap); delete box.qty[d.boxSwap]; }
-      else if (d.boxUnswap) box.excluded = [];
+      else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
       else if (d.open) return openDetail(d.open);
       else return;
       saveBox();
@@ -1080,6 +1080,7 @@
       if (id === 'box-loyalty') box.loyalty = e.target.checked;
       else if (id === 'box-noalcohol') box.noAlcohol = e.target.checked;
       else if (id === 'box-vegan') box.veganOnly = e.target.checked;
+      else if (id === 'box-allvegan') box.allVegan = e.target.checked;
       else return;
       saveBox();
       renderBox();

@@ -41,6 +41,16 @@ flavours:
     qty: 5
 ```
 
+If one flavour in a mixed box isn't vegan, say why in `not_vegan`. The card shows a red
+"⚠ 1 flavour not vegan" label, the popup opens with a warning and highlights that row,
+and the box builder warns too (and can leave such boxes out):
+
+```yaml
+  - flavour: Liqueur
+    detail: Irish Cream
+    not_vegan: Contains milk
+```
+
 In the editor the flavour is a dropdown of that list. To add a flavour, add it to
 `content/flavours.yml` and to the flavour options in `.pages.yml` (`npm test` checks
 they match).
@@ -186,8 +196,9 @@ by the piece count of a different pack.
   money. Each item has a Qty − / + for how many of that product to buy; products you
   set a quantity for go in first and the rest of the budget is filled around them. You
   get the total, pieces, price per piece, pieces per flavour across the box, and a
-  shopping list per shop; you can swap any chocolate out and see what couldn't fit and
-  why. Options: use loyalty-card prices, leave out alcohol, only labelled vegan. Only
+  shopping list per shop, with a warning for any flavour that isn't vegan. Options:
+  use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
+  where any flavour isn't vegan. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are listed separately.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it

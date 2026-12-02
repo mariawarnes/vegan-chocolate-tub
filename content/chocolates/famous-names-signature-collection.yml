@@ -18,6 +18,7 @@ flavours:
   - flavour: Liqueur
     detail: Irish Cream
     qty:
+    not_vegan: Contains milk
   - flavour: Liqueur
     detail: Cointreau
     qty:
@@ -57,5 +58,5 @@ notes: >-
   Dark chocolates with liqueur centres. Ocado, Waitrose and Tesco label it suitable
   for vegetarians, not vegan. Asda's price was a Rollback; Tesco's Clubcard price is
   valid for delivery until 27 Dec. The
-  fillings listed are the ones Ocado names; there may be more. Your original list:
-  the Irish cream ones might not be vegan (not confirmed).
+  fillings listed are the ones Ocado names; there may be more. The ingredients list
+  "Irish Cream Liqueur (Milk)", so the Irish cream chocolates are not vegan.

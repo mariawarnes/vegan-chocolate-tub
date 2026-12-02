@@ -94,7 +94,7 @@ test('normalises loosely-written chocolate files', () => {
   );
   assert.equal(c.contains_alcohol, 'no');
   assert.deepEqual(c.sizes, ['100g']);
-  assert.deepEqual(c.flavours, [{ flavour: 'Mint', detail: '', qty: null }, { flavour: 'Orange', detail: '', qty: 3 }]);
+  assert.deepEqual(c.flavours, [{ flavour: 'Mint', detail: '', qty: null, not_vegan: '' }, { flavour: 'Orange', detail: '', qty: 3, not_vegan: '' }]);
   assert.equal(c.shops[0].url, '');
   assert.equal(c.pieces_per_pack, null);
   assert.equal(normaliseChocolate({ pieces_per_pack: '14' }, 'y').pieces_per_pack, 14);

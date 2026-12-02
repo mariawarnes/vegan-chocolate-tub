@@ -78,7 +78,7 @@ content:
         type: number
       - name: flavours
         label: Flavours
-        description: Flavours in one pack, with how many of each (leave the number blank if you don't know). Pick from the shared list; put the product's own name for it in Detail.
+        description: Flavours in one pack, with how many of each (leave the number blank if you don't know). Pick from the shared list; put the product's own name for it in Detail. If one flavour in a mixed box isn't vegan, fill in Not vegan and the page flags it prominently.
         type: object
         list: true
         fields:
@@ -106,6 +106,7 @@ content:
                 - "Liqueur"
           - { name: detail, label: "Detail (the product's own name, e.g. Caramel Haze)", type: string }
           - { name: qty, label: Quantity per pack, type: number }
+          - { name: not_vegan, label: "Not vegan? Say why, e.g. Contains milk (leave blank if this flavour is vegan)", type: string }
       - name: shops
         label: Shops
         description: Paste a product page link and it will be checked for stock automatically every few hours.
