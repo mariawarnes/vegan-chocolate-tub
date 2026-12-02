@@ -1,7 +1,7 @@
-# 🎄 The Vegan Chocolate Tub
+# 🎄 The Vegan Selection Box
 
 A festive web page listing vegan and accidentally vegan individually wrapped
-chocolates for a homemade Christmas tub. It shows where to buy each one and
+chocolates for a homemade Christmas selection box. It shows where to buy each one and
 whether it's in stock right now.
 
 ## Editing the list
@@ -200,6 +200,12 @@ by the piece count of a different pack.
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
   where any flavour isn't vegan. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are listed separately.
+- **Share a sighting:** a button at the top, and one in each popup with the product
+  filled in. Pick the shop and (optionally) the price, and it writes a post with
+  `#VeganSelectionBox` and a link to the product, ready for X, Bluesky, Threads or
+  Facebook, the phone's own share menu (Instagram, WhatsApp…), or to copy. Search the
+  hashtag to find new sightings and prices to add. The hashtag is set in `HASHTAG` at
+  the top of the sharing code in `site/app.js`.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.
@@ -215,7 +221,9 @@ by the piece count of a different pack.
 3. In **Settings → Actions → General → Workflow permissions**, choose **Read and write**
    so the checker can save its results.
 4. Run the workflow once from the Actions tab. The site is published at
-   `https://<your-username>.github.io/vegan-chocolate-tub/`.
+   `https://<your-username>.github.io/vegan-chocolate-tub/` (the address follows the
+   repository's name: rename the repository in **Settings → General** to change it,
+   or add your own domain under **Settings → Pages**).
 
 ## Running locally
 

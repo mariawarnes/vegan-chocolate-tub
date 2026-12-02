@@ -238,15 +238,15 @@ a.row-status:hover { text-decoration: underline; }
 .empty { text-align: center; font-size: 1.05rem; color: var(--gold-soft); padding: 40px 0; }
 
 /* ---------- Popup ---------- */
-dialog#detail, dialog#box {
+dialog#detail, dialog#box, dialog#share {
   color-scheme: light;
   width: min(820px, calc(100% - 24px)); max-height: min(90vh, 980px);
   padding: 0; border: 0; border-radius: var(--radius);
   background: var(--cream); color: var(--ink); box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
   overflow: auto; overscroll-behavior: contain;
 }
-dialog#detail::backdrop, dialog#box::backdrop { background: rgba(5, 15, 10, .65); backdrop-filter: blur(3px); }
-dialog#detail[open], dialog#box[open] { animation: pop .18s ease-out; }
+dialog#detail::backdrop, dialog#box::backdrop, dialog#share::backdrop { background: rgba(5, 15, 10, .65); backdrop-filter: blur(3px); }
+dialog#detail[open], dialog#box[open], dialog#share[open] { animation: pop .18s ease-out; }
 @keyframes pop { from { transform: translateY(12px) scale(.98); opacity: 0; } }
 .detail-foil { height: 16px; }
 .detail-body { padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
@@ -323,7 +323,7 @@ footer p { margin: 4px 0; }
   .grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  button.card, dialog#detail[open], dialog#box[open] { transition: none; animation: none; }
+  button.card, dialog#detail[open], dialog#box[open], dialog#share[open] { transition: none; animation: none; }
 }
 
 /* ---------- Minimal cards ---------- */
@@ -402,3 +402,17 @@ tr.nv-row td { background: #fde8e4; }
 /* Last updated / last checked, under the title */
 .updated { margin: 4px 0 14px; font-size: .9rem; color: rgba(255, 248, 235, .78); }
 .updated b { color: #fff8eb; font-weight: 800; }
+
+/* Share a sighting */
+dialog#share { width: min(560px, calc(100% - 24px)); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.hero-btn.alt { background: rgba(255, 248, 235, .12); color: #fff8eb; border: 1.5px solid rgba(255, 248, 235, .55); box-shadow: none; }
+.share-row { margin: 0; }
+.share-btn { font-size: .92rem; padding: 8px 16px; }
+.share-form { display: grid; gap: 10px; }
+.share-form label { display: grid; gap: 4px; font-weight: 700; font-size: .9rem; }
+.share-form select, .share-form input { font: inherit; font-weight: 500; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.price-in { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.share-preview { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); line-height: 1.45; overflow-wrap: anywhere; }
+.share-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-buttons a.btn { text-decoration: none; }

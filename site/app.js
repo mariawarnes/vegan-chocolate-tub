@@ -264,7 +264,7 @@
   const nonVeganText = (c) => nonVegan(c).map((f) => `${f.detail || f.flavour} (${f.not_vegan.toLowerCase()})`).join(', ');
   function nonVeganBanner(c) {
     if (!nonVegan(c).length) return '';
-    return `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not all of this is vegan.</b> ${esc(nonVeganText(c))}. Take those out before the rest go in the tub.</span></div>`;
+    return `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not all of this is vegan.</b> ${esc(nonVeganText(c))}. Take those out before the rest go in the selection box.</span></div>`;
   }
   function flavourStack(c) {
     if (c._stack) return c._stack;
@@ -706,6 +706,7 @@
       <div class="detail-body">
         <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
         ${nonVeganBanner(c)}
+        <p class="share-row"><button type="button" class="btn ghost share-btn" data-share="${esc(c.id)}">📣 Seen it in a shop? Share it with ${HASHTAG}</button></p>
         <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">⚠ ${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
         ${statusPill(c)}
         <dl class="kv">
@@ -745,6 +746,106 @@
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Share a sighting: post where a chocolate was seen (and its price) with the
+  // hashtag, on any social network, so it can be added to the list.
+  // ---------------------------------------------------------------------------
+  const HASHTAG = '#VeganSelectionBox';
+  const share = { id: '', name: '', shop: '', where: '', price: '' };
+  const siteUrl = () => `${location.origin}${location.pathname}`;
+
+  function shareText() {
+    const c = data.chocolates.find((x) => x.id === share.id);
+    const name = c ? c.name : share.name.trim() || 'a vegan chocolate';
+    const shop = share.shop === '__other' ? share.where.trim() : share.shop;
+    const price = share.price.trim().replace(/^£/, '');
+    const day = new Date(now).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const parts = [`Spotted ${name}${shop ? ` at ${shop}` : ''}${price ? ` for £${price}` : ''} (${day}) 🎄`];
+    if (!c) parts.push('Could it go in a vegan selection box?');
+    return `${parts.join(' ')} ${HASHTAG}`;
+  }
+  const shareUrl = () => (share.id ? `${siteUrl()}#${encodeURIComponent(share.id)}` : siteUrl());
+
+  function renderShare() {
+    const c = data.chocolates.find((x) => x.id === share.id);
+    const products = [...data.chocolates].sort((a, b) => a.name.localeCompare(b.name));
+    const shops = c ? unique(c.shops.map((s) => s.shop).filter(Boolean)) : Object.keys(data.shops);
+    const text = shareText();
+    const url = shareUrl();
+    const enc = encodeURIComponent;
+    const full = `${text} ${url}`;
+    const links = [
+      ['X', `https://x.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
+      ['Bluesky', `https://bsky.app/intent/compose?text=${enc(full)}`],
+      ['Threads', `https://www.threads.net/intent/post?text=${enc(full)}`],
+      ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}&hashtag=${enc(HASHTAG)}`],
+    ];
+    $('#share-content').innerHTML = `
+      <div class="detail-foil" style="--foil:var(--gold)"></div>
+      <div class="detail-body">
+        <header><h2 id="share-title">Share a sighting</h2>
+          <p class="muted">Seen a vegan chocolate in a shop, or a good price? Post it with <b>${HASHTAG}</b> so it can be added to the list.</p></header>
+        <div class="share-form">
+          <label><span>Chocolate</span>
+            <select id="share-product"><option value="">Something not on the list</option>${products.map((p) => `<option value="${esc(p.id)}" ${p.id === share.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+          ${c ? '' : `<label><span>What is it?</span><input id="share-name" type="text" value="${esc(share.name)}" placeholder="e.g. NOMO Caramel Truffles"></label>`}
+          <label><span>Shop</span>
+            <select id="share-shop"><option value="">Choose a shop</option>${shops.map((s) => `<option ${s === share.shop ? 'selected' : ''}>${esc(s)}</option>`).join('')}<option value="__other" ${share.shop === '__other' ? 'selected' : ''}>Another shop</option></select></label>
+          ${share.shop === '__other' ? `<label><span>Which shop?</span><input id="share-where" type="text" value="${esc(share.where)}" placeholder="e.g. Home Bargains"></label>` : ''}
+          <label><span>Price (optional)</span><span class="price-in">£<input id="share-price" type="text" inputmode="decimal" value="${esc(share.price)}" placeholder="3.50"></span></label>
+        </div>
+        <section>
+          <h3 class="section-label">Your post</h3>
+          <p class="share-preview" id="share-preview">${esc(text)} <span class="muted">${esc(url)}</span></p>
+        </section>
+        <div class="share-buttons">
+          ${navigator.share ? '<button type="button" class="btn" data-share-native>Share…</button>' : ''}
+          ${links.map(([n, href]) => `<a class="btn ghost" href="${esc(href)}" target="_blank" rel="noopener">${n}</a>`).join('')}
+          <button type="button" class="btn ghost" data-share-copy>Copy text</button>
+        </div>
+        <p class="muted small">Instagram and TikTok don't accept ready-made posts from a web page: use <b>Share…</b> on your phone, or <b>Copy text</b> and paste it into your post or story. Facebook only takes the link and hashtag, so paste the text in yourself.</p>
+      </div>`;
+  }
+
+  function initShare() {
+    const dlg = $('#share');
+    const open = (id = '') => {
+      Object.assign(share, { id, name: '', shop: '', where: '', price: '' });
+      renderShare();
+      if (!dlg.open) dlg.showModal();
+    };
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-share]');
+      if (t) open(t.dataset.share);
+    });
+    $('#share-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', async (e) => {
+      if (e.target === dlg) return dlg.close();
+      if (e.target.closest('[data-share-copy]')) {
+        const b = e.target.closest('[data-share-copy]');
+        try { await navigator.clipboard.writeText(`${shareText()} ${shareUrl()}`); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Copy failed'; }
+        setTimeout(() => { b.textContent = 'Copy text'; }, 2000);
+      } else if (e.target.closest('[data-share-native]')) {
+        try { await navigator.share({ text: shareText(), url: shareUrl() }); } catch { /* cancelled */ }
+      }
+    });
+    // Selects change the form, so re-render; typing only updates the preview and links.
+    dlg.addEventListener('change', (e) => {
+      if (e.target.id === 'share-product') { share.id = e.target.value; share.shop = ''; renderShare(); }
+      else if (e.target.id === 'share-shop') { share.shop = e.target.value; renderShare(); }
+    });
+    dlg.addEventListener('input', (e) => {
+      const key = { 'share-name': 'name', 'share-where': 'where', 'share-price': 'price' }[e.target.id];
+      if (!key) return;
+      share[key] = e.target.value;
+      const active = e.target.id;
+      const pos = e.target.selectionStart;
+      renderShare();
+      const el = $(`#${active}`);
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch { /* not a text input */ } }
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -914,7 +1015,7 @@
       <ul class="flavour-stack">${flavourRows}</ul>
       ${plan.left < -1e-9 ? `<p class="box-note">The quantities you set come to ${money(-plan.left)} more than your £${box.budget} budget. Lower a quantity or raise the budget.</p>` : ''}
       ${plan.pushedOut.length ? `<p class="box-note">Left out to make room for your quantities: ${plan.pushedOut.map(esc).join(', ')}.</p>` : ''}
-      ${picks.some((x) => nonVegan(x.c).length) ? `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not everything here is vegan.</b> ${picks.filter((x) => nonVegan(x.c).length).map((x) => `${esc(x.c.name)}: ${esc(nonVeganText(x.c))}`).join('; ')}. Take those out before the rest go in the tub.</span></div>` : ''}
+      ${picks.some((x) => nonVegan(x.c).length) ? `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not everything here is vegan.</b> ${picks.filter((x) => nonVegan(x.c).length).map((x) => `${esc(x.c.name)}: ${esc(nonVeganText(x.c))}`).join('; ')}. Take those out before the rest go in the selection box.</span></div>` : ''}
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
           <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
@@ -1152,6 +1253,7 @@
 
     initTooltip();
     initBox();
+    initShare();
     render();
     if (location.hash.length > 1 && location.hash !== '#box') openDetail(decodeURIComponent(location.hash.slice(1)));
   }
