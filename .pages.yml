@@ -76,7 +76,24 @@ content:
         type: object
         list: true
         fields:
-          - { name: shop, label: Shop, type: string }
+          - name: shop
+            label: Shop
+            description: Major shops only. To add one, add it to Shops and to this list in .pages.yml.
+            type: select
+            options:
+              values:
+                - "Holland & Barrett"
+                - "Tesco"
+                - "Sainsbury's"
+                - "Asda"
+                - "Waitrose"
+                - "Ocado"
+                - "Morrisons"
+                - "Lakeland"
+                - "TK Maxx"
+                - "Poundland"
+                - "Grape Tree"
+                - "One Beyond"
           - { name: url, label: Product link (optional), type: string }
           - name: auto_check
             label: Check this link for stock automatically

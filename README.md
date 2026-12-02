@@ -29,6 +29,10 @@ notes: Registered with The Vegan Society.
 ```
 
 Shops are listed in [`content/shops.yml`](content/shops.yml) with their website.
+The list is major shops only: supermarkets, high street chains and Ocado. In the
+editor, a chocolate's shop is picked from a dropdown of those shops. To add a
+shop, add it to `content/shops.yml` and to the `shop` options in `.pages.yml`
+(`npm test` checks the two match).
 The build downloads each shop's own site icon from that website for the page.
 A shop without a website shows its initials.
 

@@ -22,9 +22,6 @@ shops:
   - shop: Grape Tree
     url:
     auto_check: true
-  - shop: Whitakers
-    url: https://www.whitakerschocolates.com/products/dark-chocolate-mint-fondant-creams
-    auto_check: true
   - shop: Ocado
     url: https://www.ocado.com/products/whitakers-orange-creams/696624011
     auto_check: true

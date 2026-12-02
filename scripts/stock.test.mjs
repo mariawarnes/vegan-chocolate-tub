@@ -158,3 +158,14 @@ test('keeps price history, lowest and highest', () => {
   rec = applyResult(rec, r('in_stock'), new Date('2026-11-06T00:00:00Z'));
   assert.equal(rec.price.at, '2026-11-05T00:00:00.000Z');
 });
+
+test('every chocolate uses a shop from the shop list, and the editor offers exactly that list', async () => {
+  const { loadChocolates } = await import('./lib.mjs');
+  const { readFile } = await import('node:fs/promises');
+  const yaml = (await import('js-yaml')).default;
+  const listed = yaml.load(await readFile(new URL('../content/shops.yml', import.meta.url), 'utf8')).shops.map((s) => s.name);
+  for (const c of await loadChocolates()) for (const s of c.shops) assert.ok(listed.includes(s.shop), `${c.id}: "${s.shop}" is not in content/shops.yml`);
+  const cms = yaml.load(await readFile(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
+  assert.deepEqual(field.options.values, listed);
+});

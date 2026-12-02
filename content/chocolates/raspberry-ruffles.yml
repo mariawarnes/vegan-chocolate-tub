@@ -15,9 +15,6 @@ shops:
   - shop: Poundland
     url:
     auto_check: true
-  - shop: Fab Finds
-    url: https://fabfinds.co.uk/products/ruffles-raspberry-coconut-chocolate-pouch-135g
-    auto_check: true
 last_seen:
 seen_where:
-notes: The Fab Finds listing describes it as vegan.
+notes: The 135g pouch is described as vegan in an online listing (Fab Finds, not a shop on this list).
