@@ -1,0 +1,14 @@
+name: Dulcoliva Cuneesi Cherry
+brand: Dulcoliva
+vegan: accidentally
+contains_alcohol: "yes"
+sizes: []
+flavours:
+  - flavour: Cherry
+    qty:
+shops:
+  - shop: TK Maxx
+    url:
+    auto_check: false
+availability: in-store
+notes: There may be other flavours too.

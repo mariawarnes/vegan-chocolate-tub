@@ -1,0 +1,20 @@
+name: Niederegger Vegan Mini Loaves
+brand: Niederegger
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 100g pack (8 mini loaves)
+flavours:
+  - flavour: Double chocolate
+    qty: 8
+  - flavour: Dark chocolate marzipan
+    qty:
+shops:
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/products/niederegger-vegan-double-chocolate-loaves-100g
+    auto_check: true
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/74064/niederegger-vegan-dark-chocolate-coated-marzipan-100g
+    auto_check: true
+availability: auto
+notes: The mini loaves are individually wrapped. Lakeland has listed the marzipan version as discontinued before.

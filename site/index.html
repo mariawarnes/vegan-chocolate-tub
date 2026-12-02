@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vegan Chocolate Tub</title>
+  <meta name="description" content="A list of vegan and accidentally vegan individually wrapped chocolates for making your own Christmas tub, with automatic stock checks.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍫</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="hero">
+    <p class="eyebrow">✶ Homemade Christmas tub ✶</p>
+    <h1>The Vegan Chocolate Tub</h1>
+    <p class="lede">Vegan and accidentally vegan individually wrapped chocolates, and where to find them. Shop links are checked for stock automatically.</p>
+    <p class="stats" id="stats" aria-live="polite"></p>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="Filter chocolates">
+      <label class="search">
+        <span class="sr-only">Search</span>
+        <input id="q" type="search" placeholder="Search chocolates, flavours, shops…" autocomplete="off">
+      </label>
+      <div class="chips" role="group" aria-label="Filters">
+        <label class="chip"><input type="checkbox" id="f-available"> Available now</label>
+        <label class="chip"><input type="checkbox" id="f-noalcohol"> No alcohol</label>
+        <label class="chip"><input type="checkbox" id="f-certified"> Labelled vegan only</label>
+      </div>
+      <label class="select">
+        <span class="sr-only">Shop</span>
+        <select id="f-shop"><option value="">All shops</option></select>
+      </label>
+      <div class="view-toggle" role="tablist" aria-label="View">
+        <button role="tab" id="v-cards" aria-selected="true">Chocolates</button>
+        <button role="tab" id="v-shops" aria-selected="false">By shop</button>
+      </div>
+    </section>
+
+    <div id="list" class="grid"></div>
+    <p id="empty" class="empty" hidden>No chocolates match those filters. 🎄</p>
+
+    <details class="about">
+      <summary>How the stock checking works</summary>
+      <ul>
+        <li>Every shop link in the list is checked by a robot every few hours. It reads the product page the same way Google Shopping does, and falls back to looking for words like “out of stock” or “add to basket”.</li>
+        <li><strong>It checks more often when it matters:</strong> out-of-stock items every ~6 hours in chocolate season (October to mid-January) to catch restocks, in-stock items twice a day, and much less often the rest of the year. Shops that block the robot are retried less often.</li>
+        <li>Some shops (big supermarkets especially) block robots, and some only sell in store (TK Maxx, Polish shops). For those, add a <em>Last spotted</em> date in the editor when you see one in a shop. A recent sighting counts as available.</li>
+        <li>Results older than a week are treated as unknown.</li>
+      </ul>
+    </details>
+  </main>
+
+  <footer>
+    <p id="updated"></p>
+    <p><a id="edit-link" href="https://app.pagescms.org/" rel="noopener">✎ Edit the list</a></p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

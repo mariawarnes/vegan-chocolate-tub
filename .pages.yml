@@ -1,0 +1,90 @@
+# Editor config for Pages CMS (https://pagescms.org).
+# Sign in at https://app.pagescms.org with GitHub, pick this repo, and you get
+# a simple form for every chocolate. Each one is saved as a small, readable
+# YAML file in content/chocolates/.
+content:
+  - name: chocolates
+    label: Chocolates
+    type: collection
+    path: content/chocolates
+    format: yaml
+    filename: "{primary}.yml"
+    view:
+      primary: name
+      fields: [name, brand, availability, contains_alcohol]
+      sort: [name]
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: brand
+        label: Brand
+        type: string
+      - name: vegan
+        label: Vegan?
+        type: select
+        default: certified
+        options:
+          values:
+            - { value: certified, label: "Labelled vegan" }
+            - { value: accidentally, label: "Accidentally vegan (not labelled, but the ingredients are fine)" }
+            - { value: check, label: "Not sure, check the label" }
+      - name: contains_alcohol
+        label: Contains alcohol
+        type: select
+        default: "no"
+        options:
+          values:
+            - { value: "no", label: "No" }
+            - { value: "some", label: "Some flavours" }
+            - { value: "yes", label: "Yes" }
+      - name: sizes
+        label: Size(s)
+        description: e.g. "200g carton (11 pieces)". Add one line per size.
+        type: string
+        list: true
+      - name: flavours
+        label: Flavours
+        description: Flavours in one pack, with how many of each (leave the number blank if you don't know).
+        type: object
+        list: true
+        fields:
+          - { name: flavour, label: Flavour, type: string }
+          - { name: qty, label: Quantity per pack, type: number }
+      - name: shops
+        label: Shops
+        description: Paste a product page link and it will be checked for stock automatically every few hours.
+        type: object
+        list: true
+        fields:
+          - { name: shop, label: Shop, type: string }
+          - { name: url, label: Product link (optional), type: string }
+          - name: auto_check
+            label: Check this link for stock automatically
+            type: boolean
+            default: true
+      - name: availability
+        label: Availability
+        description: >-
+          "Auto" works it out from the shop links. Pick another option for
+          things that can't be checked online.
+        type: select
+        default: auto
+        options:
+          values:
+            - { value: auto, label: "Auto, from the shop links" }
+            - { value: widely, label: "Widely available, almost always in stock" }
+            - { value: in-store, label: "In shops only, hit & miss (e.g. TK Maxx)" }
+            - { value: seasonal, label: "Seasonal, only around Christmas" }
+            - { value: discontinued, label: "Discontinued" }
+      - name: last_spotted
+        label: Last spotted in a shop
+        description: Seen one in real life? Put the date here. It shows as available for 3 weeks.
+        type: date
+      - name: spotted_where
+        label: Where you spotted it
+        type: string
+      - name: notes
+        label: Notes
+        type: text

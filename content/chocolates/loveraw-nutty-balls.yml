@@ -1,0 +1,19 @@
+name: LoveRaw Nutty Choc Balls
+brand: LoveRaw
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 28g pack (2 balls)
+  - Sharing box
+flavours:
+  - flavour: Hazelnut choc
+    qty: 2
+shops:
+  - shop: Holland & Barrett
+    url: https://www.hollandandbarrett.com/shop/product/loveraw-nutty-choc-balls-60061982
+    auto_check: true
+  - shop: Waitrose
+    url:
+    auto_check: true
+availability: auto
+notes: Each ball in the small pack is wrapped separately. Quantity is per small pack.

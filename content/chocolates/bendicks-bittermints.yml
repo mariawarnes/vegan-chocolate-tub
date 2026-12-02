@@ -1,0 +1,24 @@
+name: Bendick's Bittermints
+brand: Bendick's
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 200g carton (11 pieces)
+flavours:
+  - flavour: Mint
+    qty: 11
+shops:
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/255579074
+    auto_check: true
+  - shop: Sainsbury's
+    url: https://www.sainsburys.co.uk/gol-ui/product/bendicks-bittermints-200g
+    auto_check: true
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/bendicks-bittermints/009506-4670-4671
+    auto_check: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/bendicks-bittermints/11314011
+    auto_check: true
+availability: widely
+notes: Registered with The Vegan Society. Sold pretty much anywhere.

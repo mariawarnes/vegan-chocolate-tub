@@ -1,0 +1,89 @@
+name: Check stock & publish site
+
+on:
+  push:
+    branches: [main, master]
+  schedule:
+    # Every 3 hours. Each run only checks the links that are due, so the
+    # real frequency per link is decided in scripts/stock.mjs.
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      check_all:
+        description: "Re-check every shop link now, ignoring the schedule"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save stock results on the availability-data branch
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Load previous stock results
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin availability-data:refs/remotes/origin/availability-data 2>/dev/null; then
+            git show origin/availability-data:availability.json > data/availability.json
+          else
+            echo "No saved results yet; starting fresh."
+          fi
+
+      - name: Check stock
+        # A failed check must never stop the site from publishing.
+        continue-on-error: true
+        run: node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
+
+      - name: Save stock results
+        # Kept on a separate branch so the main branch history stays readable.
+        continue-on-error: true
+        run: |
+          [ -f data/availability.json ] || exit 0
+          git config user.name "chocolate-stock-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          dir="$(mktemp -d)"
+          if git rev-parse --verify -q origin/availability-data >/dev/null; then
+            git worktree add --detach "$dir" origin/availability-data
+          else
+            git worktree add --detach "$dir"
+            (cd "$dir" && git checkout -q --orphan availability-data && git rm -rfq .)
+          fi
+          cp data/availability.json "$dir/availability.json"
+          cd "$dir"
+          git add availability.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -qm "Stock check $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push origin HEAD:refs/heads/availability-data
+
+      - run: npm run build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

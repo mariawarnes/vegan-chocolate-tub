@@ -1,0 +1,15 @@
+name: Doisy & Dam Truffles
+brand: Doisy & Dam
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 144g box
+flavours:
+  - flavour: Dark chocolate truffle
+    qty:
+shops:
+  - shop: Holland & Barrett
+    url:
+    auto_check: true
+availability: auto
+notes: Add the H&B product link when you find it so it gets checked automatically. Boots have also stocked these.

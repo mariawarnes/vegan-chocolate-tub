@@ -1,0 +1,21 @@
+name: Raspberry Ruffles
+brand: Jameson's
+vegan: accidentally
+contains_alcohol: "no"
+sizes:
+  - 135g pouch
+flavours:
+  - flavour: Raspberry & coconut
+    qty:
+shops:
+  - shop: One Beyond
+    url:
+    auto_check: true
+  - shop: Poundland
+    url:
+    auto_check: true
+  - shop: Fab Finds
+    url: https://fabfinds.co.uk/products/ruffles-raspberry-coconut-chocolate-pouch-135g
+    auto_check: true
+availability: auto
+notes:
