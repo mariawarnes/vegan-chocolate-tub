@@ -22,6 +22,8 @@ shops:
     website: https://www.tkmaxx.com
   - name: Poundland
     website: https://www.poundland.co.uk
+  - name: Boots
+    website: https://www.boots.com
   - name: Grape Tree
     website: https://www.grapetree.co.uk
   - name: One Beyond

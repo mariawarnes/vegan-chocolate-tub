@@ -92,6 +92,7 @@ content:
                 - "Lakeland"
                 - "TK Maxx"
                 - "Poundland"
+                - "Boots"
                 - "Grape Tree"
                 - "One Beyond"
           - { name: url, label: Product link (optional), type: string }

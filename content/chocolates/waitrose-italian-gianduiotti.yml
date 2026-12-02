@@ -1,0 +1,19 @@
+name: Waitrose Italian Gianduiotti
+brand: Waitrose
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 240g box
+pieces_per_pack:
+flavours:
+  - flavour: Gianduja
+    qty:
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/waitrose-italian-gianduiotti-box/635794-674620-674621
+    auto_check: true
+last_seen:
+seen_where:
+notes: >-
+  No ingredients list found online yet, so check the label. Gianduiotti are often
+  accidentally vegan, but some brands' versions (for example Caffarel) contain milk powder.
