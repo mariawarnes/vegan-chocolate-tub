@@ -1133,12 +1133,42 @@
     return text(n);
   }
 
+  // The image they'd share, drawn after each render (and reused by "Save as image").
+  const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  let preview = { key: '', url: '', blob: null };
+  let previewJob = 0;
+  const previewKey = (plan) => `${boxHash(plan)}|${sharingPrices()}`;
+  function previewAlt(plan, totals) {
+    const names = plan.picks.map((x) => (x.count > 1 ? `${x.count} × ${x.c.name}` : x.c.name));
+    return `The image: "My box", ${[plural(plan.picks.length, 'chocolate'), totals.pieces ? `${totals.pieces} pieces` : '', sharingPrices() ? money(totals.total) : ''].filter(Boolean).join(', ')}, listing ${listText(names)}, with ${hashtag()}.`;
+  }
+  async function updatePreview() {
+    const plan = lastPlan;
+    if (!$('#box-preview') || !plan?.picks.length) return;
+    const key = previewKey(plan);
+    if (key === preview.key) return;
+    const job = ++previewJob;
+    const blob = await boxImage(plan, lastTotals, sharingPrices());
+    if (job !== previewJob || !blob) return;
+    if (preview.url) URL.revokeObjectURL(preview.url);
+    preview = { key, url: URL.createObjectURL(blob), blob };
+    const img = $('#box-preview');
+    if (img) { img.src = preview.url; img.closest('.box-preview')?.classList.remove('loading'); }
+  }
+
   // Keep the box: its link, on this device, as an image, or on paper.
   function boxSave(plan) {
     const url = shareUrl(plan);
     const saved = savedBoxes().some((b) => b.hash === boxHash(plan, { prices: !box.hidePrices }));
+    const ready = preview.key === previewKey(plan);
     return `<section class="box-save" aria-labelledby="box-save-title">
         <h3 id="box-save-title">Keep this box</h3>
+        <div class="box-save-grid">
+        <figure class="box-preview ${ready ? '' : 'loading'}">
+          <img id="box-preview" width="1080" height="1350" src="${ready ? preview.url : BLANK_IMG}" alt="${esc(previewAlt(plan, lastTotals))}">
+          <figcaption class="small muted">The image you'd share${sharingPrices() ? '' : ', without prices'}</figcaption>
+        </figure>
+        <div class="box-save-controls">
         ${box.hidePrices ? '' : `<label class="check"><input type="checkbox" id="box-share-prices" ${sharePrices ? 'checked' : ''} aria-describedby="box-share-prices-hint"> Show prices when sharing</label>
         <p class="small muted" id="box-share-prices-hint">For the link, the image and the post below. Turn it off for a gift: whoever opens the link sees the chocolates without prices.</p>`}
         <p class="small">This link opens these chocolates again${sharingPrices() ? ', with the latest prices' : ', without prices'}. Bookmark it, or send it to someone.</p>
@@ -1154,6 +1184,8 @@
           <button type="button" class="btn ghost" data-box-save="print">Print or save as PDF</button>
         </div>
         <p class="small" id="box-save-status" role="status"></p>
+        </div>
+        </div>
       </section>`;
   }
 
@@ -1176,7 +1208,7 @@
       say('Saved. Find it under "Your saved boxes" when you start the builder.');
     } else if (how === 'image') {
       say('Making the image…');
-      const blob = await boxImage(plan, lastTotals, sharingPrices());
+      const blob = preview.key === previewKey(plan) && preview.blob ? preview.blob : await boxImage(plan, lastTotals, sharingPrices());
       if (!blob) return say('Couldn\'t make the image in this browser.');
       const name = 'my-vegan-selection-box.png';
       const file = new File([blob], name, { type: 'image/png' });
@@ -1319,7 +1351,7 @@
     const boxes = data.boxes || [];
     return `<section class="box-share" aria-labelledby="box-share-title">
         <h3 id="box-share-title">Built a box? Share it</h3>
-        <p class="small">Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b> and it shows up under <i>Boxes people built</i>. Change the words as you like, and add a photo once it's packed.</p>
+        <p class="small">Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b> and it shows up under <i>Boxes people built</i>. Change the words as you like, and add the image above, or a photo once it's packed.</p>
         <label for="box-post" class="sr-only">Your post</label>
         <textarea id="box-post" rows="7" spellcheck="true">${esc(text)}</textarea>
         <p class="small muted" id="box-post-count">${postCount(text)}</p>
@@ -1384,6 +1416,7 @@
     if (location.hash !== hash) history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
     if (moved) $('.box-step h3', dlg)?.focus();
     else restoreFocus(key && `#box ${key}`, '#box .box-step h3');
+    updatePreview();
   }
   const boxStepValid = () => (box.shops || boxShops()).length > 0 && box.budget > 0;
   function boxSummary() {

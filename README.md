@@ -235,7 +235,7 @@ by the piece count of a different pack.
   A finished box has its own link (`/#box?p=…`, also shown in the address bar) that opens
   the same chocolates again with the latest prices: copy it, share it, save the box on the
   device (listed under *Your saved boxes* on the first step), save it as an image
-  (1080 × 1350, for photo posts), or print it as a shopping list with tick boxes.
+  (1080 × 1350, for photo posts, shown as a preview beside these options), or print it as a shopping list with tick boxes.
   *Show prices when sharing* (remembered on the device) can be turned off for a gift: the
   link, image and post then leave out prices and the budget, and the link (`&np=1`) opens
   the box with prices hidden, with a *Show prices* button.

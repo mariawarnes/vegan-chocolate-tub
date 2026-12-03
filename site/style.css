@@ -485,3 +485,17 @@ tr.nv-row td { background: #fde8e4; }
 }
 .box-save [data-box-save="device"]:disabled { opacity: 1; background: var(--good-bg); color: var(--good-ink); }
 .prices-hidden .pv { display: none !important; }
+
+/* The image they'd share, beside the ways to keep the box */
+.box-save-grid { display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 16px; align-items: start; }
+.box-save-controls { display: grid; gap: 10px; min-width: 0; }
+.box-preview { margin: 0; display: grid; gap: 6px; }
+.box-preview img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; background: #0d2419; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }
+.box-preview.loading img { animation: preview-wait 1.2s ease-in-out infinite alternate; }
+@keyframes preview-wait { from { opacity: .55; } to { opacity: .85; } }
+.box-preview figcaption { text-align: center; }
+@media (max-width: 600px) {
+  .box-save-grid { grid-template-columns: 1fr; }
+  .box-preview { width: min(240px, 70%); justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .box-preview.loading img { animation: none; } }
