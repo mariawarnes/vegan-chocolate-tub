@@ -5,14 +5,24 @@ contains_alcohol: "no"
 sizes:
   - 49g
 pieces_per_pack:
-flavours: []
+flavours:
+  - flavour: Chocolate
+    detail: Foil-wrapped chocolate coins
+    qty:
 shops:
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/moo-free-49g-choccy-coins
     auto_check: true
+    price: "2.95"
+    price_seen: 2026-12-03
   - shop: Asda
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/moo-free-choccy-coins-49g/9401340
     auto_check: true
-last_seen:
-seen_where:
-notes: Replaces "Free From Chocolate Coins (various supermarkets)" from the original list.
+    price: "2.75"
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Sainsbury's and Asda websites
+notes: >-
+  Replaces "Free From Chocolate Coins (various supermarkets)" from the original list. Sainsbury's
+  says "Suitable for Vegans" and Asda shows the Vegan Society trademark. Free from dairy, gluten,
+  nuts and soya.
