@@ -253,7 +253,8 @@ by the piece count of a different pack.
   in the box, then cheaper packs so more different chocolates fit), plus two extras.
   **Fewest shops** fills from one shop and only adds another (whichever gives the best
   box) when nothing more fits, using a dearer link at a shop already in the box if need
-  be. **Only selected flavours** keeps packs where every flavour is one you picked,
+  be. When a shop that sells a chocolate for less joins the box, that chocolate moves
+  to it and the money saved goes back into the box. **Only selected flavours** keeps packs where every flavour is one you picked,
   rather than any. An option that can't apply is greyed out, with a "?" button whose tooltip says why:
   only selected flavours needs flavours picked, fewest shops needs more than one shop,
   and most variety is off when only one flavour is picked with only selected flavours

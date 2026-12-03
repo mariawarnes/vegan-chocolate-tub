@@ -1076,8 +1076,23 @@
         // shop that gives the best box, and go again.
         const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : total(a, m) - total(b, m)) || b.left - a.left;
         const copy = (b) => ({ picks: [...b.picks], covered: new Set(b.covered), used: new Set(b.used), left: b.left });
+        // A chocolate that went in at a dearer shop before a cheaper one for it joined
+        // the box moves to the cheaper one; the money saved goes back into the box.
+        const reprice = (b) => {
+          let saved = 0;
+          b.picks = b.picks.map((x) => {
+            const l = x.options.find((y) => b.used.has(y.s.shop));
+            if (!l || l.price >= x.price - 1e-9) return x;
+            saved += (x.price - l.price) * x.count;
+            return { ...l, count: x.count };
+          });
+          b.left += saved;
+          b.used = new Set(b.picks.map((x) => x.s.shop));
+          return saved > 1e-9;
+        };
         for (;;) {
           fill(st, st.used);
+          if (reprice(st)) continue;
           const open = unique(rest(st).flatMap((x) => x.options.filter((l) => !st.used.has(l.s.shop) && fits(st, l)).map((l) => l.s.shop)));
           if (!open.length) break;
           const tries = open.map((sh) => fill(copy(st), new Set([...st.used, sh])));
