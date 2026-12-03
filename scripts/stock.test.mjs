@@ -228,7 +228,7 @@ test('every chocolate flavour is from the shared flavour list, and the editor of
 // ---------------------------------------------------------------------------
 // #VeganSelectionBox posts
 // ---------------------------------------------------------------------------
-import { matchProduct, matchShop, matchPrice, fromHtml, mergePosts, matchPosts, hasHashtag, isBoxPost } from './social.mjs';
+import { matchProduct, matchShop, matchPrice, fromHtml, mergePosts, matchPosts, hasHashtag, isBoxPost, boxHashOf } from './social.mjs';
 
 const CHOCS = [
   { id: 'whitakers-coffee-creams', name: 'Whitakers Coffee Creams', brand: 'Whitakers' },
@@ -258,6 +258,15 @@ test('tells a shared box from a sighting', () => {
   // a shared box names chocolates, but isn't a sighting of any of them
   const [m] = matchPosts([{ network: 'Bluesky', url: 'u', author: '@a', created_at: '2026-12-01T00:00:00Z', text: "I built a box: Bendick's Bittermints from Tesco £5 #VeganSelectionBox" }], CHOCS, SHOPS);
   assert.deepEqual([m.box, m.product], [true, null]);
+});
+
+test('keeps the link a shared box opens', () => {
+  // Bluesky: the full link is in the post's links; the text has a shortened one
+  assert.equal(boxHashOf({ text: 'My box veganselectionbox.co.uk/#box?p=bendic...', links: ['https://veganselectionbox.co.uk/#box?p=bendicks-bittermints,raspberry-ruffles*2&b=20'] }), '#box?p=bendicks-bittermints,raspberry-ruffles*2&b=20');
+  assert.equal(boxHashOf({ text: 'My box veganselectionbox.co.uk/#box?p=bendic...' }), null);
+  // Mastodon: links come from the post's HTML
+  assert.equal(boxHashOf({ text: '', links: ['https://veganselectionbox.co.uk/#box?p=a,b&amp;b=15'] }), '#box?p=a,b&b=15');
+  assert.equal(boxHashOf({ text: 'built my box! https://veganselectionbox.co.uk/#box' }), null);
 });
 
 test('finds the shop and price in a post', () => {

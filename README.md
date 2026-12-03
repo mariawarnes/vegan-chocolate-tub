@@ -232,8 +232,12 @@ by the piece count of a different pack.
   *Spotted on social media* and count as a sighting ("posted today · Tesco"). Their
   prices are shown with the post but not used as the product's price. Posts that don't
   match a chocolate are listed in the run's summary page, so you can add the product.
+  A finished box has its own link (`/#box?p=…`, also shown in the address bar) that opens
+  the same chocolates again with the latest prices: copy it, share it, save the box on the
+  device (listed under *Your saved boxes* on the first step), save it as an image
+  (1080 × 1350, for photo posts), or print it as a shopping list with tick boxes.
   Posts sharing a box are kept apart: the end of the box builder drafts one (what's in
-  the box, the total, the hashtag and a link to `/#box`) with buttons to post it on
+  the box, the total, the hashtag and the box's link) with buttons to post it on
   Bluesky or Mastodon, share it from a phone, or copy it. Posts that link to `/#box`,
   or say they built or packed a box, show under *Boxes people built* at the end of the
   builder and never count as a sighting of a chocolate.

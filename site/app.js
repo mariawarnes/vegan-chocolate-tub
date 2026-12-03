@@ -789,11 +789,12 @@
     if (!ps.length) return `<p class="muted small">No posts yet. Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>`;
     return `<ul class="posts">${ps.slice(0, 8).map((p) => postItem(p)).join('')}</ul>`;
   }
-  function postItem(p, facts = true) {
+  function postItem(p, facts = true, open = null) {
     return `<li>
         <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}${NEW_TAB}</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
         ${facts && (p.shop || p.price) ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
         <p class="post-text">${esc(p.text)}</p>
+        ${open && isBoxHash(open) ? `<a class="post-open" href="${esc(open)}" data-box-open="${esc(open)}">Open this box</a>` : ''}
       </li>`;
   }
 
@@ -859,9 +860,10 @@
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
   const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
-  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {} }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
-  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {} })); } catch { /* no storage */ } };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null })); } catch { /* no storage */ } };
   let lastPlan = null;
+  let lastTotals = null;
   const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
 
   // Each product's cheapest pack at the chosen shops, skipping links that are out of stock.
@@ -894,6 +896,18 @@
   // you asked for first, then the most pieces for the money.
   function planBox(qty = box.qty) {
     const { priced, unpriced } = boxCandidates();
+    // A saved or shared box: exactly those chocolates, at today's prices.
+    if (box.fixed) {
+      const picks = [];
+      const missing = [];
+      for (const [id, count] of Object.entries(box.fixed)) {
+        const x = priced.find((p) => p.c.id === id);
+        if (x) picks.push({ ...x, count });
+        else missing.push(data.chocolates.find((c) => c.id === id)?.name || 'A chocolate no longer on the site');
+      }
+      const left = box.budget - picks.reduce((n, x) => n + x.price * x.count, 0);
+      return (lastPlan = { picks, left, extras: [], pushedOut: [], missing, fixed: true, pricedCount: priced.length });
+    }
     const wanted = new Set(box.flavours);
     const matches = (x) => !wanted.size || [...x.tags.keys()].some((k) => wanted.has(k));
     const pool = priced.filter(matches);
@@ -916,7 +930,67 @@
     const pushedOut = Object.keys(qty).length
       ? planBox({}).picks.filter((x) => !picks.some((p) => p.c === x.c)).map((x) => x.c.name)
       : [];
-    return (lastPlan = { picks, left, extras, pushedOut, pricedCount: priced.length });
+    return (lastPlan = { picks, left, extras, pushedOut, missing: [], pricedCount: priced.length });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Box links: a finished box as a link that opens the same chocolates again.
+  //   #box?p=id,id*2&b=20&s=Tesco|Waitrose&f=Mint&o=la
+  // p: chocolates (*count), b: budget, s: shops (left out when all), f: flavours,
+  // o: options (l loyalty prices, a no alcohol, v labelled vegan, n all flavours vegan)
+  // ---------------------------------------------------------------------------
+  const SITE_URL = 'https://veganselectionbox.co.uk/';
+  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan' };
+  const isBoxHash = (h = location.hash) => /^#box(\?|$)/.test(h);
+  function boxHash(plan) {
+    const list = (xs) => xs.map(encodeURIComponent).join('|');
+    const parts = [`p=${plan.picks.map((x) => (x.count > 1 ? `${x.c.id}*${x.count}` : x.c.id)).join(',')}`, `b=${box.budget}`];
+    if (box.shops && box.shops.length < boxShops().length) parts.push(`s=${list(box.shops)}`);
+    if (box.flavours.length) parts.push(`f=${list(box.flavours)}`);
+    const o = Object.entries(BOX_OPTS).filter(([, k]) => box[k]).map(([l]) => l).join('');
+    if (o) parts.push(`o=${o}`);
+    return `#box?${parts.join('&')}`;
+  }
+  const boxUrl = (plan) => `${SITE_URL}${boxHash(plan)}`;
+  function readBoxHash(hash) {
+    const m = /^#box\?(.*)$/.exec(hash || '');
+    if (!m) return null;
+    const p = {};
+    for (const kv of m[1].split('&')) {
+      const i = kv.indexOf('=');
+      if (i > 0) try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch { /* bad escape */ }
+    }
+    const fixed = {};
+    for (const item of (p.p || '').split(',')) {
+      const [id, n] = item.split('*');
+      if (/^[a-z0-9-]+$/.test(id || '')) fixed[id] = Math.max(1, Math.min(99, Math.round(Number(n)) || 1));
+    }
+    if (!Object.keys(fixed).length) return null;
+    const shops = p.s ? p.s.split('|').filter((s) => boxShops().includes(s)) : [];
+    return {
+      fixed,
+      budget: Number(p.b) > 0 ? Number(p.b) : box.budget,
+      shops: shops.length ? shops : null,
+      flavours: (p.f || '').split('|').filter((k) => FLAVOUR_ORDER.includes(k)),
+      ...Object.fromEntries(Object.entries(BOX_OPTS).map(([l, k]) => [k, (p.o || '').includes(l)])),
+    };
+  }
+
+  // Boxes saved on this device, newest first.
+  const SAVED_KEY = 'saved-boxes';
+  const savedBoxes = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]').filter((b) => isBoxHash(b.hash)); } catch { return []; } };
+  const storeSaved = (xs) => { try { localStorage.setItem(SAVED_KEY, JSON.stringify(xs.slice(0, 12))); return true; } catch { return false; } };
+  function savedList() {
+    const xs = savedBoxes();
+    if (!xs.length) return '';
+    return `<section class="saved-boxes" aria-labelledby="saved-title">
+        <h3 id="saved-title">Your saved boxes</h3>
+        <ul>${xs.map((b, i) => `<li>
+          <a href="${esc(b.hash)}" data-box-open="${esc(b.hash)}">${esc(plural(b.count, 'chocolate'))} · ${esc(money(b.total))}</a>
+          <span class="muted small">${esc(b.names)} · saved ${esc(fmtDate(b.saved_at, true))}</span>
+          <button type="button" class="clear" data-box-forget="${i}" aria-label="Remove the box saved ${esc(fmtDate(b.saved_at, true))}">Remove</button>
+        </li>`).join('')}</ul>
+      </section>`;
   }
 
   const STEPS = ['Shops', 'Budget', 'Flavours', 'Your box'];
@@ -933,7 +1007,8 @@
       return `<h3>Where can you shop?</h3>
         <p class="muted">Only chocolates sold at these shops go in the box. The numbers show how many have a known price there.</p>
         <p class="box-quick"><button type="button" class="clear" data-box-all="1">Select all</button> <button type="button" class="clear" data-box-all="0">Select none</button></p>
-        <div class="facet-chips">${chips}</div>`;
+        <div class="facet-chips">${chips}</div>
+        ${savedList()}`;
     }
     if (box.step === 1) {
       return `<h3>What's your budget?</h3>
@@ -983,13 +1058,21 @@
     const byShop = new Map();
     for (const x of picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
 
+    const missingNote = plan.missing.length ? `<p class="box-note">Not available at these shops right now, so left out: ${plan.missing.map(esc).join(', ')}.</p>` : '';
+    if (!picks.length && plan.fixed) {
+      return `<h3>None of this box is available right now</h3>
+        <p>None of its chocolates has a price at the shops it was built with, or they're out of stock there. Start again to build a new one.</p>${missingNote}`;
+    }
     if (!picks.length) {
       return `<h3>Nothing fits yet</h3>
         <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours.` : 'None of the chocolates at your shops has a price yet.'}</p>
         ${plan.extras.length ? `<p class="muted">Sold at your shops but no price yet: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}`;
     }
     const tile = (label, value, sub) => `<div class="tile"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
-    return `<div class="tiles box-tiles">
+    lastTotals = { total, pieces: unknownPieces ? 0 : pieces, flavours: flavours.map((g) => ({ name: g, pieces: stacked.get(g).pieces })) };
+    return `${plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity below, or start again to build your own.</p>` : ''}
+      ${missingNote}
+      <div class="tiles box-tiles">
         ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`)}
         ${tile('Pieces', pieces || '—', [plural(packs, 'pack'), unknownPieces ? `${unknownPieces} with an unknown count` : ''].filter(Boolean).join(' · '))}
         ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count')}
@@ -1015,18 +1098,22 @@
           </li>`).join('')}</ul>
         </section>`).join('')}
       ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
-      <p class="muted small">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>
-      ${boxShare(plan, { total, pieces: unknownPieces ? 0 : pieces })}`;
+      ${plan.fixed ? '' : `<p class="muted small box-how">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>`}
+      ${boxSave(plan)}
+      ${boxShare(plan, lastTotals)}`;
   }
 
   // ---------------------------------------------------------------------------
   // Sharing a box: a ready-made post with the hashtag. Posts that link back to
   // the builder are collected under "Boxes people built", not as sightings.
   // ---------------------------------------------------------------------------
-  const BOX_URL = 'https://veganselectionbox.co.uk/#box';
   const BLUESKY_LIMIT = 300;
   const listText = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] || '');
   const chars = (s) => [...s].length;
+  // Bluesky shows long links shortened (host + 13 characters + …), and counts them that way.
+  const blueskyLength = (text) => chars(text.replace(/https?:\/\/\S+/g, (u) => {
+    try { const x = new URL(u); const path = (x.pathname === '/' ? '' : x.pathname) + x.search + x.hash; return x.host + (path.length > 15 ? `${path.slice(0, 13)}...` : path); } catch { return u; }
+  }));
   let mastodonServer = 'mastodon.social';
   try { mastodonServer = localStorage.getItem('mastodon-server') || mastodonServer; } catch { /* no storage */ }
 
@@ -1034,11 +1121,190 @@
     const shops = unique(plan.picks.map((x) => x.s.shop));
     const head = `I built a vegan selection box: ${plural(plan.picks.length, 'chocolate')}${pieces ? `, ${pieces} pieces` : ''} for ${money(total)} from ${listText(shops)} 🎁`;
     const names = plan.picks.map((x) => (x.count > 1 ? `${x.count} × ${x.c.name}` : x.c.name));
-    const text = (n) => [head, names.slice(0, n).join(', ') + (n < names.length ? ` and ${names.length - n} more` : ''), `${hashtag()} ${BOX_URL}`].join('\n\n');
+    const text = (n) => [head, names.slice(0, n).join(', ') + (n < names.length ? ` and ${names.length - n} more` : ''), `${hashtag()} ${boxUrl(plan)}`].join('\n\n');
     // Name as many chocolates as fit in a Bluesky post.
     let n = names.length;
-    while (n > 1 && chars(text(n)) > BLUESKY_LIMIT) n--;
+    while (n > 1 && blueskyLength(text(n)) > BLUESKY_LIMIT) n--;
     return text(n);
+  }
+
+  // Keep the box: its link, on this device, as an image, or on paper.
+  function boxSave(plan) {
+    const url = boxUrl(plan);
+    const saved = savedBoxes().some((b) => b.hash === boxHash(plan));
+    return `<section class="box-save" aria-labelledby="box-save-title">
+        <h3 id="box-save-title">Keep this box</h3>
+        <p class="small">This link opens these chocolates again, with the latest prices. Bookmark it, or send it to someone.</p>
+        <div class="box-link">
+          <label for="box-link" class="sr-only">Link to this box</label>
+          <input id="box-link" type="text" readonly value="${esc(url)}">
+          <button type="button" class="btn" data-box-save="copy">Copy link</button>
+          ${navigator.share ? '<button type="button" class="btn" data-box-save="share">Share link…</button>' : ''}
+        </div>
+        <div class="box-share-actions">
+          <button type="button" class="btn ghost" data-box-save="device" ${saved ? 'disabled' : ''}>${saved ? 'Saved on this device ✓' : 'Save on this device'}</button>
+          <button type="button" class="btn ghost" data-box-save="image">Save as image</button>
+          <button type="button" class="btn ghost" data-box-save="print">Print or save as PDF</button>
+        </div>
+        <p class="small" id="box-save-status" role="status"></p>
+      </section>`;
+  }
+
+  async function saveBoxAs(how) {
+    const plan = lastPlan;
+    if (!plan?.picks.length) return;
+    const url = boxUrl(plan);
+    const status = $('#box-save-status');
+    const say = (msg) => { if (status) status.textContent = msg; };
+    if (how === 'copy') {
+      try { await navigator.clipboard.writeText(url); say('Link copied.'); } catch { $('#box-link')?.select(); say('Couldn\'t copy. The link is selected: copy it yourself.'); }
+    } else if (how === 'share') {
+      try { await navigator.share({ title: 'My vegan selection box', text: boxPostText(plan, lastTotals), url }); } catch { /* closed without sharing */ }
+    } else if (how === 'device') {
+      const hash = boxHash(plan);
+      const entry = { hash, saved_at: new Date().toISOString(), count: plan.picks.length, total: lastTotals.total, names: listText(plan.picks.slice(0, 3).map((x) => x.c.name).concat(plan.picks.length > 3 ? [`${plan.picks.length - 3} more`] : [])) };
+      if (!storeSaved([entry, ...savedBoxes().filter((b) => b.hash !== hash)])) return say('Couldn\'t save: this browser isn\'t keeping data for the site. Bookmark the link instead.');
+      const b = $('[data-box-save="device"]');
+      if (b) { b.textContent = 'Saved on this device ✓'; b.disabled = true; }
+      say('Saved. Find it under "Your saved boxes" when you start the builder.');
+    } else if (how === 'image') {
+      say('Making the image…');
+      const blob = await boxImage(plan, lastTotals);
+      if (!blob) return say('Couldn\'t make the image in this browser.');
+      const name = 'my-vegan-selection-box.png';
+      const file = new File([blob], name, { type: 'image/png' });
+      // Phones get the share sheet (save to photos, or post it); computers download the file.
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        say('');
+        try { await navigator.share({ files: [file] }); } catch { /* closed without sharing */ }
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        say(`Saved ${name} to your downloads.`);
+      }
+    } else if (how === 'print') {
+      printBox(plan, lastTotals, url);
+    }
+  }
+
+  // A picture of the box, sized for a phone screen or a photo post (1080 × 1350).
+  async function boxImage(plan, totals) {
+    const W = 1080, H = 1350, P = 72;
+    const SANS = '"Nunito Sans", system-ui, sans-serif';
+    const SERIF = 'Fraunces, Georgia, serif';
+    await Promise.all(['800 76px Fraunces', '800 30px "Nunito Sans"', '600 30px "Nunito Sans"'].map((f) => document.fonts?.load(f).catch(() => null)));
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+    const fit = (text, max) => {
+      if (g.measureText(text).width <= max) return text;
+      let t = text;
+      while (t.length > 1 && g.measureText(`${t}…`).width > max) t = t.slice(0, -1);
+      return `${t.trimEnd()}…`;
+    };
+    // Background, like the site's.
+    g.fillStyle = '#0d2419'; g.fillRect(0, 0, W, H);
+    for (const [x, y, r, c] of [[W / 2, -120, 950, '43,94,67'], [W, H, 720, '42,15,21']]) {
+      const grd = g.createRadialGradient(x, y, 0, x, y, r);
+      grd.addColorStop(0, `rgb(${c})`); grd.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    }
+    // Foil stripe.
+    ['#b8283a', '#e6b450', '#2f8f5b', '#6a3fa0', '#d9682b', '#2b6cb0'].forEach((c, i, all) => { g.fillStyle = c; g.fillRect((W / all.length) * i, 0, W / all.length + 1, 18); });
+
+    let y = P + 40;
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#e6b450'; g.font = `800 28px ${SANS}`;
+    if ('letterSpacing' in g) g.letterSpacing = '6px';
+    g.fillText('VEGAN SELECTION BOX', P, y);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    y += 88;
+    g.fillStyle = '#fff8ec'; g.font = `800 80px ${SERIF}`;
+    g.fillText('My box', P, y);
+
+    // Tiles.
+    y += 44;
+    const tiles = [['Total', money(totals.total)], ['Pieces', totals.pieces ? String(totals.pieces) : '—'], ['Chocolates', String(plan.picks.reduce((n, x) => n + x.count, 0))], ['Flavours', String(totals.flavours.length)]];
+    const gap = 18, tw = (W - 2 * P - gap * 3) / 4, th = 128;
+    tiles.forEach(([label, value], i) => {
+      const x = P + i * (tw + gap);
+      g.fillStyle = '#fff8ec'; rr(x, y, tw, th, 22);
+      g.fillStyle = '#6b5646'; g.font = `800 23px ${SANS}`; g.fillText(label, x + 22, y + 42);
+      g.fillStyle = '#2a1d14'; g.font = `800 46px ${SANS}`; g.fillText(fit(value, tw - 44), x + 22, y + 100);
+    });
+    y += th + 34;
+
+    // Flavours as chips.
+    g.font = `800 26px ${SANS}`;
+    let x = P;
+    let rows = 0;
+    for (const f of totals.flavours) {
+      const label = `${flavourIcon(f.name) ? `${flavourIcon(f.name)} ` : ''}${f.name}${f.pieces ? ` ${f.pieces}` : ''}`;
+      const w = g.measureText(label).width + 36;
+      if (x + w > W - P) { x = P; y += 58; rows++; }
+      if (rows > 1) break;
+      g.fillStyle = 'rgba(255,248,236,.14)'; rr(x, y, w, 46, 23);
+      g.fillStyle = '#fff8ec'; g.fillText(label, x + 18, y + 32);
+      x += w + 12;
+    }
+    y += 46 + 50;
+
+    // What's in it.
+    g.fillStyle = '#e6b450'; g.font = `800 26px ${SANS}`;
+    if ('letterSpacing' in g) g.letterSpacing = '4px';
+    g.fillText('IN THE BOX', P, y);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    y += 22;
+    const footerTop = H - P - 40;
+    const rowH = 88;
+    const room = Math.floor((footerTop - 40 - y) / rowH);
+    const shown = plan.picks.length > room ? plan.picks.slice(0, room - 1) : plan.picks;
+    for (const p of shown) {
+      y += rowH;
+      g.fillStyle = '#fff8ec'; g.font = `800 36px ${SANS}`;
+      g.fillText(fit(`${p.count > 1 ? `${p.count} × ` : ''}${p.c.name}`, W - 2 * P), P, y - 34);
+      g.fillStyle = '#f3d79a'; g.font = `600 27px ${SANS}`;
+      g.fillText(fit(`${p.s.shop}${p.s.size ? ` · ${p.s.size}` : ''} · ${money(p.price * p.count)}`, W - 2 * P), P, y);
+    }
+    if (shown.length < plan.picks.length) {
+      y += rowH;
+      g.fillStyle = '#f3d79a'; g.font = `800 32px ${SANS}`;
+      g.fillText(`and ${plural(plan.picks.length - shown.length, 'more chocolate')}`, P, y - 34);
+    }
+
+    // Footer.
+    g.fillStyle = 'rgba(255,248,236,.2)'; g.fillRect(P, footerTop - 34, W - 2 * P, 2);
+    g.fillStyle = '#e6b450'; g.font = `800 34px ${SANS}`; g.fillText(hashtag(), P, footerTop + 20);
+    g.fillStyle = '#fff8ec'; g.font = `600 28px ${SANS}`; g.textAlign = 'right'; g.fillText('veganselectionbox.co.uk', W - P, footerTop + 20);
+    return new Promise((resolve) => cv.toBlob(resolve, 'image/png'));
+  }
+
+  // A shopping list for paper (or a PDF), with a box to tick for each pack.
+  function printBox(plan, totals, url) {
+    let area = $('#print-area');
+    if (!area) { area = document.createElement('div'); area.id = 'print-area'; document.body.append(area); }
+    const byShop = new Map();
+    for (const x of plan.picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
+    const packs = plan.picks.reduce((n, x) => n + x.count, 0);
+    area.innerHTML = `
+      <h1>My vegan selection box</h1>
+      <p class="print-sum">${esc([plural(packs, 'pack'), totals.pieces ? `${totals.pieces} pieces` : '', money(totals.total), `prices from ${fmtDate(new Date().toISOString(), true)}`].filter(Boolean).join(' · '))}</p>
+      ${[...byShop.entries()].map(([shop, xs]) => `<section>
+        <h2>${esc(shop)} <span>${esc(money(xs.reduce((n, x) => n + x.price * x.count, 0)))}</span></h2>
+        <ul>${xs.map((x) => `<li><span class="tick" aria-hidden="true"></span><span class="what"><b>${x.count > 1 ? `${x.count} × ` : ''}${esc(x.c.name)}</b>${x.s.size ? ` <span>${esc(x.s.size)}</span>` : ''}${nonVegan(x.c).length ? `<br><span>Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}</span><span class="cost">${esc(money(x.price * x.count))}</span></li>`).join('')}</ul>
+      </section>`).join('')}
+      ${totals.flavours.length ? `<p><b>Flavours:</b> ${totals.flavours.map((f) => esc(`${f.name}${f.pieces ? ` ${f.pieces}` : ''}`)).join(', ')}</p>` : ''}
+      <p class="print-link">Open this box with today's prices:<br>${esc(url)}</p>
+      <p class="print-foot">veganselectionbox.co.uk · ${esc(hashtag())}</p>`;
+    addEventListener('afterprint', () => { area.innerHTML = ''; }, { once: true });
+    window.print();
   }
 
   function boxShare(plan, totals) {
@@ -1061,12 +1327,12 @@
       </section>
       <section class="box-gallery" aria-labelledby="box-gallery-title">
         <h3 id="box-gallery-title">Boxes people built</h3>
-        ${boxes.length ? `<ul class="posts">${boxes.map((p) => postItem(p, false)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
+        ${boxes.length ? `<ul class="posts">${boxes.map((p) => postItem(p, false, p.box_hash)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
       </section>`;
   }
   const postCount = (text) => {
-    const n = chars(text);
-    return n > BLUESKY_LIMIT ? `${n} characters: too long for Bluesky (${BLUESKY_LIMIT}), fine for Mastodon (500).` : `${n} of ${BLUESKY_LIMIT} characters for Bluesky.`;
+    const n = blueskyLength(text);
+    return n > BLUESKY_LIMIT ? `${n} characters: too long for Bluesky (${BLUESKY_LIMIT}), fine for Mastodon (500).` : `${n} of ${BLUESKY_LIMIT} characters for Bluesky (it shortens the link).`;
   };
 
   async function shareBox(how) {
@@ -1107,6 +1373,8 @@
     // goes back to the control that was used.
     const dlg = $('#box');
     if (!dlg.open) return;
+    const hash = box.step === 3 && lastPlan?.picks.length ? boxHash(lastPlan) : '#box';
+    if (location.hash !== hash) history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
     if (moved) $('.box-step h3', dlg)?.focus();
     else restoreFocus(key && `#box ${key}`, '#box .box-step h3');
   }
@@ -1120,11 +1388,24 @@
     const dlg = $('#box');
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
-    const open = () => { box.step = 0; box.qty = {}; renderBox(); if (!dlg.open) dlg.showModal(); };
+    const open = () => { box.step = 0; box.qty = {}; box.fixed = null; renderBox(); if (!dlg.open) dlg.showModal(); };
+    // A box link (shared, saved or bookmarked) opens straight on that box.
+    const openLink = (hash) => {
+      const saved = readBoxHash(hash);
+      if (!saved) return open();
+      Object.assign(box, saved, { step: 3, qty: {} });
+      shownStep = null;
+      if (!dlg.open) dlg.showModal();
+      renderBox();
+    };
+    dlg.addEventListener('close', () => { if (isBoxHash()) history.replaceState(null, '', location.pathname + location.search); });
+    addEventListener('hashchange', () => { if (isBoxHash()) openLink(location.hash); });
     $$('[data-open-box]').forEach((b) => b.addEventListener('click', open));
     $('#box-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) return dlg.close();
+      const link = e.target.closest('a[data-box-open]');
+      if (link) { e.preventDefault(); return openLink(link.dataset.boxOpen); }
       const t = e.target.closest('button');
       if (!t) return;
       const d = t.dataset;
@@ -1138,7 +1419,8 @@
         const id = d.boxInc || d.boxDec;
         const cur = lastPlan?.picks.find((x) => x.c.id === id)?.count || 1;
         const n = Math.max(1, cur + (d.boxInc ? 1 : -1));
-        if (n > 1) box.qty[id] = n; else delete box.qty[id];
+        if (box.fixed) box.fixed[id] = n;
+        else if (n > 1) box.qty[id] = n; else delete box.qty[id];
       }
       else if (d.boxFlavour) {
         const set = new Set(box.flavours);
@@ -1148,7 +1430,14 @@
       else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
       else if (d.open) return openDetail(d.open);
       else if (d.boxShare) return shareBox(d.boxShare);
+      else if (d.boxSave) return saveBoxAs(d.boxSave);
+      else if (d.boxForget) storeSaved(savedBoxes().filter((_, i) => i !== Number(d.boxForget)));
       else return;
+      // Leaving a saved box's result goes back to building: its quantities carry over.
+      if (box.fixed && box.step < 3) {
+        box.qty = box.step === 0 ? {} : Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
+        box.fixed = null;
+      }
       saveBox();
       renderBox();
       $('.box-step', dlg)?.scrollIntoView?.({ block: 'nearest' });
@@ -1177,7 +1466,7 @@
       saveBox();
       renderBox();
     });
-    if (location.hash === '#box') open();
+    if (isBoxHash()) openLink(location.hash);
   }
 
   // ---------------------------------------------------------------------------
@@ -1307,7 +1596,7 @@
     $('#detail-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
-    addEventListener('hashchange', () => { if (location.hash.length > 1 && location.hash !== '#box') openDetail(decodeURIComponent(location.hash.slice(1))); });
+    addEventListener('hashchange', () => { if (location.hash.length > 1 && !isBoxHash()) openDetail(decodeURIComponent(location.hash.slice(1))); });
 
     // Remember whether the filter list is open across re-renders.
     $('#facets').addEventListener('toggle', (e) => { if (e.target.matches('.facet-box')) state.filtersOpen = e.target.open; }, true);
@@ -1316,7 +1605,7 @@
     initBox();
     renderLive();
     render();
-    if (location.hash.length > 1 && location.hash !== '#box') openDetail(decodeURIComponent(location.hash.slice(1)));
+    if (location.hash.length > 1 && !isBoxHash()) openDetail(decodeURIComponent(location.hash.slice(1)));
   }
 
   // ---------------------------------------------------------------------------

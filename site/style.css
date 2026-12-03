@@ -448,3 +448,39 @@ tr.nv-row td { background: #fde8e4; }
 .box-share .masto input { font: inherit; width: 14em; max-width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
 .box-share #box-share-status:empty { display: none; }
 .box-gallery { margin-top: 16px; display: grid; gap: 8px; }
+
+/* Keeping a finished box: its link, saved boxes, image and print */
+.box-save { margin-top: 18px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: grid; gap: 10px; }
+.box-save h3 { margin: 0; }
+.box-save p { margin: 0; }
+.box-link { display: flex; flex-wrap: wrap; gap: 8px; }
+.box-link input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: .88rem; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
+.box-save #box-save-status:empty { display: none; }
+.box-saved-note { margin: 0; background: var(--good-bg); color: var(--good-ink); border-radius: 10px; padding: 8px 12px; font-size: .9rem; font-weight: 700; }
+.saved-boxes { margin-top: 18px; display: grid; gap: 8px; }
+.saved-boxes h3 { margin: 0; }
+.saved-boxes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.saved-boxes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.saved-boxes li .clear { margin-left: auto; }
+.post-open { display: inline-block; margin-top: 6px; font-weight: 800; }
+
+#print-area { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body:has(#print-area:not(:empty)) { background: #fff; color: #000; }
+  body:has(#print-area:not(:empty)) > :not(#print-area) { display: none !important; }
+  #print-area { display: block; font-family: "Nunito Sans", system-ui, sans-serif; color: #000; font-size: 11pt; line-height: 1.4; }
+  #print-area h1 { font-family: "Fraunces", Georgia, serif; font-size: 22pt; margin: 0 0 2pt; }
+  #print-area h2 { font-size: 13pt; margin: 14pt 0 4pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #000; display: flex; justify-content: space-between; }
+  #print-area section { break-inside: avoid; }
+  #print-area ul { list-style: none; margin: 0; padding: 0; }
+  #print-area li { display: flex; gap: 10pt; align-items: flex-start; padding: 5pt 0; border-bottom: .5pt solid #bbb; }
+  #print-area .tick { flex: none; width: 11pt; height: 11pt; border: 1.2pt solid #000; border-radius: 2pt; margin-top: 2pt; }
+  #print-area .what { flex: 1; }
+  #print-area .what span { color: #444; }
+  #print-area .cost { font-weight: 800; }
+  #print-area .print-sum { margin: 0; color: #444; }
+  #print-area .print-link { margin-top: 16pt; font-size: 9pt; overflow-wrap: anywhere; }
+  #print-area .print-foot { margin-top: 6pt; font-size: 9pt; color: #444; }
+}
+.box-save [data-box-save="device"]:disabled { opacity: 1; background: var(--good-bg); color: var(--good-ink); }

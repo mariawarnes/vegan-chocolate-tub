@@ -37,6 +37,16 @@ export function isBoxPost(text, links = []) {
   return /\b(built|made|packed|put together) (a|my|our|this) (vegan )?(selection )?box\b/.test(norm(text));
 }
 
+// The box link in a box post ("#box?p=…"), from its links first: Bluesky shows a
+// shortened link in the text ("…/#box?p=bendic..."), which can't be opened.
+export function boxHashOf(p) {
+  for (const l of [...(p.links || []), p.text || '']) {
+    const m = /veganselectionbox\.co\.uk\/?(#box\?[^\s]+)/i.exec(l);
+    if (m && !/(\.\.\.|…)$/.test(m[1])) return m[1].replace(/&amp;/g, '&');
+  }
+  return null;
+}
+
 // Which chocolate a post is about. A link to the product on this site wins;
 // otherwise the post must name most of the product's distinctive words (and its
 // brand), and one product must clearly match best.
@@ -112,6 +122,8 @@ export function matchPosts(posts, chocolates, shopNames, hidden = []) {
       created_at: p.created_at,
       text: p.text.slice(0, 280),
       box,
+      // The box's own link, so the page can open it: "#box?p=…".
+      box_hash: box ? boxHashOf(p) : undefined,
       product: box ? null : matchProduct(p.text, chocolates, p.links || []),
       shop: matchShop(p.text, shopNames),
       price: matchPrice(p.text),
