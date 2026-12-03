@@ -808,7 +808,7 @@
     const tone = age < 6 * HOUR ? 'live' : age < 2 * DAY ? 'late' : 'idle';
     const label = tone === 'live' ? `Live · checked ${ago(lastCheck)}` : lastCheck ? `Checked ${ago(lastCheck)}` : `Updated ${updated ? seenText(updated.slice(0, 10)) : '—'}`;
     const src = Object.entries(data.social?.sources || {});
-    el.innerHTML = `<summary><span class="live-dot ${tone}" aria-hidden="true"></span><span>${esc(label)}</span></summary>
+    el.innerHTML = `<summary><span class="live-dot is-${tone}" aria-hidden="true"></span><span>${esc(label)}</span></summary>
       <div class="live-panel">
         <dl>
           <div><dt>Last updated</dt><dd>${updated ? esc(seenText(updated.slice(0, 10))) : '—'}</dd></div>

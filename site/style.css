@@ -420,16 +420,16 @@ tr.nv-row td { background: #fde8e4; }
 .live summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 11px; border-radius: 999px; background: rgba(18, 32, 24, .92); color: #fff8eb; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); border: 1px solid rgba(255, 248, 235, .18); backdrop-filter: blur(6px); }
 .live summary::-webkit-details-marker { display: none; }
 .live-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #9aa39c; flex: none; }
-.live-dot.live { background: #3fcf6e; }
-.live-dot.late { background: #f0b429; }
-.live-dot.live::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #3fcf6e; animation: live-pulse 2s ease-out infinite; }
+.live-dot.is-live { background: #3fcf6e; }
+.live-dot.is-late { background: #f0b429; }
+.live-dot.is-live::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #3fcf6e; animation: live-pulse 2s ease-out infinite; }
 @keyframes live-pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
 .live-panel { margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: var(--cream); color: var(--ink); box-shadow: 0 12px 30px rgba(0, 0, 0, .35); width: min(300px, calc(100vw - 28px)); box-sizing: border-box; }
 .live-panel dl { margin: 0; display: grid; gap: 8px; }
 .live-panel dt { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); }
 .live-panel dd { margin: 2px 0 0; font-weight: 700; }
 .live-panel p { margin: 10px 0 0; }
-@media (prefers-reduced-motion: reduce) { .live-dot.live::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .live-dot.is-live::after { animation: none; } }
 
 /* Posts tagged with the hashtag, in the popup */
 .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
