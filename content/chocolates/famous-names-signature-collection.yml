@@ -1,6 +1,6 @@
 name: Famous Names Signature Collection Liqueurs
 brand: Famous Names
-vegan: check
+vegan: accidentally
 contains_alcohol: "yes"
 sizes:
   - 185g
@@ -8,20 +8,20 @@ pieces_per_pack: 16
 flavours:
   - flavour: Liqueur
     detail: Label 5
-    qty:
+    qty: 4
   - flavour: Liqueur
     detail: St-Rémy XO
-    qty:
+    qty: 3
   - flavour: Liqueur
     detail: Harvey's Bristol Cream
-    qty:
+    qty: 3
   - flavour: Liqueur
     detail: Irish Cream
-    qty:
+    qty: 3
     not_vegan: Contains milk
   - flavour: Liqueur
     detail: Cointreau
-    qty:
+    qty: 3
 shops:
   - shop: Ocado
     url: https://www.ocado.com/products/famous-names-signature-collection-liqueurs/21550011

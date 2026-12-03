@@ -174,6 +174,16 @@
   }
 
   const piecesOf = (c) => c.pieces_per_pack ?? (c.flavours.length && c.flavours.every((f) => f.qty != null) ? c.flavours.reduce((n, f) => n + f.qty, 0) : null);
+  // Pieces per pack known but not how many of each flavour: when the pieces left
+  // over divide evenly between the flavours without a count, each gets an equal
+  // share (12 pieces, 4 flavours: 3 each). Marked as worked out, not from the pack.
+  function splitEvenly(c) {
+    const open = c.flavours.filter((f) => f.qty == null);
+    if (!c.pieces_per_pack || !open.length || c.flavours.length < 2) return;
+    const left = c.pieces_per_pack - c.flavours.reduce((n, f) => n + (f.qty || 0), 0);
+    if (left <= 0 || left % open.length) return;
+    for (const f of open) { f.qty = left / open.length; f.qty_even = true; }
+  }
 
   // ---------------------------------------------------------------------------
   // Prices: read from each shop link by the stock checker
@@ -211,6 +221,29 @@
     return sizeCount(s.size);
   }
 
+  // Grams in a size: "200g carton" 200, "1.2kg" 1200, "5 x 53g" 265.
+  const sizeGrams = (size) => {
+    const z = String(size || '');
+    const unit = (u) => (u.toLowerCase() === 'kg' ? 1000 : 1);
+    const multi = /(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|g)\b/i.exec(z);
+    if (multi) return Math.round(Number(multi[1]) * Number(multi[2]) * unit(multi[3]));
+    const m = /(\d+(?:\.\d+)?)\s*(kg|g)\b/i.exec(z);
+    return m ? Math.round(Number(m[1]) * unit(m[2])) : null;
+  };
+  // Grams in the pack this link sells: the link's own size, the product's only
+  // size, or the weight every size this shop could sell has (as for pieces).
+  function linkGrams(s, c) {
+    const own = sizeGrams(s.size);
+    if (own) return own;
+    if (c.sizes.length <= 1) return sizeGrams(c.sizes[0]);
+    const names = (z) => Object.keys(data.shops || {}).filter((shop) => sizeKey(z).includes(sizeKey(shop)));
+    const here = c.sizes.filter((z) => names(z).includes(s.shop));
+    const possible = here.length ? here : c.sizes.filter((z) => !names(z).some((shop) => shop !== s.shop));
+    const gs = possible.map(sizeGrams);
+    return gs.length && gs.every((g) => g != null && g === gs[0]) ? gs[0] : null;
+  }
+  const weightText = (g) => (g >= 1000 ? `${(g / 1000).toFixed(2).replace(/\.?0+$/, '')}kg` : `${g}g`);
+
   function linkPrice(s, c) {
     const r = data.stock[s.key || s.url];
     if (!r?.price) return null;
@@ -235,6 +268,7 @@
       delta: prev && recent ? r.price.amount - prev.amount : 0,
       pieces,
       perPiece: pieces ? r.price.amount / pieces : null,
+      grams: c ? linkGrams(s, c) : null,
     };
   }
 
@@ -783,7 +817,7 @@
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
             ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `<span aria-hidden="true">${flavourIcon(f.flavour)}</span> ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
+                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `<span aria-hidden="true">${flavourIcon(f.flavour)}</span> ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>
@@ -883,7 +917,7 @@
 
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
   // variety, fewestShops, onlyFlavours: the "Fill the box for" options on the last step.
-  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, fewestShops: false, onlyFlavours: false, qty: {} };
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
   try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
   const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, hidePrices: false })); } catch { /* no storage */ } };
@@ -911,7 +945,7 @@
         if (!lp || lp.offerOver) continue;
         const useMember = box.loyalty && lp.member != null;
         const price = useMember ? lp.member : lp.amount;
-        options.push({ c, lp, s: l.s, kind: l.st.kind, price, useMember, pieces: lp.pieces, tags });
+        options.push({ c, lp, s: l.s, kind: l.st.kind, price, useMember, pieces: lp.pieces, grams: lp.grams, tags });
       }
       options.sort((a, b) => a.price - b.price);
       options.forEach((x) => { x.options = options; });
@@ -927,9 +961,11 @@
   // shops needs more than one shop, and variety needs more than one flavour to vary.
   function boxModes() {
     const only = !!box.onlyFlavours && box.flavours.length > 0;
+    const variety = !!box.variety && !(only && box.flavours.length < 2);
     return {
       only,
-      variety: !!box.variety && !(only && box.flavours.length < 2),
+      variety,
+      weight: !variety && !!box.byWeight,
       fewest: !!box.fewestShops && (box.shops || boxShops()).length > 1,
     };
   }
@@ -961,7 +997,8 @@
       return o.only ? keys.length > 0 && keys.every((k) => wanted.has(k)) : keys.some((k) => wanted.has(k));
     };
     const pool = priced.filter((x) => matches(x.tags));
-    const value = (x) => (x.pieces || 0) / x.price;
+    // Pieces per pound, or grams per pound for most grams.
+    const value = (x) => ((o.weight ? x.grams : x.pieces) || 0) / x.price;
     // A box being filled: its picks, the flavours and shops in it, and what's left to spend.
     const st = { picks: [], covered: new Set(), used: new Set(), left: box.budget };
     const add = (b, x, count) => { b.picks.push({ ...x, count }); x.tags.forEach((_, k) => b.covered.add(k)); b.used.add(x.s.shop); b.left -= x.price * count; };
@@ -969,7 +1006,7 @@
     const adds = (b, x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !b.covered.has(k)).length;
     const fresh = (b, x) => [...x.tags.keys()].filter((k) => !b.covered.has(k)).length;
     // Most variety: flavours not yet in the box, then cheaper packs so more different
-    // chocolates fit. Most for the money: the most pieces per pound.
+    // chocolates fit. Most pieces / most grams: the most per pound.
     const better = (b) => (o.variety
       ? (x, y) => adds(b, y) - adds(b, x) || fresh(b, y) - fresh(b, x) || x.price - y.price || value(y) - value(x)
       : (x, y) => adds(b, y) - adds(b, x) || value(y) - value(x) || x.price - y.price);
@@ -990,7 +1027,8 @@
       // add the one shop that gives the best box, and go again.
       const pieces = (b) => b.picks.reduce((n, x) => n + (x.pieces || 0) * x.count, 0);
       const got = (b) => [...b.covered].filter((k) => wanted.has(k)).length;
-      const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : pieces(a) - pieces(b)) || b.left - a.left;
+      const grams = (b) => b.picks.reduce((n, x) => n + (x.grams || 0) * x.count, 0);
+      const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : o.weight ? grams(a) - grams(b) : pieces(a) - pieces(b)) || b.left - a.left;
       const copy = (b) => ({ picks: [...b.picks], covered: new Set(b.covered), used: new Set(b.used), left: b.left });
       for (;;) {
         fill(st, st.used);
@@ -1017,11 +1055,11 @@
   // with a letter: b budget · n shared without prices · s shops (3 letters each,
   // left out when all) · f flavours (3 letters each) · o options (l loyalty
   // prices, a no alcohol, v labelled vegan, n all flavours vegan, r most variety,
-  // f fewest shops, x only selected flavours).
+  // g most grams, f fewest shops, x only selected flavours).
   // Older links (#box?p=id,id*2&b=20&s=Tesco|Waitrose&f=Mint&o=la&np=1) still open.
   // ---------------------------------------------------------------------------
   const SITE_URL = 'https://veganselectionbox.co.uk/';
-  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan', r: 'variety', f: 'fewestShops', x: 'onlyFlavours' };
+  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan', r: 'variety', g: 'byWeight', f: 'fewestShops', x: 'onlyFlavours' };
   const isBoxHash = (h = location.hash) => /^#box([?=]|$)/.test(h);
   const reverse = (map = {}) => Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k]));
   function boxHash(plan, { prices = true } = {}) {
@@ -1159,7 +1197,8 @@
     return `<fieldset class="box-mode">
         <legend>Fill the box for</legend>
         <div class="box-mode-goal">
-          ${opt('radio', 'box-goal-value', !o.variety, false, 'Most for the money', 'the most pieces for your budget', '', 'name="box-goal" value="value"')}
+          ${opt('radio', 'box-goal-value', !o.variety && !o.weight, false, 'Most pieces', 'the most chocolates for your budget', '', 'name="box-goal" value="value"')}
+          ${opt('radio', 'box-goal-weight', o.weight, false, 'Most grams', 'the most chocolate by weight for your budget', '', 'name="box-goal" value="weight"')}
           ${opt('radio', 'box-goal-variety', o.variety, varietyOff, 'Most variety', 'as many different flavours as fit', 'only one flavour is picked and only selected flavours is on', 'name="box-goal" value="variety"')}
         </div>
         <div class="box-mode-extra">
@@ -1176,7 +1215,7 @@
     ];
     const flav = box.flavours.length ? (o.only ? 'Only packs where every flavour is one you picked. ' : 'Packs that add a flavour you asked for come first. ') : '';
     const lead = flav ? 'Then' : 'It fills with';
-    const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the most pieces for the money.`;
+    const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the most ${o.weight ? 'grams' : 'pieces'} for the money.`;
     return `How it picks: ${parts.join(', ')}. ${flav}${goal} Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.`;
   }
 
@@ -1187,6 +1226,8 @@
     const packs = picks.reduce((n, x) => n + x.count, 0);
     const pieces = picks.reduce((n, x) => n + (x.pieces || 0) * x.count, 0);
     const unknownPieces = picks.filter((x) => !x.pieces).reduce((n, x) => n + x.count, 0);
+    const grams = picks.reduce((n, x) => n + (x.grams || 0) * x.count, 0);
+    const unknownGrams = picks.filter((x) => !x.grams).reduce((n, x) => n + x.count, 0);
     // Pieces per flavour across the whole box.
     const stacked = new Map();
     for (const x of picks) {
@@ -1225,7 +1266,9 @@
       <div class="tiles box-tiles">
         ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`, 'pv')}
         ${tile('Pieces', pieces || '—', [plural(packs, 'pack'), unknownPieces ? `${unknownPieces} with an unknown count` : ''].filter(Boolean).join(' · '))}
-        ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count', 'pv')}
+        ${boxModes().weight
+          ? tile('Weight', grams ? weightText(grams) : '—', unknownGrams ? `${plural(unknownGrams, 'pack')} with an unknown weight` : `<span class="pv">${money((total / grams) * 100)} per 100g</span>`)
+          : tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count', 'pv')}
         ${tile('Flavours', flavours.length, `from ${plural(picks.length, 'chocolate')}`)}
       </div>
       <h3>Flavours in your box</h3>
@@ -1631,8 +1674,8 @@
       else if (id === 'box-noalcohol') box.noAlcohol = e.target.checked;
       else if (id === 'box-vegan') box.veganOnly = e.target.checked;
       else if (id === 'box-allvegan') box.allVegan = e.target.checked;
-      else if (['box-goal-value', 'box-goal-variety', 'box-fewest', 'box-only'].includes(id)) {
-        if (e.target.name === 'box-goal') box.variety = e.target.value === 'variety';
+      else if (['box-goal-value', 'box-goal-weight', 'box-goal-variety', 'box-fewest', 'box-only'].includes(id)) {
+        if (e.target.name === 'box-goal') { box.variety = e.target.value === 'variety'; box.byWeight = e.target.value === 'weight'; }
         else if (id === 'box-fewest') box.fewestShops = e.target.checked;
         else box.onlyFlavours = e.target.checked;
         // A saved or shared box becomes your own again, keeping its quantities.
@@ -1741,6 +1784,7 @@
       return;
     }
     for (const c of data.chocolates) {
+      splitEvenly(c);
       c._ev = evidence(c);
       c._price = priceInfo(c);
       c._idx = buildIndex(c);

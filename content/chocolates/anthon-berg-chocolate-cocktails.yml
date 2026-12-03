@@ -1,29 +1,29 @@
 name: Anthon Berg Chocolate Cocktails
 brand: Anthon Berg
-vegan: check
+vegan: accidentally
 contains_alcohol: "yes"
 sizes:
   - 125g box
-pieces_per_pack: 8
+pieces_per_pack: 12
 flavours:
   - flavour: Liqueur
     detail: Espresso 43 with vodka
-    qty:
+    qty: 2
   - flavour: Liqueur
     detail: Cosmopolitan with vodka (Cointreau)
-    qty:
+    qty: 2
   - flavour: Liqueur
     detail: Mojito (Mount Gay rum)
-    qty:
+    qty: 2
   - flavour: Liqueur
     detail: Piña colada (Malibu)
-    qty:
+    qty: 2
   - flavour: Liqueur
     detail: Vodka mule (Sobieski)
-    qty:
+    qty: 2
   - flavour: Liqueur
     detail: Lemon drop (Danzka vodka)
-    qty:
+    qty: 2
 shops:
   - shop: Ocado
     url: https://www.ocado.com/products/anthon-berg-chocolate-cocktails/698996011
@@ -35,6 +35,4 @@ shops:
 last_seen: 2026-12-02
 seen_where: Ocado website
 notes: >-
-  8 chocolate bottles with cocktail fillings (from the box). Flavours are read from the
-  box picture on Ocado; one more bottle is only partly visible, so there may be another. Ocado labels it vegetarian, not vegan. Your original
-  list: only the Irish cream liqueur chocolates might not be vegan (not confirmed).
+  12 chocolate bottles with cocktail fillings, 2 of each flavour. Vegan by ingredients, though Ocado labels it suitable for vegetarians rather than vegan.

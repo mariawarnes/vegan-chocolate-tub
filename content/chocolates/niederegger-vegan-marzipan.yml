@@ -4,7 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 100g
-pieces_per_pack:
+pieces_per_pack: 8
 flavours:
   - flavour: Marzipan
     qty:

@@ -20,6 +20,8 @@ flavours:
   - flavour: Mint           # from content/flavours.yml
     detail:                 # the product's own name for it, if different
     qty: 11                 # how many of this flavour per pack (blank if unknown)
+                            # if blank and the pieces left over split evenly between
+                            # the blank flavours, the site uses that (shown as ≈)
 shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/255579074
@@ -224,8 +226,10 @@ by the piece count of a different pack.
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
   where any flavour isn't vegan. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are left out.
-  The last step has a *Fill the box for* panel: one goal, **Most for the money** (the
-  default, most pieces per pound) or **Most variety** (packs that add flavours not yet
+  The last step has a *Fill the box for* panel: one goal, **Most pieces** (the
+  default, most pieces per pound), **Most grams** (most chocolate by weight per pound,
+  from the pack sizes, e.g. "200g carton" or "5 x 53g"; the third tile then shows the
+  box's weight and price per 100g) or **Most variety** (packs that add flavours not yet
   in the box, then cheaper packs so more different chocolates fit), plus two extras.
   **Fewest shops** fills from one shop and only adds another (whichever gives the best
   box) when nothing more fits, using a dearer link at a shop already in the box if need

@@ -1,15 +1,24 @@
 name: NOMO Ultimate Sharing Chocolate Box
 brand: NOMO
-vegan: check
+vegan: certified
 contains_alcohol: "no"
 sizes:
   - 140g box
-pieces_per_pack:
-flavours: []
+pieces_per_pack: 12
+flavours:
+  - flavour: Caramel
+    qty: 3
+  - flavour: Mint
+    qty: 3
+  - flavour: Orange
+    qty: 3
+  - flavour: Chocolate
+    qty: 3
 shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654
     auto_check: true
 last_seen:
 seen_where:
-notes:
+notes: >-
+  The same 12 mini bars as NOMO Mini Bars 140g, 3 of each flavour.

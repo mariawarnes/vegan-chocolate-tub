@@ -4,7 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 135g pouch
-pieces_per_pack:
+pieces_per_pack: 12
 flavours:
   - flavour: Raspberry
     detail: Raspberry & coconut

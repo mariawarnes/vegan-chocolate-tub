@@ -4,7 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 180g box
-pieces_per_pack:
+pieces_per_pack: 18
 flavours:
   - flavour: Nut
     detail: Hazelnut praline

@@ -4,7 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 135g tin
-pieces_per_pack:
+pieces_per_pack: 14
 flavours:
   - flavour: Caramel
     detail: Caramel Haze

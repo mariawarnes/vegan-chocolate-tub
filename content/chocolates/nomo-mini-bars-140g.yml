@@ -1,23 +1,29 @@
 name: NOMO Mini Bars 140g
 brand: NOMO
-vegan: check
+vegan: certified
 contains_alcohol: "no"
 sizes:
   - 140g
-pieces_per_pack:
+pieces_per_pack: 12
 flavours:
   - flavour: Caramel
-    qty:
+    qty: 3
   - flavour: Mint
-    qty:
+    qty: 3
   - flavour: Orange
-    qty:
+    qty: 3
   - flavour: Chocolate
-    qty:
+    qty: 3
 shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/316803949
     auto_check: true
-last_seen:
-seen_where:
-notes: Flavours are from Tesco's description. Quantities aren't listed.
+    size: 140g
+    price: "6.50"
+    member_price: "5.00"
+    offer_ends: 2026-12-28
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Tesco app
+notes: >-
+  Flavours are from Tesco's description: 12 mini bars, 3 of each. Tesco's Clubcard price is valid for delivery until 28 Dec, and its description calls it the Ultimate Sharing Box.

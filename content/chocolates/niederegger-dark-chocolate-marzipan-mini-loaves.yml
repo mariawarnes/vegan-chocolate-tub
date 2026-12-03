@@ -4,7 +4,7 @@ vegan: accidentally
 contains_alcohol: "yes"
 sizes:
   - 200g box
-pieces_per_pack:
+pieces_per_pack: 16
 flavours:
   - flavour: Marzipan
     detail: Classic marzipan in dark chocolate
@@ -23,4 +23,4 @@ notes: >-
   description: almonds, dark chocolate (cocoa mass, sugar, cocoa butter, soya lecithin, vanilla
   extract), sugar, invert sugar syrup, alcohol. No animal ingredients, but not labelled vegan, and
   it says "may contain milk". Alcohol is in the marzipan. Not checked against the Waitrose box
-  itself, so check the label. Piece count not known yet.
+  itself, so check the label.
