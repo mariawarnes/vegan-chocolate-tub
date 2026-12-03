@@ -233,18 +233,21 @@ by the piece count of a different pack.
 - **Build your own box:** a four-step builder (button at the top). Pick the shops you
   can get to, a budget, and the flavours you like (or none for any). It fills a box at
   the cheapest of your shops, skipping links that are out of stock: one of each
-  chocolate, first ones that add a flavour you asked for, then the most pieces for the
-  money. Each item has a Qty − / + for how many of that product to buy; products you
+  chocolate, first ones that add a flavour you asked for, then the mix that comes to
+  the most pieces in total for the budget. Each item has a Qty − / + for how many of that product to buy; products you
   set a quantity for go in first and the rest of the budget is filled around them.
-  Once every chocolate that fits is in, any budget left buys more of the same, a round
-  at a time, best value first (a quantity you set, even 1, is never topped up). You
+  Once every chocolate that fits is in, any budget left buys more of the same, in the
+  mix that adds the most (a quantity you set, even 1, is never topped up). The builder
+  tries several ways of filling the box, including an exact best-for-the-budget one,
+  and keeps the one that does best at the goal, so Most pieces never has fewer pieces
+  than Most grams, and Most grams never weighs less than Most pieces. You
   get the total, pieces, price per piece, pieces per flavour across the box, and a
   shopping list per shop, with a warning for any flavour that isn't vegan. Options:
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
   where any flavour isn't vegan. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are left out.
   The last step has a *Fill the box for* panel: one goal, **Most pieces** (the
-  default, most pieces per pound), **Most grams** (most chocolate by weight per pound,
+  default, the most pieces in total), **Most grams** (the most chocolate by weight,
   from the pack sizes, e.g. "200g carton" or "5 x 53g"; the third tile then shows the
   box's weight and price per 100g) or **Most variety** (packs that add flavours not yet
   in the box, then cheaper packs so more different chocolates fit), plus two extras.

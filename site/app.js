@@ -980,7 +980,7 @@
 
   // Fill the box. Products you set a quantity for go in first, at that quantity.
   // Then one of each other chocolate while the budget lasts: ones that add a flavour
-  // you asked for first, then the most pieces for the money (or, for most variety,
+  // you asked for first, then the mix with the most pieces or grams (or, for most variety,
   // flavours not yet in the box). Fewest shops keeps to the shops already in the box.
   function planBox(qty = box.qty) {
     const { priced, unpriced } = boxCandidates();
@@ -1005,55 +1005,121 @@
       return o.only ? keys.length > 0 && keys.every((k) => wanted.has(k)) : keys.some((k) => wanted.has(k));
     };
     const pool = priced.filter((x) => matches(x.tags));
-    // Pieces per pound, or grams per pound for most grams.
-    const value = (x) => ((o.weight ? x.grams : x.pieces) || 0) / x.price;
+    // Pieces in a pack, or grams for most grams; and that per pound.
+    const packPieces = (x) => x.pieces || 0;
+    const packGrams = (x) => x.grams || 0;
+    const amount = o.weight ? packGrams : packPieces;
+    const value = (x) => amount(x) / x.price;
+    const pence = (n) => Math.round(n * 100);
+    const budgetPence = (b) => Math.max(0, Math.floor(b.left * 100 + 1e-6));
     // A box being filled: its picks, the flavours and shops in it, and what's left to spend.
-    const st = { picks: [], covered: new Set(), used: new Set(), left: box.budget };
+    // It starts with the products you set a quantity for.
     const add = (b, x, count) => { b.picks.push({ ...x, count }); x.tags.forEach((_, k) => b.covered.add(k)); b.used.add(x.s.shop); b.left -= x.price * count; };
-    for (const x of pool) if (qty[x.c.id]) add(st, x, qty[x.c.id]);
+    const start = () => {
+      const b = { picks: [], covered: new Set(), used: new Set(), left: box.budget };
+      for (const x of pool) if (qty[x.c.id]) add(b, x, qty[x.c.id]);
+      return b;
+    };
     const adds = (b, x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !b.covered.has(k)).length;
     const fresh = (b, x) => [...x.tags.keys()].filter((k) => !b.covered.has(k)).length;
-    // Most variety: flavours not yet in the box, then cheaper packs so more different
-    // chocolates fit. Most pieces / most grams: the most per pound.
-    const better = (b) => (o.variety
-      ? (x, y) => adds(b, y) - adds(b, x) || fresh(b, y) - fresh(b, x) || x.price - y.price || value(y) - value(x)
-      : (x, y) => adds(b, y) - adds(b, x) || value(y) - value(x) || x.price - y.price);
+    const got = (b) => [...b.covered].filter((k) => wanted.has(k)).length;
+    const total = (b, m = amount) => b.picks.reduce((n, x) => n + m(x) * x.count, 0);
     const fits = (b, l, shops) => (!shops || shops.has(l.s.shop)) && l.price <= b.left + 1e-9;
     const rest = (b) => pool.filter((x) => !b.picks.some((p) => p.c === x.c));
-    // One of each chocolate that fits, best first, each at its cheapest link
-    // (only at these shops, if given).
-    const fill = (b, shops = null) => {
-      for (;;) {
-        const fit = rest(b).map((x) => x.options.find((l) => fits(b, l, shops))).filter(Boolean);
-        if (!fit.length) return b;
-        add(b, fit.sort(better(b))[0], 1);
+
+    // Budget left once there's one of each: more of the same, in the mix that adds
+    // the most pieces (or grams), leaving alone any you set a quantity for.
+    const topUp = (b, m) => {
+      const more = b.picks.filter((x) => !qty[x.c.id]);
+      const C = budgetPence(b);
+      if (!more.length || !C) return b;
+      const best = new Float64Array(C + 1);
+      const pick = new Int16Array(C + 1).fill(-1);
+      for (let c = 1; c <= C; c++) {
+        best[c] = best[c - 1];
+        more.forEach((x, i) => {
+          const p = pence(x.price);
+          // The amount first; between equal amounts, spend more of the budget.
+          const w = best[c - p] + m(x) * 1e5 + p;
+          if (p <= c && w > best[c]) { best[c] = w; pick[c] = i; }
+        });
       }
+      for (let c = C; c > 0;) {
+        const i = pick[c];
+        if (i < 0) { c -= 1; continue; }
+        more[i].count += 1;
+        b.left -= more[i].price;
+        c -= pence(more[i].price);
+      }
+      return b;
     };
-    if (!o.fewest) fill(st);
-    else {
-      // Fewest shops: fill from the shops already in the box; when nothing more fits,
-      // add the one shop that gives the best box, and go again.
-      const pieces = (b) => b.picks.reduce((n, x) => n + (x.pieces || 0) * x.count, 0);
-      const got = (b) => [...b.covered].filter((k) => wanted.has(k)).length;
-      const grams = (b) => b.picks.reduce((n, x) => n + (x.grams || 0) * x.count, 0);
-      const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : o.weight ? grams(a) - grams(b) : pieces(a) - pieces(b)) || b.left - a.left;
-      const copy = (b) => ({ picks: [...b.picks], covered: new Set(b.covered), used: new Set(b.used), left: b.left });
-      for (;;) {
-        fill(st, st.used);
-        const open = unique(rest(st).flatMap((x) => x.options.filter((l) => !st.used.has(l.s.shop) && fits(st, l)).map((l) => l.s.shop)));
-        if (!open.length) break;
-        const tries = open.map((sh) => fill(copy(st), new Set([...st.used, sh])));
-        Object.assign(st, tries.reduce((a, b) => (best(b, a) > 0 ? b : a)));
+
+    // One way of filling the box: one of each chocolate that fits, ones that add a
+    // flavour you asked for first, then in the order `rank` gives (most variety:
+    // flavours not yet in the box, then cheaper packs so more different chocolates
+    // fit). Fewest shops keeps to the shops already in the box.
+    const plan = (rank, m = amount) => {
+      const better = (b) => (o.variety
+        ? (x, y) => adds(b, y) - adds(b, x) || fresh(b, y) - fresh(b, x) || x.price - y.price || value(y) - value(x)
+        : (x, y) => adds(b, y) - adds(b, x) || rank(y) - rank(x) || x.price - y.price);
+      const fill = (b, shops = null) => {
+        for (;;) {
+          const fit = rest(b).map((x) => x.options.find((l) => fits(b, l, shops))).filter(Boolean);
+          if (!fit.length) return b;
+          add(b, fit.sort(better(b))[0], 1);
+        }
+      };
+      const st = start();
+      if (!o.fewest) fill(st);
+      else {
+        // Fill from the shops already in the box; when nothing more fits, add the one
+        // shop that gives the best box, and go again.
+        const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : total(a, m) - total(b, m)) || b.left - a.left;
+        const copy = (b) => ({ picks: [...b.picks], covered: new Set(b.covered), used: new Set(b.used), left: b.left });
+        for (;;) {
+          fill(st, st.used);
+          const open = unique(rest(st).flatMap((x) => x.options.filter((l) => !st.used.has(l.s.shop) && fits(st, l)).map((l) => l.s.shop)));
+          if (!open.length) break;
+          const tries = open.map((sh) => fill(copy(st), new Set([...st.used, sh])));
+          Object.assign(st, tries.reduce((a, b) => (best(b, a) > 0 ? b : a)));
+        }
       }
-    }
-    // Budget left once there's one of each: more of the same, a round at a time,
-    // the most pieces (or grams) per pound first, leaving alone any you set a
-    // quantity for, until nothing more fits.
-    const more = st.picks.filter((x) => !qty[x.c.id]).sort((x, y) => value(y) - value(x) || x.price - y.price);
-    for (let added = true; added;) {
-      added = false;
-      for (const x of more) if (x.price <= st.left + 1e-9) { x.count += 1; st.left -= x.price; added = true; }
-    }
+      return topUp(st, m);
+    };
+
+    // The best set of different chocolates for the budget, worked out exactly rather
+    // than one pack at a time: after the packs that add a flavour you asked for, the
+    // set with the most pieces (or grams), then the most chocolates.
+    const exact = (m) => {
+      const b = start();
+      for (;;) {
+        const fit = rest(b).filter((x) => fits(b, x) && adds(b, x) > 0);
+        if (!fit.length) break;
+        add(b, fit.sort((x, y) => adds(b, y) - adds(b, x) || m(y) / y.price - m(x) / x.price || x.price - y.price)[0], 1);
+      }
+      const items = rest(b).filter((x) => fits(b, x));
+      const C = budgetPence(b);
+      const best = new Float64Array(C + 1);
+      const take = new Uint8Array(items.length * (C + 1));
+      items.forEach((x, i) => {
+        const p = pence(x.price);
+        const w = m(x) * 1e6 + 1e4 + p;
+        for (let c = C; c >= p; c--) if (best[c - p] + w > best[c]) { best[c] = best[c - p] + w; take[i * (C + 1) + c] = 1; }
+      });
+      for (let i = items.length - 1, c = C; i >= 0; i--) if (take[i * (C + 1) + c]) { add(b, items[i], 1); c -= pence(items[i].price); }
+      return topUp(b, m);
+    };
+
+    // Most pieces and most grams try the same ways of filling the box (each aimed at
+    // pieces and at grams) and keep the one that does best at the goal, so neither
+    // ever loses to the other at its own goal:
+    // the flavours you asked for first, then (with fewest shops) the fewest shops, then
+    // the most pieces or grams, then the most chocolates, then the most budget left.
+    const score = (a, b) => got(a) - got(b) || (o.fewest ? b.used.size - a.used.size : 0) || total(a) - total(b) || a.picks.length - b.picks.length || b.left - a.left;
+    const tries = o.variety
+      ? [plan(value)]
+      : [packPieces, packGrams].flatMap((m) => [plan((x) => m(x) / x.price, m), plan((x) => 1 / x.price, m), plan(m, m), ...(o.fewest ? [] : [exact(m)])]);
+    const st = tries.reduce((a, b) => (score(b, a) > 0 ? b : a));
     const { picks, left } = st;
     const extras = unpriced.filter((u) => matches(flavourTags(u.c)));
     // Chocolates the quantities you set pushed out of the box.
@@ -1231,8 +1297,9 @@
     ];
     const flav = box.flavours.length ? (o.only ? 'Only packs where every flavour is one you picked. ' : 'Packs that add a flavour you asked for come first. ') : '';
     const lead = flav ? 'Then' : 'It fills with';
-    const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the most ${o.weight ? 'grams' : 'pieces'} for the money.`;
-    return `How it picks: ${parts.join(', ')}. ${flav}${goal} When every chocolate that fits is in, any budget left buys more of the same, a round at a time, the best value first. Use Qty − / + to set how many of a product you want: those go in first, and the rest of the budget is filled around them.`;
+    const unit = o.weight ? 'grams' : 'pieces';
+    const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the mix of chocolates that comes to the most ${unit} in total for your budget.`;
+    return `How it picks: ${parts.join(', ')}. ${flav}${goal} When every chocolate that fits is in, any budget left buys more of the same, in the mix that adds the most ${unit}. Use Qty − / + to set how many of a product you want: those go in first, and the rest of the budget is filled around them.`;
   }
 
   function boxResult() {
