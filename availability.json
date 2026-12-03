@@ -707,8 +707,44 @@
       "history": [],
       "fails": 1,
       "next_check_at": "2026-12-03T10:01:31.480Z"
+    },
+    "https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-caramel-nougat-bar-multipack/697070011": {
+      "status": "unknown",
+      "method": "page text",
+      "detail": "No stock information found on the page",
+      "checked_at": "2026-12-03T08:17:26.345Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.ocado.com/products/buttermilk-vegan-dairy-free-mini-choc-bar-favourites-selection-pack/668617011": {
+      "status": "unknown",
+      "method": "page text",
+      "detail": "No stock information found on the page",
+      "checked_at": "2026-12-03T08:17:29.354Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-peanut-nougat-multipack/697069011": {
+      "status": "unknown",
+      "method": "page text",
+      "detail": "No stock information found on the page",
+      "checked_at": "2026-12-03T08:17:32.362Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.waitrose.com/ecom/products/niederegger-dark-chocolate-marzipan-mini-loaves/324108-1-2": {
+      "status": "error",
+      "method": "http",
+      "detail": "Could not load page (timed out)",
+      "checked_at": "2026-12-03T08:17:51.245Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-03T07:48:46.481Z",
+  "generated_at": "2026-12-03T08:17:26.173Z",
   "next_check_at": "2026-12-03T08:52:54.716Z"
 }
