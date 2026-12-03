@@ -484,3 +484,4 @@ tr.nv-row td { background: #fde8e4; }
   #print-area .print-foot { margin-top: 6pt; font-size: 9pt; color: #444; }
 }
 .box-save [data-box-save="device"]:disabled { opacity: 1; background: var(--good-bg); color: var(--good-ink); }
+.prices-hidden .pv { display: none !important; }

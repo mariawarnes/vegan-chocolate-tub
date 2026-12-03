@@ -860,8 +860,8 @@
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
   const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
-  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
-  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null })); } catch { /* no storage */ } };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, hidePrices: false })); } catch { /* no storage */ } };
   let lastPlan = null;
   let lastTotals = null;
   const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
@@ -942,16 +942,16 @@
   const SITE_URL = 'https://veganselectionbox.co.uk/';
   const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan' };
   const isBoxHash = (h = location.hash) => /^#box(\?|$)/.test(h);
-  function boxHash(plan) {
+  function boxHash(plan, { prices = true } = {}) {
     const list = (xs) => xs.map(encodeURIComponent).join('|');
-    const parts = [`p=${plan.picks.map((x) => (x.count > 1 ? `${x.c.id}*${x.count}` : x.c.id)).join(',')}`, `b=${box.budget}`];
+    const parts = [`p=${plan.picks.map((x) => (x.count > 1 ? `${x.c.id}*${x.count}` : x.c.id)).join(',')}`, prices ? `b=${box.budget}` : 'np=1'];
     if (box.shops && box.shops.length < boxShops().length) parts.push(`s=${list(box.shops)}`);
     if (box.flavours.length) parts.push(`f=${list(box.flavours)}`);
     const o = Object.entries(BOX_OPTS).filter(([, k]) => box[k]).map(([l]) => l).join('');
     if (o) parts.push(`o=${o}`);
     return `#box?${parts.join('&')}`;
   }
-  const boxUrl = (plan) => `${SITE_URL}${boxHash(plan)}`;
+  const boxUrl = (plan, opts) => `${SITE_URL}${boxHash(plan, opts)}`;
   function readBoxHash(hash) {
     const m = /^#box\?(.*)$/.exec(hash || '');
     if (!m) return null;
@@ -969,6 +969,7 @@
     const shops = p.s ? p.s.split('|').filter((s) => boxShops().includes(s)) : [];
     return {
       fixed,
+      hidePrices: p.np === '1',
       budget: Number(p.b) > 0 ? Number(p.b) : box.budget,
       shops: shops.length ? shops : null,
       flavours: (p.f || '').split('|').filter((k) => FLAVOUR_ORDER.includes(k)),
@@ -986,7 +987,7 @@
     return `<section class="saved-boxes" aria-labelledby="saved-title">
         <h3 id="saved-title">Your saved boxes</h3>
         <ul>${xs.map((b, i) => `<li>
-          <a href="${esc(b.hash)}" data-box-open="${esc(b.hash)}">${esc(plural(b.count, 'chocolate'))} · ${esc(money(b.total))}</a>
+          <a href="${esc(b.hash)}" data-box-open="${esc(b.hash)}">${esc(plural(b.count, 'chocolate'))}${b.total != null ? ` · ${esc(money(b.total))}` : ''}</a>
           <span class="muted small">${esc(b.names)} · saved ${esc(fmtDate(b.saved_at, true))}</span>
           <button type="button" class="clear" data-box-forget="${i}" aria-label="Remove the box saved ${esc(fmtDate(b.saved_at, true))}">Remove</button>
         </li>`).join('')}</ul>
@@ -1068,32 +1069,32 @@
         <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours.` : 'None of the chocolates at your shops has a price yet.'}</p>
         ${plan.extras.length ? `<p class="muted">Sold at your shops but no price yet: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}`;
     }
-    const tile = (label, value, sub) => `<div class="tile"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
+    const tile = (label, value, sub, cls = '') => `<div class="tile ${cls}"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
     lastTotals = { total, pieces: unknownPieces ? 0 : pieces, flavours: flavours.map((g) => ({ name: g, pieces: stacked.get(g).pieces })) };
-    return `${plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity below, or start again to build your own.</p>` : ''}
+    return `${box.hidePrices ? `<p class="box-saved-note">A box shared with you, with prices hidden. <button type="button" class="linkish" data-box-show-prices="1">Show prices</button></p>` : plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity below, or start again to build your own.</p>` : ''}
       ${missingNote}
       <div class="tiles box-tiles">
-        ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`)}
+        ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`, 'pv')}
         ${tile('Pieces', pieces || '—', [plural(packs, 'pack'), unknownPieces ? `${unknownPieces} with an unknown count` : ''].filter(Boolean).join(' · '))}
-        ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count')}
+        ${tile('Per piece', pieces && !unknownPieces ? money(total / pieces) : '—', pieces && !unknownPieces ? 'average' : 'needs every piece count', 'pv')}
         ${tile('Flavours', flavours.length, `from ${plural(picks.length, 'chocolate')}`)}
       </div>
       <h3>Flavours in your box</h3>
       <ul class="flavour-stack">${flavourRows}</ul>
-      ${plan.left < -1e-9 ? `<p class="box-note">The quantities you set come to ${money(-plan.left)} more than your £${box.budget} budget. Lower a quantity or raise the budget.</p>` : ''}
+      ${plan.left < -1e-9 ? `<p class="box-note pv">The quantities you set come to ${money(-plan.left)} more than your £${box.budget} budget. Lower a quantity or raise the budget.</p>` : ''}
       ${plan.pushedOut.length ? `<p class="box-note">Left out to make room for your quantities: ${plan.pushedOut.map(esc).join(', ')}.</p>` : ''}
       ${picks.some((x) => nonVegan(x.c).length) ? `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not everything here is vegan.</b> ${picks.filter((x) => nonVegan(x.c).length).map((x) => `${esc(x.c.name)}: ${esc(nonVeganText(x.c))}`).join('; ')}. Take those out before the rest go in the selection box.</span></div>` : ''}
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
-          <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
+          <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted pv">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
           <ul>${xs.map((x) => `<li>
             <div class="box-item">
               <span><button type="button" class="linkish" data-open="${esc(x.c.id)}" aria-haspopup="dialog">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
               <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}</span>
-              ${nonVegan(x.c).length ? `<span class="nv-text">${WARN}Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
+              ${nonVegan(x.c).length ? `<span class="nv-text">${WARN}Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : `<span class="pv"> · price from ${esc(ago(x.lp.at))}</span>`}</span>
             </div>
             <span class="qty" role="group" aria-label="Quantity of ${esc(x.c.name)}"><span class="qty-label" aria-hidden="true">Qty</span><button type="button" data-box-dec="${esc(x.c.id)}" aria-label="One fewer ${esc(x.c.name)}, ${x.count} now" ${x.count <= 1 ? 'disabled' : ''}>−</button><b aria-hidden="true">${x.count}</b><button type="button" data-box-inc="${esc(x.c.id)}" aria-label="One more ${esc(x.c.name)}, ${x.count} now">+</button></span>
-            <span class="box-price"><b>${money(x.price * x.count)}</b>${x.count > 1 ? `<br><span class="small muted">${x.count} × ${money(x.price)}</span>` : ''}${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(x.lp.was)}</s>` : ''}</span>
+            <span class="box-price pv"><b>${money(x.price * x.count)}</b>${x.count > 1 ? `<br><span class="small muted">${x.count} × ${money(x.price)}</span>` : ''}${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(x.lp.was)}</s>` : ''}</span>
             <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="${esc(x.c.name)} at ${esc(shop)} (opens in a new tab)">↗</a>` : ''}</span>
           </li>`).join('')}</ul>
         </section>`).join('')}
@@ -1114,14 +1115,18 @@
   const blueskyLength = (text) => chars(text.replace(/https?:\/\/\S+/g, (u) => {
     try { const x = new URL(u); const path = (x.pathname === '/' ? '' : x.pathname) + x.search + x.hash; return x.host + (path.length > 15 ? `${path.slice(0, 13)}...` : path); } catch { return u; }
   }));
+  let sharePrices = true;
+  try { sharePrices = localStorage.getItem('share-prices') !== '0'; } catch { /* no storage */ }
+  const sharingPrices = () => sharePrices && !box.hidePrices;
+  const shareUrl = (plan) => boxUrl(plan, { prices: sharingPrices() });
   let mastodonServer = 'mastodon.social';
   try { mastodonServer = localStorage.getItem('mastodon-server') || mastodonServer; } catch { /* no storage */ }
 
   function boxPostText(plan, { total, pieces }) {
     const shops = unique(plan.picks.map((x) => x.s.shop));
-    const head = `I built a vegan selection box: ${plural(plan.picks.length, 'chocolate')}${pieces ? `, ${pieces} pieces` : ''} for ${money(total)} from ${listText(shops)} 🎁`;
+    const head = `I built a vegan selection box: ${plural(plan.picks.length, 'chocolate')}${pieces ? `, ${pieces} pieces` : ''}${sharingPrices() ? ` for ${money(total)}` : ''} from ${listText(shops)} 🎁`;
     const names = plan.picks.map((x) => (x.count > 1 ? `${x.count} × ${x.c.name}` : x.c.name));
-    const text = (n) => [head, names.slice(0, n).join(', ') + (n < names.length ? ` and ${names.length - n} more` : ''), `${hashtag()} ${boxUrl(plan)}`].join('\n\n');
+    const text = (n) => [head, names.slice(0, n).join(', ') + (n < names.length ? ` and ${names.length - n} more` : ''), `${hashtag()} ${shareUrl(plan)}`].join('\n\n');
     // Name as many chocolates as fit in a Bluesky post.
     let n = names.length;
     while (n > 1 && blueskyLength(text(n)) > BLUESKY_LIMIT) n--;
@@ -1130,11 +1135,13 @@
 
   // Keep the box: its link, on this device, as an image, or on paper.
   function boxSave(plan) {
-    const url = boxUrl(plan);
-    const saved = savedBoxes().some((b) => b.hash === boxHash(plan));
+    const url = shareUrl(plan);
+    const saved = savedBoxes().some((b) => b.hash === boxHash(plan, { prices: !box.hidePrices }));
     return `<section class="box-save" aria-labelledby="box-save-title">
         <h3 id="box-save-title">Keep this box</h3>
-        <p class="small">This link opens these chocolates again, with the latest prices. Bookmark it, or send it to someone.</p>
+        ${box.hidePrices ? '' : `<label class="check"><input type="checkbox" id="box-share-prices" ${sharePrices ? 'checked' : ''} aria-describedby="box-share-prices-hint"> Show prices when sharing</label>
+        <p class="small muted" id="box-share-prices-hint">For the link, the image and the post below. Turn it off for a gift: whoever opens the link sees the chocolates without prices.</p>`}
+        <p class="small">This link opens these chocolates again${sharingPrices() ? ', with the latest prices' : ', without prices'}. Bookmark it, or send it to someone.</p>
         <div class="box-link">
           <label for="box-link" class="sr-only">Link to this box</label>
           <input id="box-link" type="text" readonly value="${esc(url)}">
@@ -1153,7 +1160,7 @@
   async function saveBoxAs(how) {
     const plan = lastPlan;
     if (!plan?.picks.length) return;
-    const url = boxUrl(plan);
+    const url = shareUrl(plan);
     const status = $('#box-save-status');
     const say = (msg) => { if (status) status.textContent = msg; };
     if (how === 'copy') {
@@ -1161,15 +1168,15 @@
     } else if (how === 'share') {
       try { await navigator.share({ title: 'My vegan selection box', text: boxPostText(plan, lastTotals), url }); } catch { /* closed without sharing */ }
     } else if (how === 'device') {
-      const hash = boxHash(plan);
-      const entry = { hash, saved_at: new Date().toISOString(), count: plan.picks.length, total: lastTotals.total, names: listText(plan.picks.slice(0, 3).map((x) => x.c.name).concat(plan.picks.length > 3 ? [`${plan.picks.length - 3} more`] : [])) };
+      const hash = boxHash(plan, { prices: !box.hidePrices });
+      const entry = { hash, saved_at: new Date().toISOString(), count: plan.picks.length, total: box.hidePrices ? null : lastTotals.total, names: listText(plan.picks.slice(0, 3).map((x) => x.c.name).concat(plan.picks.length > 3 ? [`${plan.picks.length - 3} more`] : [])) };
       if (!storeSaved([entry, ...savedBoxes().filter((b) => b.hash !== hash)])) return say('Couldn\'t save: this browser isn\'t keeping data for the site. Bookmark the link instead.');
       const b = $('[data-box-save="device"]');
       if (b) { b.textContent = 'Saved on this device ✓'; b.disabled = true; }
       say('Saved. Find it under "Your saved boxes" when you start the builder.');
     } else if (how === 'image') {
       say('Making the image…');
-      const blob = await boxImage(plan, lastTotals);
+      const blob = await boxImage(plan, lastTotals, sharingPrices());
       if (!blob) return say('Couldn\'t make the image in this browser.');
       const name = 'my-vegan-selection-box.png';
       const file = new File([blob], name, { type: 'image/png' });
@@ -1188,12 +1195,12 @@
         say(`Saved ${name} to your downloads.`);
       }
     } else if (how === 'print') {
-      printBox(plan, lastTotals, url);
+      printBox(plan, lastTotals, boxUrl(plan, { prices: !box.hidePrices }), !box.hidePrices);
     }
   }
 
   // A picture of the box, sized for a phone screen or a photo post (1080 × 1350).
-  async function boxImage(plan, totals) {
+  async function boxImage(plan, totals, prices = true) {
     const W = 1080, H = 1350, P = 72;
     const SANS = '"Nunito Sans", system-ui, sans-serif';
     const SERIF = 'Fraunces, Georgia, serif';
@@ -1231,8 +1238,8 @@
 
     // Tiles.
     y += 44;
-    const tiles = [['Total', money(totals.total)], ['Pieces', totals.pieces ? String(totals.pieces) : '—'], ['Chocolates', String(plan.picks.reduce((n, x) => n + x.count, 0))], ['Flavours', String(totals.flavours.length)]];
-    const gap = 18, tw = (W - 2 * P - gap * 3) / 4, th = 128;
+    const tiles = [...(prices ? [['Total', money(totals.total)]] : []), ['Pieces', totals.pieces ? String(totals.pieces) : '—'], ['Chocolates', String(plan.picks.reduce((n, x) => n + x.count, 0))], ['Flavours', String(totals.flavours.length)]];
+    const gap = 18, tw = (W - 2 * P - gap * (tiles.length - 1)) / tiles.length, th = 128;
     tiles.forEach(([label, value], i) => {
       const x = P + i * (tw + gap);
       g.fillStyle = '#fff8ec'; rr(x, y, tw, th, 22);
@@ -1271,7 +1278,7 @@
       g.fillStyle = '#fff8ec'; g.font = `800 36px ${SANS}`;
       g.fillText(fit(`${p.count > 1 ? `${p.count} × ` : ''}${p.c.name}`, W - 2 * P), P, y - 34);
       g.fillStyle = '#f3d79a'; g.font = `600 27px ${SANS}`;
-      g.fillText(fit(`${p.s.shop}${p.s.size ? ` · ${p.s.size}` : ''} · ${money(p.price * p.count)}`, W - 2 * P), P, y);
+      g.fillText(fit(`${p.s.shop}${p.s.size ? ` · ${p.s.size}` : ''}${prices ? ` · ${money(p.price * p.count)}` : ''}`, W - 2 * P), P, y);
     }
     if (shown.length < plan.picks.length) {
       y += rowH;
@@ -1287,7 +1294,7 @@
   }
 
   // A shopping list for paper (or a PDF), with a box to tick for each pack.
-  function printBox(plan, totals, url) {
+  function printBox(plan, totals, url, prices = true) {
     let area = $('#print-area');
     if (!area) { area = document.createElement('div'); area.id = 'print-area'; document.body.append(area); }
     const byShop = new Map();
@@ -1295,13 +1302,13 @@
     const packs = plan.picks.reduce((n, x) => n + x.count, 0);
     area.innerHTML = `
       <h1>My vegan selection box</h1>
-      <p class="print-sum">${esc([plural(packs, 'pack'), totals.pieces ? `${totals.pieces} pieces` : '', money(totals.total), `prices from ${fmtDate(new Date().toISOString(), true)}`].filter(Boolean).join(' · '))}</p>
+      <p class="print-sum">${esc([plural(packs, 'pack'), totals.pieces ? `${totals.pieces} pieces` : '', prices ? money(totals.total) : '', prices ? `prices from ${fmtDate(new Date().toISOString(), true)}` : ''].filter(Boolean).join(' · '))}</p>
       ${[...byShop.entries()].map(([shop, xs]) => `<section>
-        <h2>${esc(shop)} <span>${esc(money(xs.reduce((n, x) => n + x.price * x.count, 0)))}</span></h2>
-        <ul>${xs.map((x) => `<li><span class="tick" aria-hidden="true"></span><span class="what"><b>${x.count > 1 ? `${x.count} × ` : ''}${esc(x.c.name)}</b>${x.s.size ? ` <span>${esc(x.s.size)}</span>` : ''}${nonVegan(x.c).length ? `<br><span>Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}</span><span class="cost">${esc(money(x.price * x.count))}</span></li>`).join('')}</ul>
+        <h2>${esc(shop)} ${prices ? `<span>${esc(money(xs.reduce((n, x) => n + x.price * x.count, 0)))}</span>` : ''}</h2>
+        <ul>${xs.map((x) => `<li><span class="tick" aria-hidden="true"></span><span class="what"><b>${x.count > 1 ? `${x.count} × ` : ''}${esc(x.c.name)}</b>${x.s.size ? ` <span>${esc(x.s.size)}</span>` : ''}${nonVegan(x.c).length ? `<br><span>Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}</span>${prices ? `<span class="cost">${esc(money(x.price * x.count))}</span>` : ''}</li>`).join('')}</ul>
       </section>`).join('')}
       ${totals.flavours.length ? `<p><b>Flavours:</b> ${totals.flavours.map((f) => esc(`${f.name}${f.pieces ? ` ${f.pieces}` : ''}`)).join(', ')}</p>` : ''}
-      <p class="print-link">Open this box with today's prices:<br>${esc(url)}</p>
+      <p class="print-link">Open this box online:<br>${esc(url)}</p>
       <p class="print-foot">veganselectionbox.co.uk · ${esc(hashtag())}</p>`;
     addEventListener('afterprint', () => { area.innerHTML = ''; }, { once: true });
     window.print();
@@ -1363,7 +1370,7 @@
       <div class="detail-body">
         <header><h2 id="box-title">Build your own box</h2></header>
         <ol class="steps" aria-label="Steps">${STEPS.map((t, i) => `<li class="${i === box.step ? 'on' : i < box.step ? 'done' : ''}"><button type="button" data-box-step="${i}" ${i === box.step ? 'aria-current="step"' : ''} ${i > box.step && !boxStepValid() ? 'disabled' : ''}>${i + 1}. ${t}</button></li>`).join('')}</ol>
-        <div class="box-step">${boxStep().replace('<h3>', '<h3 tabindex="-1">')}</div>
+        <div class="box-step${box.step === 3 && box.hidePrices ? ' prices-hidden' : ''}">${boxStep().replace('<h3>', '<h3 tabindex="-1">')}</div>
         <footer class="box-nav">
           ${box.step ? '<button type="button" class="btn ghost" data-box-go="-1">Back</button>' : '<span></span>'}
           ${box.step < 3 ? `<span class="muted small">${boxSummary()}</span><button type="button" class="btn" data-box-go="1" ${boxStepValid() ? '' : 'disabled'}>${box.step === 2 ? 'Build my box' : 'Next'}</button>` : '<button type="button" class="btn" data-box-step="0">Start again</button>'}
@@ -1373,7 +1380,7 @@
     // goes back to the control that was used.
     const dlg = $('#box');
     if (!dlg.open) return;
-    const hash = box.step === 3 && lastPlan?.picks.length ? boxHash(lastPlan) : '#box';
+    const hash = box.step === 3 && lastPlan?.picks.length ? boxHash(lastPlan, { prices: !box.hidePrices }) : '#box';
     if (location.hash !== hash) history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
     if (moved) $('.box-step h3', dlg)?.focus();
     else restoreFocus(key && `#box ${key}`, '#box .box-step h3');
@@ -1388,7 +1395,7 @@
     const dlg = $('#box');
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
-    const open = () => { box.step = 0; box.qty = {}; box.fixed = null; renderBox(); if (!dlg.open) dlg.showModal(); };
+    const open = () => { box.step = 0; box.qty = {}; box.fixed = null; box.hidePrices = false; renderBox(); if (!dlg.open) dlg.showModal(); };
     // A box link (shared, saved or bookmarked) opens straight on that box.
     const openLink = (hash) => {
       const saved = readBoxHash(hash);
@@ -1431,12 +1438,14 @@
       else if (d.open) return openDetail(d.open);
       else if (d.boxShare) return shareBox(d.boxShare);
       else if (d.boxSave) return saveBoxAs(d.boxSave);
+      else if (d.boxShowPrices) box.hidePrices = false;
       else if (d.boxForget) storeSaved(savedBoxes().filter((_, i) => i !== Number(d.boxForget)));
       else return;
       // Leaving a saved box's result goes back to building: its quantities carry over.
       if (box.fixed && box.step < 3) {
         box.qty = box.step === 0 ? {} : Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
         box.fixed = null;
+        box.hidePrices = false;
       }
       saveBox();
       renderBox();
@@ -1462,7 +1471,10 @@
       else if (id === 'box-noalcohol') box.noAlcohol = e.target.checked;
       else if (id === 'box-vegan') box.veganOnly = e.target.checked;
       else if (id === 'box-allvegan') box.allVegan = e.target.checked;
-      else return;
+      else if (id === 'box-share-prices') {
+        sharePrices = e.target.checked;
+        try { localStorage.setItem('share-prices', sharePrices ? '1' : '0'); } catch { /* no storage */ }
+      } else return;
       saveBox();
       renderBox();
     });

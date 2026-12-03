@@ -236,6 +236,9 @@ by the piece count of a different pack.
   the same chocolates again with the latest prices: copy it, share it, save the box on the
   device (listed under *Your saved boxes* on the first step), save it as an image
   (1080 × 1350, for photo posts), or print it as a shopping list with tick boxes.
+  *Show prices when sharing* (remembered on the device) can be turned off for a gift: the
+  link, image and post then leave out prices and the budget, and the link (`&np=1`) opens
+  the box with prices hidden, with a *Show prices* button.
   Posts sharing a box are kept apart: the end of the box builder drafts one (what's in
   the box, the total, the hashtag and the box's link) with buttons to post it on
   Bluesky or Mastodon, share it from a phone, or copy it. Posts that link to `/#box`,
