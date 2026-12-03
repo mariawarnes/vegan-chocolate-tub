@@ -438,24 +438,16 @@ tr.nv-row td { background: #fde8e4; }
 .post-facts { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .post-text { margin: 6px 0 0; font-size: .9rem; color: var(--ink-soft); overflow-wrap: anywhere; white-space: pre-line; }
 
-/* Sharing a box, at the end of the box builder */
-.box-share { margin-top: 18px; padding: 14px; border-radius: 12px; background: #fff; border: 2px solid var(--gold); display: grid; gap: 8px; }
-.box-share h3, .box-gallery h3 { margin: 0; }
-.box-share p { margin: 0; }
-.box-share textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .92rem; line-height: 1.4; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
-.box-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.box-share .masto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-soft); }
-.box-share .masto input { font: inherit; width: 14em; max-width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
+/* Sharing a box, at the end of the box builder: one button that opens the options */
+.box-share { margin-top: 18px; display: grid; gap: 10px; justify-items: start; }
+.box-share-menu { justify-self: stretch; display: grid; grid-template-columns: minmax(140px, 190px) 1fr; gap: 16px; align-items: start; padding: 14px; border-radius: 12px; background: #fff; border: 2px solid var(--gold); }
+.box-share-menu[hidden] { display: none; }
+.box-share-options { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.box-share-options p { margin: 0; }
+.box-share-option { display: grid; gap: 4px; justify-items: start; padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px dashed var(--line); }
 .box-share #box-share-status:empty { display: none; }
 .box-gallery { margin-top: 16px; display: grid; gap: 8px; }
-
-/* Keeping a finished box: its link, saved boxes, image and print */
-.box-save { margin-top: 18px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: grid; gap: 10px; }
-.box-save h3 { margin: 0; }
-.box-save p { margin: 0; }
-.box-link { display: flex; flex-wrap: wrap; gap: 8px; }
-.box-link input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: .88rem; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
-.box-save #box-save-status:empty { display: none; }
+.box-gallery h3 { margin: 0; }
 .box-saved-note { margin: 0; background: var(--good-bg); color: var(--good-ink); border-radius: 10px; padding: 8px 12px; font-size: .9rem; font-weight: 700; }
 .saved-boxes { margin-top: 18px; display: grid; gap: 8px; }
 .saved-boxes h3 { margin: 0; }
@@ -463,40 +455,16 @@ tr.nv-row td { background: #fde8e4; }
 .saved-boxes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
 .saved-boxes li .clear { margin-left: auto; }
 .post-open { display: inline-block; margin-top: 6px; font-weight: 800; }
-
-#print-area { display: none; }
-@media print {
-  @page { margin: 14mm; }
-  body:has(#print-area:not(:empty)) { background: #fff; color: #000; }
-  body:has(#print-area:not(:empty)) > :not(#print-area) { display: none !important; }
-  #print-area { display: block; font-family: "Nunito Sans", system-ui, sans-serif; color: #000; font-size: 11pt; line-height: 1.4; }
-  #print-area h1 { font-family: "Fraunces", Georgia, serif; font-size: 22pt; margin: 0 0 2pt; }
-  #print-area h2 { font-size: 13pt; margin: 14pt 0 4pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #000; display: flex; justify-content: space-between; }
-  #print-area section { break-inside: avoid; }
-  #print-area ul { list-style: none; margin: 0; padding: 0; }
-  #print-area li { display: flex; gap: 10pt; align-items: flex-start; padding: 5pt 0; border-bottom: .5pt solid #bbb; }
-  #print-area .tick { flex: none; width: 11pt; height: 11pt; border: 1.2pt solid #000; border-radius: 2pt; margin-top: 2pt; }
-  #print-area .what { flex: 1; }
-  #print-area .what span { color: #444; }
-  #print-area .cost { font-weight: 800; }
-  #print-area .print-sum { margin: 0; color: #444; }
-  #print-area .print-link { margin-top: 16pt; font-size: 9pt; overflow-wrap: anywhere; }
-  #print-area .print-foot { margin-top: 6pt; font-size: 9pt; color: #444; }
-}
-.box-save [data-box-save="device"]:disabled { opacity: 1; background: var(--good-bg); color: var(--good-ink); }
 .prices-hidden .pv { display: none !important; }
 
-/* The image they'd share, beside the ways to keep the box */
-.box-save-grid { display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 16px; align-items: start; }
-.box-save-controls { display: grid; gap: 10px; min-width: 0; }
-.box-preview { margin: 0; display: grid; gap: 6px; }
+/* The image they'd share, in the share menu */
+.box-preview { margin: 0; }
 .box-preview img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; background: #0d2419; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }
 .box-preview.loading img { animation: preview-wait 1.2s ease-in-out infinite alternate; }
 @keyframes preview-wait { from { opacity: .55; } to { opacity: .85; } }
-.box-preview figcaption { text-align: center; }
 @media (max-width: 600px) {
-  .box-save-grid { grid-template-columns: 1fr; }
-  .box-preview { width: min(240px, 70%); justify-self: center; }
+  .box-share-menu { grid-template-columns: 1fr; }
+  .box-preview { width: min(200px, 60%); justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) { .box-preview.loading img { animation: none; } }
 

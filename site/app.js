@@ -1248,8 +1248,8 @@
           </li>`).join('')}</ul>
         </section>`).join('')}
       ${plan.fixed ? '' : `<p class="muted small box-how">${boxHow()}</p>`}
-      ${boxSave(plan)}
-      ${boxShare(plan, lastTotals)}`;
+      ${boxShareMenu(plan)}
+      ${boxGallery()}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -1267,8 +1267,6 @@
   try { sharePrices = localStorage.getItem('share-prices') !== '0'; } catch { /* no storage */ }
   const sharingPrices = () => sharePrices && !box.hidePrices;
   const shareUrl = (plan) => boxUrl(plan, { prices: sharingPrices() });
-  let mastodonServer = 'mastodon.social';
-  try { mastodonServer = localStorage.getItem('mastodon-server') || mastodonServer; } catch { /* no storage */ }
 
   function boxPostText(plan, { total, pieces }) {
     const shops = unique(plan.picks.map((x) => x.s.shop));
@@ -1281,7 +1279,7 @@
     return text(n);
   }
 
-  // The image they'd share, drawn after each render (and reused by "Save as image").
+  // The image they would share, drawn after each render while the share menu is open.
   const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   let preview = { key: '', url: '', blob: null };
   let previewJob = 0;
@@ -1304,79 +1302,88 @@
     if (img) { img.src = preview.url; img.closest('.box-preview')?.classList.remove('loading'); }
   }
 
-  // Keep the box: its link, on this device, as an image, or on paper.
-  function boxSave(plan) {
-    const url = shareUrl(plan);
-    const saved = savedBoxes().some((b) => b.hash === boxHash(plan, { prices: !box.hidePrices }));
+  // One "Share this box" button that opens the ways to share it: the image with a
+  // ready-made post (words, hashtag and link), the link, or the shopping list.
+  let shareOpen = false;
+  function boxShareMenu(plan) {
     const ready = preview.key === previewKey(plan);
-    return `<section class="box-save" aria-labelledby="box-save-title">
-        <h3 id="box-save-title">Keep this box</h3>
-        <div class="box-save-grid">
-        <figure class="box-preview ${ready ? '' : 'loading'}">
-          <img id="box-preview" width="1080" height="1350" src="${ready ? preview.url : BLANK_IMG}" alt="${esc(previewAlt(plan, lastTotals))}">
-          <figcaption class="small muted">The image you'd share${sharingPrices() ? '' : ', without prices'}</figcaption>
-        </figure>
-        <div class="box-save-controls">
-        ${box.hidePrices ? '' : `<label class="check"><input type="checkbox" id="box-share-prices" ${sharePrices ? 'checked' : ''} aria-describedby="box-share-prices-hint"> Show prices when sharing</label>
-        <p class="small muted" id="box-share-prices-hint">For the link, the image and the post below. Turn it off for a gift: whoever opens the link sees the chocolates without prices.</p>`}
-        <p class="small">This link opens these chocolates again${sharingPrices() ? ', with the latest prices' : ', without prices'}. Bookmark it, or send it to someone.</p>
-        <div class="box-link">
-          <label for="box-link" class="sr-only">Link to this box</label>
-          <input id="box-link" type="text" readonly value="${esc(url)}">
-          <button type="button" class="btn" data-box-save="copy">Copy link</button>
-          ${navigator.share ? '<button type="button" class="btn" data-box-save="share">Share link…</button>' : ''}
-        </div>
-        <div class="box-share-actions">
-          <button type="button" class="btn ghost" data-box-save="device" ${saved ? 'disabled' : ''}>${saved ? 'Saved on this device ✓' : 'Save on this device'}</button>
-          <button type="button" class="btn ghost" data-box-save="image">Save as image</button>
-          <button type="button" class="btn ghost" data-box-save="print">Print or save as PDF</button>
-        </div>
-        <p class="small" id="box-save-status" role="status"></p>
-        </div>
+    return `<section class="box-share" aria-label="Share this box">
+        <button type="button" class="btn box-share-toggle" data-box-share-open="1" aria-expanded="${shareOpen}" aria-controls="box-share-menu">Share this box <span aria-hidden="true">${shareOpen ? '▴' : '▾'}</span></button>
+        <div id="box-share-menu" class="box-share-menu" ${shareOpen ? '' : 'hidden'}>${shareOpen ? `
+          <figure class="box-preview ${ready ? '' : 'loading'}">
+            <img id="box-preview" width="1080" height="1350" src="${ready ? preview.url : BLANK_IMG}" alt="${esc(previewAlt(plan, lastTotals))}">
+          </figure>
+          <div class="box-share-options">
+            ${box.hidePrices ? '' : `<label class="check"><input type="checkbox" id="box-share-prices" ${sharePrices ? 'checked' : ''}> Include prices</label>`}
+            <div class="box-share-option">
+              <button type="button" class="btn" data-box-share="post">Share image and post</button>
+              <p class="small muted">This image, a few words about your box with ${esc(hashtag())}, and its link. Post it on Bluesky or Mastodon and it shows up under <i>Boxes people built</i>.</p>
+            </div>
+            <button type="button" class="btn ghost" data-box-share="link">Copy link</button>
+            <button type="button" class="btn ghost" data-box-share="copy-list">Copy shopping list</button>
+            <button type="button" class="btn ghost" data-box-share="download-list">Download shopping list</button>
+            <p class="small" id="box-share-status" role="status"></p>
+          </div>` : ''}
         </div>
       </section>`;
   }
 
-  async function saveBoxAs(how) {
+  // The shopping list as plain text, shop by shop, with a box to tick for each pack.
+  function shoppingList(plan, totals) {
+    const prices = sharingPrices();
+    const packs = plan.picks.reduce((n, x) => n + x.count, 0);
+    const byShop = new Map();
+    for (const x of plan.picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
+    const lines = ['My vegan selection box', [plural(packs, 'pack'), totals.pieces ? `${totals.pieces} pieces` : '', prices ? money(totals.total) : '', prices ? `prices from ${fmtDate(new Date().toISOString(), true)}` : ''].filter(Boolean).join(' · ')];
+    for (const [shop, xs] of byShop) {
+      lines.push('', prices ? `${shop} (${money(xs.reduce((n, x) => n + x.price * x.count, 0))})` : shop);
+      for (const x of xs) {
+        lines.push(`[ ] ${x.count > 1 ? `${x.count} × ` : ''}${x.c.name}${x.s.size ? ` (${x.s.size})` : ''}${prices ? ` · ${money(x.price * x.count)}` : ''}`);
+        if (nonVegan(x.c).length) lines.push(`    Not vegan: ${nonVeganText(x.c)}`);
+      }
+    }
+    if (totals.flavours.length) lines.push('', `Flavours: ${totals.flavours.map((fl) => `${fl.name}${fl.pieces ? ` ${fl.pieces}` : ''}`).join(', ')}`);
+    lines.push('', `Open this box online: ${shareUrl(plan)}`);
+    return lines.join('\n');
+  }
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  async function shareBox(how) {
     const plan = lastPlan;
     if (!plan?.picks.length) return;
-    const url = shareUrl(plan);
-    const status = $('#box-save-status');
+    const status = $('#box-share-status');
     const say = (msg) => { if (status) status.textContent = msg; };
-    if (how === 'copy') {
-      try { await navigator.clipboard.writeText(url); say('Link copied.'); } catch { $('#box-link')?.select(); say('Couldn\'t copy. The link is selected: copy it yourself.'); }
-    } else if (how === 'share') {
-      try { await navigator.share({ title: 'My vegan selection box', text: boxPostText(plan, lastTotals), url }); } catch { /* closed without sharing */ }
-    } else if (how === 'device') {
-      const hash = boxHash(plan, { prices: !box.hidePrices });
-      const entry = { hash, saved_at: new Date().toISOString(), count: plan.picks.length, total: box.hidePrices ? null : lastTotals.total, names: listText(plan.picks.slice(0, 3).map((x) => x.c.name).concat(plan.picks.length > 3 ? [`${plan.picks.length - 3} more`] : [])) };
-      if (!storeSaved([entry, ...savedBoxes().filter((b) => b.hash !== hash)])) return say('Couldn\'t save: this browser isn\'t keeping data for the site. Bookmark the link instead.');
-      const b = $('[data-box-save="device"]');
-      if (b) { b.textContent = 'Saved on this device ✓'; b.disabled = true; }
-      say('Saved. Find it under "Your saved boxes" when you start the builder.');
-    } else if (how === 'image') {
-      say('Making the image…');
-      const blob = preview.key === previewKey(plan) && preview.blob ? preview.blob : await boxImage(plan, lastTotals, sharingPrices());
-      if (!blob) return say('Couldn\'t make the image in this browser.');
-      const name = 'my-vegan-selection-box.png';
-      const file = new File([blob], name, { type: 'image/png' });
-      // Phones get the share sheet (save to photos, or post it); computers download the file.
-      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-        say('');
-        try { await navigator.share({ files: [file] }); } catch { /* closed without sharing */ }
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        document.body.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-        say(`Saved ${name} to your downloads.`);
-      }
-    } else if (how === 'print') {
-      printBox(plan, lastTotals, boxUrl(plan, { prices: !box.hidePrices }), !box.hidePrices);
+    const copy = (text) => navigator.clipboard.writeText(text).then(() => true, () => false);
+    if (how === 'link') return say(await copy(shareUrl(plan)) ? 'Link copied.' : 'Couldn\'t copy in this browser.');
+    if (how === 'copy-list') return say(await copy(shoppingList(plan, lastTotals)) ? 'Shopping list copied.' : 'Couldn\'t copy in this browser. Download it instead.');
+    if (how === 'download-list') {
+      const name = 'vegan-selection-box-shopping-list.txt';
+      download(new Blob([shoppingList(plan, lastTotals)], { type: 'text/plain;charset=utf-8' }), name);
+      return say(`Saved ${name} to your downloads.`);
     }
+    if (how !== 'post') return;
+    const text = boxPostText(plan, lastTotals);
+    say('Making the image…');
+    const blob = preview.key === previewKey(plan) && preview.blob ? preview.blob : await boxImage(plan, lastTotals, sharingPrices());
+    const file = blob && new File([blob], 'my-vegan-selection-box.png', { type: 'image/png' });
+    // The device's share sheet, with the image and the words together.
+    if (file && navigator.canShare?.({ files: [file], text })) {
+      say('');
+      try { await navigator.share({ files: [file], text }); } catch { /* closed without sharing */ }
+      return;
+    }
+    // No share sheet for images here: save the image and copy the words.
+    if (file) download(blob, file.name);
+    const copied = await copy(text);
+    say([file ? 'Saved the image to your downloads' : 'Couldn\'t make the image in this browser', copied ? 'and copied the post with its link. Paste it into a new post and add the image.' : 'but couldn\'t copy the post. Use Copy link instead.'].join(' '));
   }
 
   // A picture of the box, sized for a phone screen or a photo post (1080 × 1350).
@@ -1504,77 +1511,19 @@
     return new Promise((resolve) => cv.toBlob(resolve, 'image/png'));
   }
 
-  // A shopping list for paper (or a PDF), with a box to tick for each pack.
-  function printBox(plan, totals, url, prices = true) {
-    let area = $('#print-area');
-    if (!area) { area = document.createElement('div'); area.id = 'print-area'; document.body.append(area); }
-    const byShop = new Map();
-    for (const x of plan.picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
-    const packs = plan.picks.reduce((n, x) => n + x.count, 0);
-    area.innerHTML = `
-      <h1>My vegan selection box</h1>
-      <p class="print-sum">${esc([plural(packs, 'pack'), totals.pieces ? `${totals.pieces} pieces` : '', prices ? money(totals.total) : '', prices ? `prices from ${fmtDate(new Date().toISOString(), true)}` : ''].filter(Boolean).join(' · '))}</p>
-      ${[...byShop.entries()].map(([shop, xs]) => `<section>
-        <h2>${esc(shop)} ${prices ? `<span>${esc(money(xs.reduce((n, x) => n + x.price * x.count, 0)))}</span>` : ''}</h2>
-        <ul>${xs.map((x) => `<li><span class="tick" aria-hidden="true"></span><span class="what"><b>${x.count > 1 ? `${x.count} × ` : ''}${esc(x.c.name)}</b>${x.s.size ? ` <span>${esc(x.s.size)}</span>` : ''}${nonVegan(x.c).length ? `<br><span>Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}</span>${prices ? `<span class="cost">${esc(money(x.price * x.count))}</span>` : ''}</li>`).join('')}</ul>
-      </section>`).join('')}
-      ${totals.flavours.length ? `<p><b>Flavours:</b> ${totals.flavours.map((f) => esc(`${f.name}${f.pieces ? ` ${f.pieces}` : ''}`)).join(', ')}</p>` : ''}
-      <p class="print-link">Open this box online:<br>${esc(url)}</p>
-      <p class="print-foot">veganselectionbox.co.uk · ${esc(hashtag())}</p>`;
-    addEventListener('afterprint', () => { area.innerHTML = ''; }, { once: true });
-    window.print();
-  }
-
-  function boxShare(plan, totals) {
-    const text = boxPostText(plan, totals);
+  function boxGallery() {
     const boxes = data.boxes || [];
-    return `<section class="box-share" aria-labelledby="box-share-title">
-        <h3 id="box-share-title">Built a box? Share it</h3>
-        <p class="small">Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b> and it shows up under <i>Boxes people built</i>. Change the words as you like, and add the image above, or a photo once it's packed.</p>
-        <label for="box-post" class="sr-only">Your post</label>
-        <textarea id="box-post" rows="7" spellcheck="true">${esc(text)}</textarea>
-        <p class="small muted" id="box-post-count">${postCount(text)}</p>
-        <div class="box-share-actions">
-          <button type="button" class="btn" data-box-share="bluesky">Post on Bluesky${NEW_TAB}</button>
-          <button type="button" class="btn" data-box-share="mastodon">Post on Mastodon${NEW_TAB}</button>
-          ${navigator.share ? '<button type="button" class="btn ghost" data-box-share="device">Share…</button>' : ''}
-          <button type="button" class="btn ghost" data-box-share="copy">Copy text</button>
-        </div>
-        <label class="masto small">Your Mastodon server <input id="box-masto" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(mastodonServer)}"></label>
-        <p class="small" id="box-share-status" role="status"></p>
-      </section>
-      <section class="box-gallery" aria-labelledby="box-gallery-title">
+    return `<section class="box-gallery" aria-labelledby="box-gallery-title">
         <h3 id="box-gallery-title">Boxes people built</h3>
         ${boxes.length ? `<ul class="posts">${boxes.map((p) => postItem(p, false, p.box_hash)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
       </section>`;
-  }
-  const postCount = (text) => {
-    const n = blueskyLength(text);
-    return n > BLUESKY_LIMIT ? `${n} characters: too long for Bluesky (${BLUESKY_LIMIT}), fine for Mastodon (500).` : `${n} of ${BLUESKY_LIMIT} characters for Bluesky (it shortens the link).`;
-  };
-
-  async function shareBox(how) {
-    const text = $('#box-post')?.value.trim() || '';
-    const status = $('#box-share-status');
-    const say = (msg) => { if (status) status.textContent = msg; };
-    if (!text) return say('Write something to post first.');
-    if (how === 'bluesky') {
-      window.open(`https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    } else if (how === 'mastodon') {
-      const server = ($('#box-masto')?.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
-      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(server)) return say('Type your Mastodon server, for example mastodon.social.');
-      window.open(`https://${server}/share?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    } else if (how === 'device') {
-      try { await navigator.share({ text }); } catch { /* closed without sharing */ }
-    } else if (how === 'copy') {
-      try { await navigator.clipboard.writeText(text); say('Copied. Paste it into your post.'); } catch { say('Couldn\'t copy. Select the text and copy it yourself.'); }
-    }
   }
 
   let shownStep = null;
   function renderBox() {
     const key = focusKey(document.activeElement);
     const moved = shownStep !== box.step;
+    if (moved) shareOpen = false;
     shownStep = box.step;
     $('#box-content').innerHTML = `
       <div class="detail-foil" style="--foil:var(--gold)"></div>
@@ -1649,7 +1598,12 @@
       else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
       else if (d.open) return openDetail(d.open);
       else if (d.boxShare) return shareBox(d.boxShare);
-      else if (d.boxSave) return saveBoxAs(d.boxSave);
+      else if (d.boxShareOpen) {
+        shareOpen = !shareOpen;
+        renderBox();
+        if (shareOpen) $('#box-share-menu')?.scrollIntoView?.({ block: 'nearest' });
+        return;
+      }
       else if (d.boxShowPrices) box.hidePrices = false;
       else if (d.boxForget) storeSaved(savedBoxes().filter((_, i) => i !== Number(d.boxForget)));
       else return;
@@ -1665,12 +1619,6 @@
     });
     // Typing a budget updates in place, so the Next button isn't redrawn mid-click.
     dlg.addEventListener('input', (e) => {
-      if (e.target.id === 'box-post') { $('#box-post-count').textContent = postCount(e.target.value.trim()); return; }
-      if (e.target.id === 'box-masto') {
-        mastodonServer = e.target.value.trim();
-        try { localStorage.setItem('mastodon-server', mastodonServer); } catch { /* no storage */ }
-        return;
-      }
       if (e.target.id !== 'box-budget') return;
       box.budget = Math.max(0, Number(e.target.value) || 0);
       saveBox();
