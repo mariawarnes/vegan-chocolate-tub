@@ -43,7 +43,7 @@ async function fetchIcons(domains) {
 
 async function build() {
   const chocolates = await loadChocolates();
-  const { links, generated_at } = await loadAvailability();
+  const { links, generated_at, next_check_at } = await loadAvailability();
 
   // Only publish what the page needs for each link.
   const stock = {};
@@ -108,6 +108,7 @@ async function build() {
     JSON.stringify({
       built_at: new Date().toISOString(),
       stock_checked_at: generated_at || null,
+      stock_next_check_at: next_check_at || null,
       social: { hashtag: HASHTAG, checked_at: social.checked_at || null, sources: social.sources || {} },
       chocolates, stock, shops, flavours, posts,
     }, null, 1),

@@ -90,7 +90,9 @@ async function main() {
   }
   await Promise.all(Array.from({ length: PARALLEL_SHOPS }, worker));
 
-  state.generated_at = now.toISOString();
+  // "Last checked" only moves when links were actually checked.
+  if (rows.length) state.generated_at = now.toISOString();
+  state.next_check_at = Object.values(state.links).map((r) => r.next_check_at).filter(Boolean).sort()[0] || null;
   await mkdir(path.dirname(AVAILABILITY_FILE), { recursive: true });
   await writeFile(AVAILABILITY_FILE, JSON.stringify(state, null, 2) + '\n');
 

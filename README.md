@@ -78,26 +78,29 @@ rather than being filled in with a guess.
 ## Availability: how the stock checking works
 
 A GitHub Action ([`.github/workflows/site.yml`](.github/workflows/site.yml)) runs
-every 3 hours. Each run only checks the shop links that are **due**, so how often a
-link is checked depends on its last result:
+every 3 hours, mainly to collect `#VeganSelectionBox` posts. Shop links are only
+checked when they're **due**, on a fixed calendar:
 
-| Last result | Chocolate season (1 Oct – 15 Jan) | Rest of the year |
-|---|---|---|
-| Out of stock (watching for a restock) | every ~6 h | daily |
-| In stock | every ~12 h | every 2 days |
-| Just changed (to confirm it wasn't a blip) | within 6 h | within 6 h |
-| Page gone or delisted | weekly | weekly |
-| Shop blocked the checker / error | backs off: 12 h → 24 h → 48 h … up to a week | same |
+| | When every link is checked |
+|---|---|
+| Chocolate season (1 Oct – 15 Jan) | weekly, on Monday morning |
+| Rest of the year | monthly, on the 1st |
+
+All links share the same slots, so each stock check is a single run. A link checked
+in late September is picked up on the season's first Monday. If a shop blocks the
+checker, it's tried again at the next slot and the last good result is kept. To check
+everything now, use *Re-check every shop link now* (below).
 
 To read a product page, the checker uses the structured data shops publish for
 Google Shopping first, then meta tags, then the shop's embedded page data. If
 none of those work, it looks for wording like "out of stock" or "add to basket".
-A failed check never wipes out the last good result. Results older than a week
-show as "No result in 7 days".
+A failed check never wipes out the last good result. A result counts as current
+until just after the next check is due (9 days in season, 35 out of season); after
+that it shows as "No recent result".
 
 Each product's stock status comes only from evidence, strongest first:
 
-- **In stock online:** at least one link's latest result (from the last 7 days) is in stock.
+- **In stock online:** at least one link's latest current result is in stock.
 - **Seen in a shop:** *Last seen* is a full date in the last 21 days.
 - **Out of stock online:** current results exist and all of them say out of stock or page removed.
 - **No current data:** none of the above. The page says why, for example "2 links not checked
@@ -151,13 +154,12 @@ the editor (or in the YAML):
 ```
 
 A shop entry without a link can still hold a typed price. A typed price and the checker's prices sit in the same history; whichever is newer
-is the current price. A price counts as current for 7 days, or until the offer end
-date if the shop gave one. Once an offer has ended, it shows as ended.
+is the current price. A price counts as current as long as a check result does (9
+days in season, 35 out of season), or until the offer end date if the shop gave one. Once an offer has ended, it shows as ended.
 
 - **Cards:** the cheapest current price and which shop, "From" when shops differ,
   price per piece, and ↓ / ↑ with the amount if a price changed in the last 30 days.
-  A price older than 7 days is only used when there's no newer one, and then
-  shows its age.
+  An older price is only used when there's no current one, and then shows its age.
 - **Popup:** a Prices table per link with the price, price per piece, lowest and
   highest with dates, the last change, and a price-over-time chart. Hover a step
   for its dates.

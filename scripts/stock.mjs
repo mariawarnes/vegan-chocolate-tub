@@ -269,34 +269,34 @@ export function interpretResponse({ status, finalUrl, requestedUrl, body }) {
 }
 
 // ---------------------------------------------------------------------------
-// Scheduling: check more often when it matters
+// Scheduling: weekly in the chocolate season, monthly the rest of the year
 // ---------------------------------------------------------------------------
 
-/** Chocolate season: 1 Oct – 15 Jan, when stock changes fastest. */
+/** Chocolate season: 1 Oct – 15 Jan. */
 export function inSeason(date) {
   const m = date.getUTCMonth();
   return m >= 9 || (m === 0 && date.getUTCDate() <= 15);
 }
 
-export function baseInterval(rec, now) {
-  const season = inSeason(now);
-  switch (rec.status) {
-    case 'out_of_stock':
-      return (season ? 6 : 24) * HOUR; // watch for restocks
-    case 'in_stock':
-      return (season ? 12 : 48) * HOUR;
-    case 'gone':
-      return 7 * 24 * HOUR;
-    default: {
-      // blocked / error / unknown: back off so we don't hammer a shop that refuses us
-      const fails = Math.max(1, rec.fails || 1);
-      return Math.min(12 * 2 ** (fails - 1), 7 * 24) * HOUR;
-    }
-  }
+export const CHECK_HOUR_UTC = 6;
+
+/**
+ * When a link is next checked: in season, the next Monday morning; out of
+ * season, the 1st of the next month. Every link shares the same slots, so a
+ * stock check is one run a week (or a month), not a trickle. A link checked
+ * late in September is picked up on the season's first Monday, not a month later.
+ */
+export function nextSlot(now) {
+  const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CHECK_HOUR_UTC));
+  const monday = new Date(t);
+  const daysToMonday = (8 - t.getUTCDay()) % 7 || 7;
+  monday.setUTCDate(t.getUTCDate() + daysToMonday);
+  if (inSeason(monday)) return monday;
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, CHECK_HOUR_UTC));
 }
 
 /** Fold a new check result into a link's saved record. */
-export function applyResult(prev, result, now = new Date(), rand = Math.random) {
+export function applyResult(prev, result, now = new Date()) {
   prev = prev || {};
   const at = now.toISOString();
   const rec = {
@@ -308,7 +308,6 @@ export function applyResult(prev, result, now = new Date(), rand = Math.random) 
     history: [...(prev.history || [])],
   };
   if (result.price) recordPrice(rec, result.price, at);
-  let interval;
   if (DEFINITIVE.includes(result.status)) {
     const changed = prev.last_known?.status !== result.status;
     rec.fails = 0;
@@ -319,15 +318,11 @@ export function applyResult(prev, result, now = new Date(), rand = Math.random) 
       rec.history.push({ status: result.status, at });
       rec.history = rec.history.slice(-20);
     }
-    interval = baseInterval(rec, now);
-    // Status just flipped: double-check sooner in case it was a blip.
-    if (changed && prev.last_known) interval = Math.min(interval, 6 * HOUR);
   } else {
+    // Blocked or failed: the last good result is kept, and it's tried again at the next slot.
     rec.fails = (prev.fails || 0) + 1;
-    interval = baseInterval(rec, now);
   }
-  const jitter = 0.85 + 0.3 * rand(); // spread checks out a bit
-  rec.next_check_at = new Date(now.getTime() + interval * jitter).toISOString();
+  rec.next_check_at = nextSlot(now).toISOString();
   return rec;
 }
 

@@ -73,9 +73,9 @@
       <summary>Where the numbers come from</summary>
       <ul>
         <li>Each product link is checked automatically. It reads the structured data shops publish for search engines, then meta tags, then the shop's page data, and only then the page wording (“out of stock”, “add to basket”). Each result records how it was read.</li>
-        <li>Checks run more often when it matters: out-of-stock links every ~6 hours from October to mid-January, in-stock links every ~12 hours, and less often the rest of the year. Shops that block the checker are retried with growing gaps.</li>
-        <li>Prices are read at every check from the same structured data, meta tags or page data, never from loose page text (unit prices and other products' prices sit right next to the real one). Each price change is kept, with the lowest and highest ever seen. Prices added with a date count too, alongside “was” prices, loyalty-card prices and offer end dates. “Cheapest” uses prices from the last 7 days when there are any. Price per piece is only shown when a product has one pack size.</li>
-        <li>A check result counts as current for 7 days. Something added with a date counts as seen for 21 days.</li>
+        <li>Every link is checked once a week, on Monday, from October to mid-January, and on the 1st of each month the rest of the year. A shop that blocks a check is tried again at the next one, and the last good result is kept.</li>
+        <li>Prices are read at every check from the same structured data, meta tags or page data, never from loose page text (unit prices and other products' prices sit right next to the real one). Each price change is kept, with the lowest and highest ever seen. Prices added with a date count too, alongside “was” prices, loyalty-card prices and offer end dates. “Cheapest” uses current prices when there are any. Price per piece is only shown when a product has one pack size.</li>
+        <li>A check result counts as current until just after the next check is due (9 days in season, 35 out of season). Something added with a date counts as seen for 21 days.</li>
         <li>History charts start from the first check, so they fill in over time.</li>
       </ul>
     </details>

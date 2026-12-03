@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectStock, detectPrice, interpretResponse, applyResult, isDue, inSeason, HOUR } from './stock.mjs';
+import { detectStock, detectPrice, interpretResponse, applyResult, isDue, inSeason, nextSlot, HOUR } from './stock.mjs';
 import { normaliseChocolate, cleanUrl, seenDate } from './lib.mjs';
 
 const ld = (obj) => `<html><head><script type="application/ld+json">${JSON.stringify(obj)}</script></head><body></body></html>`;
@@ -47,43 +47,41 @@ test('season is Oct to mid-Jan', () => {
   assert.equal(inSeason(new Date('2027-03-01')), false);
 });
 
-test('schedules out-of-stock links more often than in-stock ones', () => {
-  const now = new Date('2026-12-02T12:00:00Z');
-  const mid = () => 0.5; // no jitter
-  const hoursUntil = (rec) => (Date.parse(rec.next_check_at) - now.getTime()) / HOUR;
-
-  const out = applyResult(null, { status: 'out_of_stock' }, now, mid);
-  const inn = applyResult(null, { status: 'in_stock' }, now, mid);
-  assert.equal(hoursUntil(out), 6);
-  assert.equal(hoursUntil(inn), 12);
-  assert.equal(inn.last_in_stock_at, now.toISOString());
-
-  // off season it relaxes
-  const summer = new Date('2027-06-01T12:00:00Z');
-  assert.equal((Date.parse(applyResult(null, { status: 'in_stock' }, summer, mid).next_check_at) - summer) / HOUR, 48);
+test('checks weekly on Mondays in season, monthly on the 1st out of season', () => {
+  const at = (iso) => nextSlot(new Date(iso)).toISOString();
+  // Thu 3 Dec 2026 → Mon 7 Dec
+  assert.equal(at('2026-12-03T10:00:00Z'), '2026-12-07T06:00:00.000Z');
+  // a Monday after the slot → the following Monday
+  assert.equal(at('2026-12-07T09:00:00Z'), '2026-12-14T06:00:00.000Z');
+  // mid-January: the next Monday would be out of season → 1 Feb
+  assert.equal(at('2027-01-14T12:00:00Z'), '2027-02-01T06:00:00.000Z');
+  // summer → 1st of next month
+  assert.equal(at('2027-06-10T12:00:00Z'), '2027-07-01T06:00:00.000Z');
+  // late September → the season's first Monday, not a month later
+  assert.equal(at('2027-09-29T12:00:00Z'), '2027-10-04T06:00:00.000Z');
+  // mid-September → 1 Oct (out of season: next slot is the 1st)
+  assert.equal(at('2027-09-15T12:00:00Z'), '2027-10-01T06:00:00.000Z');
+  // every status gets the same slot
+  const now = new Date('2026-12-03T10:00:00Z');
+  for (const status of ['in_stock', 'out_of_stock', 'gone', 'blocked']) assert.equal(applyResult(null, { status }, now).next_check_at, '2026-12-07T06:00:00.000Z');
+  assert.equal(applyResult(null, { status: 'in_stock' }, now).last_in_stock_at, now.toISOString());
 });
 
-test('keeps last known status through failures and backs off', () => {
-  const t0 = new Date('2026-12-01T00:00:00Z');
-  let rec = applyResult(null, { status: 'in_stock' }, t0, () => 0.5);
-  rec = applyResult(rec, { status: 'blocked' }, new Date('2026-12-01T12:00:00Z'), () => 0.5);
+test('keeps last known status through failures', () => {
+  let rec = applyResult(null, { status: 'in_stock' }, new Date('2026-12-01T00:00:00Z'));
+  rec = applyResult(rec, { status: 'blocked' }, new Date('2026-12-07T06:17:00Z'));
   assert.equal(rec.last_known.status, 'in_stock');
   assert.equal(rec.fails, 1);
-  const first = Date.parse(rec.next_check_at) - Date.parse(rec.checked_at);
-  rec = applyResult(rec, { status: 'error' }, new Date('2026-12-02T00:00:00Z'), () => 0.5);
-  const second = Date.parse(rec.next_check_at) - Date.parse(rec.checked_at);
-  assert.equal(second, first * 2);
+  assert.equal(rec.next_check_at, '2026-12-14T06:00:00.000Z');
 });
 
-test('records status changes in history', () => {
+test('records status changes in history, and is due at the slot', () => {
   let rec = applyResult(null, { status: 'out_of_stock' }, new Date('2026-12-01T00:00:00Z'));
-  rec = applyResult(rec, { status: 'out_of_stock' }, new Date('2026-12-01T06:00:00Z'));
-  rec = applyResult(rec, { status: 'in_stock' }, new Date('2026-12-01T12:00:00Z'), () => 0.5);
+  rec = applyResult(rec, { status: 'out_of_stock' }, new Date('2026-12-07T06:17:00Z'));
+  rec = applyResult(rec, { status: 'in_stock' }, new Date('2026-12-14T06:17:00Z'));
   assert.deepEqual(rec.history.map((h) => h.status), ['out_of_stock', 'in_stock']);
-  // just flipped: re-check within 6h to confirm
-  assert.ok(Date.parse(rec.next_check_at) - Date.parse('2026-12-01T12:00:00Z') <= 6 * HOUR);
-  assert.equal(isDue(rec, new Date('2026-12-01T13:00:00Z')), false);
-  assert.equal(isDue(rec, new Date('2026-12-02T00:00:00Z')), true);
+  assert.equal(isDue(rec, new Date('2026-12-20T23:00:00Z')), false);
+  assert.equal(isDue(rec, new Date('2026-12-21T06:17:00Z')), true);
   assert.equal(isDue(undefined), true);
 });
 

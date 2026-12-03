@@ -6,7 +6,10 @@
   // ---------------------------------------------------------------------------
   const DAY = 864e5;
   const HOUR = 36e5;
-  const FRESH_FOR = 7 * DAY;   // a check result counts as current for a week
+  // Stock is checked weekly in the season (1 Oct – 15 Jan) and monthly otherwise,
+  // so a result stays current until a little after the next check is due.
+  const inSeason = (t) => { const d = new Date(t); return d.getUTCMonth() >= 9 || (d.getUTCMonth() === 0 && d.getUTCDate() <= 15); };
+  const FRESH_FOR = (inSeason(Date.now()) ? 9 : 35) * DAY;
   const SEEN_FOR = 21 * DAY;   // something added with a date counts as seen for three weeks
   const HISTORY_DAYS = 30;     // span of the history charts
   const FOILS = ['#b8283a', '#6b2c91', '#d18a12', '#1f7a6d', '#2456a8', '#c4501d', '#a3266f', '#3f7d24', '#8c6a12'];
@@ -60,7 +63,7 @@
     blocked:      { label: 'Shop blocked the check', tone: 'warn', glyph: '!' },
     error:        { label: 'Page failed to load',  tone: 'warn', glyph: '!' },
     unknown:      { label: 'Page gave no stock info', tone: 'warn', glyph: '!' },
-    stale:        { label: 'No result in 7 days',  tone: 'warn', glyph: '!' },
+    stale:        { label: 'No recent result',     tone: 'warn', glyph: '!' },
     unchecked:    { label: 'Not checked yet',      tone: 'none', glyph: '·' },
     nolink:       { label: 'No product link',      tone: 'none', glyph: '·' },
     manual:       { label: 'Not auto-checked',     tone: 'none', glyph: '·' },
@@ -781,10 +784,10 @@
       <div class="live-panel">
         <dl>
           <div><dt>Last updated</dt><dd>${updated ? esc(seenText(updated.slice(0, 10))) : '—'}</dd></div>
-          <div><dt>Stock and prices checked</dt><dd>${data.stock_checked_at ? esc(ago(data.stock_checked_at)) : 'not yet'}</dd></div>
+          <div><dt>Stock and prices checked</dt><dd>${data.stock_checked_at ? esc(ago(data.stock_checked_at)) : 'not yet'}${data.stock_next_check_at && ms(data.stock_next_check_at) > now ? `<br><span class="muted small">next ${esc(new Date(ms(data.stock_next_check_at)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }))}</span>` : ''}</dd></div>
           <div><dt>${esc(hashtag())} posts checked</dt><dd>${data.social?.checked_at ? esc(ago(data.social.checked_at)) : 'not yet'}${src.length ? `<br><span class="muted small">${src.map(([n, v]) => `${esc(n)} ${v.ok ? '✓' : '✕'}`).join(' · ')}</span>` : ''}</dd></div>
         </dl>
-        <p class="muted small">Checks run every 3 hours.</p>
+        <p class="muted small">Stock and prices are checked every Monday from October to mid-January, and on the 1st of each month the rest of the year. Posts are collected every 3 hours.</p>
       </div>`;
   }
 
