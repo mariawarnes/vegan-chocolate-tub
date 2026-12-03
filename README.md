@@ -224,6 +224,16 @@ by the piece count of a different pack.
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
   where any flavour isn't vegan. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are listed separately.
+  The last step has a *Fill the box for* panel: one goal, **Most for the money** (the
+  default, most pieces per pound) or **Most variety** (packs that add flavours not yet
+  in the box, then cheaper packs so more different chocolates fit), plus two extras.
+  **Fewest shops** fills from one shop and only adds another (whichever gives the best
+  box) when nothing more fits, using a dearer link at a shop already in the box if need
+  be. **Only selected flavours** keeps packs where every flavour is one you picked,
+  rather than any. An option that can't apply is shown unavailable with the reason:
+  only selected flavours needs flavours picked, fewest shops needs more than one shop,
+  and most variety is off when only one flavour is picked with only selected flavours
+  on. Changing an option on a saved or shared box makes it your own box again.
 - **Sightings from social media:** people post on Bluesky or Mastodon with
   `#VeganSelectionBox`, naming the chocolate, the shop and (optionally) the price. Every
   3 hours the job collects those posts; each build matches them to a chocolate (it must

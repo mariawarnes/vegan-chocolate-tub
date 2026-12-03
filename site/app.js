@@ -882,7 +882,8 @@
   }
 
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
-  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, qty: {} };
+  // variety, fewestShops, onlyFlavours: the "Fill the box for" options on the last step.
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, fewestShops: false, onlyFlavours: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
   try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
   const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, hidePrices: false })); } catch { /* no storage */ } };
@@ -901,23 +902,42 @@
       if (box.allVegan && nonVegan(c).length) continue;
       const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !['out_of_stock', 'gone'].includes(l.st.kind));
       if (!links.length) continue;
-      let best = null;
+      // Every priced link, cheapest first: "Fewest shops" may use a dearer one
+      // at a shop that's already in the box.
+      const tags = flavourTags(c);
+      const options = [];
       for (const l of links) {
         const lp = linkPrice(l.s, c);
         if (!lp || lp.offerOver) continue;
         const useMember = box.loyalty && lp.member != null;
         const price = useMember ? lp.member : lp.amount;
-        if (!best || price < best.price) best = { c, lp, s: l.s, kind: l.st.kind, price, useMember, pieces: lp.pieces, tags: flavourTags(c) };
+        options.push({ c, lp, s: l.s, kind: l.st.kind, price, useMember, pieces: lp.pieces, tags });
       }
-      if (best) priced.push(best);
+      options.sort((a, b) => a.price - b.price);
+      options.forEach((x) => { x.options = options; });
+      if (options.length) priced.push(options[0]);
       else unpriced.push({ c, shops: unique(links.map((l) => l.s.shop)) });
     }
     return { priced, unpriced };
   }
 
+  // The "Fill the box for" options that apply right now. One goal (most for the money,
+  // or most variety), plus fewest shops and only selected flavours. An option that
+  // can't do anything is off: only selected flavours needs flavours picked, fewest
+  // shops needs more than one shop, and variety needs more than one flavour to vary.
+  function boxModes() {
+    const only = !!box.onlyFlavours && box.flavours.length > 0;
+    return {
+      only,
+      variety: !!box.variety && !(only && box.flavours.length < 2),
+      fewest: !!box.fewestShops && (box.shops || boxShops()).length > 1,
+    };
+  }
+
   // Fill the box. Products you set a quantity for go in first, at that quantity.
   // Then one of each other chocolate while the budget lasts: ones that add a flavour
-  // you asked for first, then the most pieces for the money.
+  // you asked for first, then the most pieces for the money (or, for most variety,
+  // flavours not yet in the box). Fewest shops keeps to the shops already in the box.
   function planBox(qty = box.qty) {
     const { priced, unpriced } = boxCandidates();
     // A saved or shared box: exactly those chocolates, at today's prices.
@@ -932,24 +952,56 @@
       const left = box.budget - picks.reduce((n, x) => n + x.price * x.count, 0);
       return (lastPlan = { picks, left, extras: [], pushedOut: [], missing, fixed: true, pricedCount: priced.length });
     }
+    const o = boxModes();
     const wanted = new Set(box.flavours);
-    const matches = (x) => !wanted.size || [...x.tags.keys()].some((k) => wanted.has(k));
-    const pool = priced.filter(matches);
-    const picks = [];
-    const covered = new Set();
-    const add = (x, count) => { picks.push({ ...x, count }); x.tags.forEach((_, k) => covered.add(k)); };
-    for (const x of pool) if (qty[x.c.id]) add(x, qty[x.c.id]);
-    let left = box.budget - picks.reduce((n, x) => n + x.price * x.count, 0);
+    // Any of your flavours, or with "Only selected flavours" every flavour in the pack.
+    const matches = (tags) => {
+      if (!wanted.size) return true;
+      const keys = [...tags.keys()];
+      return o.only ? keys.length > 0 && keys.every((k) => wanted.has(k)) : keys.some((k) => wanted.has(k));
+    };
+    const pool = priced.filter((x) => matches(x.tags));
     const value = (x) => (x.pieces || 0) / x.price;
-    for (;;) {
-      const fit = pool.filter((x) => !picks.some((p) => p.c === x.c) && x.price <= left + 1e-9);
-      if (!fit.length) break;
-      const adds = (x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !covered.has(k)).length;
-      fit.sort((a, b) => adds(b) - adds(a) || value(b) - value(a) || a.price - b.price);
-      add(fit[0], 1);
-      left -= fit[0].price;
+    // A box being filled: its picks, the flavours and shops in it, and what's left to spend.
+    const st = { picks: [], covered: new Set(), used: new Set(), left: box.budget };
+    const add = (b, x, count) => { b.picks.push({ ...x, count }); x.tags.forEach((_, k) => b.covered.add(k)); b.used.add(x.s.shop); b.left -= x.price * count; };
+    for (const x of pool) if (qty[x.c.id]) add(st, x, qty[x.c.id]);
+    const adds = (b, x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !b.covered.has(k)).length;
+    const fresh = (b, x) => [...x.tags.keys()].filter((k) => !b.covered.has(k)).length;
+    // Most variety: flavours not yet in the box, then cheaper packs so more different
+    // chocolates fit. Most for the money: the most pieces per pound.
+    const better = (b) => (o.variety
+      ? (x, y) => adds(b, y) - adds(b, x) || fresh(b, y) - fresh(b, x) || x.price - y.price || value(y) - value(x)
+      : (x, y) => adds(b, y) - adds(b, x) || value(y) - value(x) || x.price - y.price);
+    const fits = (b, l, shops) => (!shops || shops.has(l.s.shop)) && l.price <= b.left + 1e-9;
+    const rest = (b) => pool.filter((x) => !b.picks.some((p) => p.c === x.c));
+    // One of each chocolate that fits, best first, each at its cheapest link
+    // (only at these shops, if given).
+    const fill = (b, shops = null) => {
+      for (;;) {
+        const fit = rest(b).map((x) => x.options.find((l) => fits(b, l, shops))).filter(Boolean);
+        if (!fit.length) return b;
+        add(b, fit.sort(better(b))[0], 1);
+      }
+    };
+    if (!o.fewest) fill(st);
+    else {
+      // Fewest shops: fill from the shops already in the box; when nothing more fits,
+      // add the one shop that gives the best box, and go again.
+      const pieces = (b) => b.picks.reduce((n, x) => n + (x.pieces || 0) * x.count, 0);
+      const got = (b) => [...b.covered].filter((k) => wanted.has(k)).length;
+      const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : pieces(a) - pieces(b)) || b.left - a.left;
+      const copy = (b) => ({ picks: [...b.picks], covered: new Set(b.covered), used: new Set(b.used), left: b.left });
+      for (;;) {
+        fill(st, st.used);
+        const open = unique(rest(st).flatMap((x) => x.options.filter((l) => !st.used.has(l.s.shop) && fits(st, l)).map((l) => l.s.shop)));
+        if (!open.length) break;
+        const tries = open.map((sh) => fill(copy(st), new Set([...st.used, sh])));
+        Object.assign(st, tries.reduce((a, b) => (best(b, a) > 0 ? b : a)));
+      }
     }
-    const extras = unpriced.filter((u) => !wanted.size || [...flavourTags(u.c).keys()].some((k) => wanted.has(k)));
+    const { picks, left } = st;
+    const extras = unpriced.filter((u) => matches(flavourTags(u.c)));
     // Chocolates the quantities you set pushed out of the box.
     const pushedOut = Object.keys(qty).length
       ? planBox({}).picks.filter((x) => !picks.some((p) => p.c === x.c)).map((x) => x.c.name)
@@ -964,11 +1016,12 @@
   // with a count after any you have more than one of. Then parts that each start
   // with a letter: b budget · n shared without prices · s shops (3 letters each,
   // left out when all) · f flavours (3 letters each) · o options (l loyalty
-  // prices, a no alcohol, v labelled vegan, n all flavours vegan).
+  // prices, a no alcohol, v labelled vegan, n all flavours vegan, r most variety,
+  // f fewest shops, x only selected flavours).
   // Older links (#box?p=id,id*2&b=20&s=Tesco|Waitrose&f=Mint&o=la&np=1) still open.
   // ---------------------------------------------------------------------------
   const SITE_URL = 'https://veganselectionbox.co.uk/';
-  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan' };
+  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan', r: 'variety', f: 'fewestShops', x: 'onlyFlavours' };
   const isBoxHash = (h = location.hash) => /^#box([?=]|$)/.test(h);
   const reverse = (map = {}) => Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k]));
   function boxHash(plan, { prices = true } = {}) {
@@ -1095,6 +1148,38 @@
     return boxResult();
   }
 
+  // "Fill the box for": one goal (radio buttons), plus two extras. An option that
+  // can't apply is shown off and unavailable, with the reason beside it.
+  function boxModePanel() {
+    const o = boxModes();
+    const nShops = (box.shops || boxShops()).length;
+    const why = (text) => ` <span class="why">(${text})</span>`;
+    const varietyOff = box.onlyFlavours && box.flavours.length === 1;
+    const opt = (type, id, on, off, label, hint, reason, extra = '') => `<label class="check${off ? ' off' : ''}"><input type="${type}" id="${id}" ${extra} ${on ? 'checked' : ''} ${off ? 'disabled' : ''}> <span><b>${label}</b> <span class="hint">${hint}</span>${off ? why(reason) : ''}</span></label>`;
+    return `<fieldset class="box-mode">
+        <legend>Fill the box for</legend>
+        <div class="box-mode-goal">
+          ${opt('radio', 'box-goal-value', !o.variety, false, 'Most for the money', 'the most pieces for your budget', '', 'name="box-goal" value="value"')}
+          ${opt('radio', 'box-goal-variety', o.variety, varietyOff, 'Most variety', 'as many different flavours as fit', 'only one flavour is picked and only selected flavours is on', 'name="box-goal" value="variety"')}
+        </div>
+        <div class="box-mode-extra">
+          ${opt('checkbox', 'box-fewest', o.fewest, nShops < 2, 'Fewest shops', 'fewer trips, even if the box holds a bit less', 'you chose one shop')}
+          ${opt('checkbox', 'box-only', o.only, !box.flavours.length, 'Only selected flavours', 'every flavour in a pack is one you picked', 'pick flavours in step 3 first')}
+        </div>
+      </fieldset>`;
+  }
+  function boxHow() {
+    const o = boxModes();
+    const parts = [
+      'one of each chocolate, skipping links that are out of stock',
+      o.fewest ? 'from as few of your shops as it can: it fills from one shop, and adds another (whichever gives the best box) only when nothing more fits' : 'from whichever of your shops is cheapest',
+    ];
+    const flav = box.flavours.length ? (o.only ? 'Only packs where every flavour is one you picked. ' : 'Packs that add a flavour you asked for come first. ') : '';
+    const lead = flav ? 'Then' : 'It fills with';
+    const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the most pieces for the money.`;
+    return `How it picks: ${parts.join(', ')}. ${flav}${goal} Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.`;
+  }
+
   function boxResult() {
     const plan = planBox();
     const { picks } = plan;
@@ -1128,13 +1213,15 @@
     }
     if (!picks.length) {
       return `<h3>Nothing fits yet</h3>
-        <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours.` : 'None of the chocolates at your shops has a price yet.'}</p>
-        ${plan.extras.length ? `<p class="muted">Sold at your shops but no price yet: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}`;
+        <p>${plan.pricedCount ? `No chocolate with a known price fits £${box.budget} with these choices. Try a bigger budget, more shops or more flavours${boxModes().only ? ', or turn off Only selected flavours' : ''}.` : 'None of the chocolates at your shops has a price yet.'}</p>
+        ${plan.extras.length ? `<p class="muted">Sold at your shops but no price yet: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
+        ${boxModePanel()}`;
     }
     const tile = (label, value, sub, cls = '') => `<div class="tile ${cls}"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
     lastTotals = { total, pieces: unknownPieces ? 0 : pieces, flavours: flavours.map((g) => ({ name: g, pieces: stacked.get(g).pieces })) };
-    return `${box.hidePrices ? `<p class="box-saved-note">A box shared with you, with prices hidden. <button type="button" class="linkish" data-box-show-prices="1">Show prices</button></p>` : plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity below, or start again to build your own.</p>` : ''}
+    return `${box.hidePrices ? `<p class="box-saved-note">A box shared with you, with prices hidden. <button type="button" class="linkish" data-box-show-prices="1">Show prices</button></p>` : plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : ''}
       ${missingNote}
+      ${boxModePanel()}
       <div class="tiles box-tiles">
         ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`, 'pv')}
         ${tile('Pieces', pieces || '—', [plural(packs, 'pack'), unknownPieces ? `${unknownPieces} with an unknown count` : ''].filter(Boolean).join(' · '))}
@@ -1161,7 +1248,7 @@
           </li>`).join('')}</ul>
         </section>`).join('')}
       ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
-      ${plan.fixed ? '' : `<p class="muted small box-how">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>`}
+      ${plan.fixed ? '' : `<p class="muted small box-how">${boxHow()}</p>`}
       ${boxSave(plan)}
       ${boxShare(plan, lastTotals)}`;
   }
@@ -1597,7 +1684,17 @@
       else if (id === 'box-noalcohol') box.noAlcohol = e.target.checked;
       else if (id === 'box-vegan') box.veganOnly = e.target.checked;
       else if (id === 'box-allvegan') box.allVegan = e.target.checked;
-      else if (id === 'box-share-prices') {
+      else if (['box-goal-value', 'box-goal-variety', 'box-fewest', 'box-only'].includes(id)) {
+        if (e.target.name === 'box-goal') box.variety = e.target.value === 'variety';
+        else if (id === 'box-fewest') box.fewestShops = e.target.checked;
+        else box.onlyFlavours = e.target.checked;
+        // A saved or shared box becomes your own again, keeping its quantities.
+        if (box.fixed) {
+          box.qty = Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
+          box.fixed = null;
+          box.hidePrices = false;
+        }
+      } else if (id === 'box-share-prices') {
         sharePrices = e.target.checked;
         try { localStorage.setItem('share-prices', sharePrices ? '1' : '0'); } catch { /* no storage */ }
       } else return;

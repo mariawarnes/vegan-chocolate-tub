@@ -499,3 +499,14 @@ tr.nv-row td { background: #fde8e4; }
   .box-preview { width: min(240px, 70%); justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) { .box-preview.loading img { animation: none; } }
+
+/* "Fill the box for" options on the last step */
+.box-mode { margin: 0; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: grid; gap: 8px; }
+.box-mode legend { font-weight: 700; padding: 0 6px; }
+.box-mode-goal, .box-mode-extra { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.box-mode-goal { padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.box-mode .check { align-items: flex-start; }
+.box-mode .check input { margin-top: 2px; flex: none; }
+.box-mode .hint { display: block; font-size: .82rem; color: var(--ink-soft); }
+.box-mode .why { font-size: .82rem; color: var(--ink-soft); font-style: italic; }
+.box-mode .check.off b { color: var(--ink-soft); }
