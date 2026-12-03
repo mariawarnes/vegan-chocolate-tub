@@ -83,7 +83,10 @@ Two GitHub Actions workflows share the work:
   runs on a computer at home, through a *self-hosted runner* labelled `stock-check`.
   Most supermarkets block GitHub's own servers but not a home connection. It gets no
   secrets, and its only permission is saving results to the `availability-data` branch.
-  If the computer is off, the job waits up to a day and then lapses.
+  It runs every 3 hours but only checks links that are due, so if the computer is
+  off or asleep on Monday morning, the next run while it is on does that week's check.
+  A queued job waits up to a day and then lapses. The computer is kept awake while
+  a check runs, but it isn't woken up for one.
 - **Publish site** ([`.github/workflows/site.yml`](.github/workflows/site.yml)) runs on
   GitHub's servers every 3 hours to collect `#VeganSelectionBox` posts, after every
   stock check, and on every push to `main`.
@@ -100,7 +103,12 @@ Shop links are only checked when they're **due**, on a fixed calendar:
 
 All links share the same slots, so each stock check is a single run. A link checked
 in late September is picked up on the season's first Monday. If a shop blocks the
-checker, it's tried again at the next slot and the last good result is kept. To check
+checker, it's tried again at the next slot and the last good result is kept. If a
+shop asks the checker to slow down, its remaining links are tried again 3 hours
+later, up to 3 times, and then wait for the next slot too.
+
+GitHub switches off scheduled workflows in a public repository after 60 quiet
+days, so *Publish site* re-enables both workflows on each scheduled run. To check
 everything now, use *Re-check every shop link now* (below).
 
 To read a product page, the checker uses the structured data shops publish for

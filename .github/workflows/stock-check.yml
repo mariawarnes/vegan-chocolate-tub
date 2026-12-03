@@ -4,7 +4,9 @@ name: Check stock
 # because most supermarkets block GitHub's own servers. When it finishes, the
 # "Publish site" workflow rebuilds the site with the new results. If the
 # computer is off, the job waits up to a day and then lapses; the site keeps
-# publishing with the last results.
+# publishing with the last results, and the links stay due, so the next run
+# while the computer is on checks them. The check keeps the computer awake
+# while it runs (scripts/keep-awake.ps1); it can sleep again afterwards.
 #
 # SECURITY: this workflow runs code on that computer. Never give it a
 # pull_request or pull_request_target trigger, and keep its permissions to
@@ -12,8 +14,10 @@ name: Check stock
 
 on:
   schedule:
-    # Every 3 hours. Each run only checks the links that are due, so the
-    # real frequency per link is decided in scripts/stock.mjs.
+    # Every 3 hours. Each run only checks the links that are due: every Monday
+    # from 1 Oct to 15 Jan, and on the 1st of each month the rest of the year
+    # (scripts/stock.mjs). Runs with nothing due finish in seconds. The extra
+    # runs are there so a check still happens if the computer was off or asleep.
     - cron: "47 */3 * * *"
   workflow_dispatch:
     inputs:
@@ -51,7 +55,7 @@ jobs:
         run: node scripts/results-branch.mjs load availability.json
 
       - name: Check stock
-        run: node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/keep-awake.ps1 node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
 
       - name: Save stock results
         run: node scripts/results-branch.mjs save "Stock check" availability.json

@@ -59,6 +59,21 @@ jobs:
         with:
           path: _site
 
+  keep-alive:
+    # GitHub switches off scheduled workflows in a public repository after 60
+    # days with no activity, which could happen out of season. Re-enabling them
+    # restarts that clock. It changes nothing while they are already on.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/stock-check.yml/enable"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/site.yml/enable"
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

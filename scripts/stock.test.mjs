@@ -76,6 +76,14 @@ test('checks weekly on Mondays in season, monthly on the 1st out of season', () 
   assert.equal(applyResult(null, { status: 'in_stock' }, now).last_in_stock_at, now.toISOString());
 });
 
+test('a recorded result resets the count of throttled runs', () => {
+  const rec = applyResult({ throttled_runs: 2, next_check_at: '2026-12-07T06:00:00.000Z' }, { status: 'in_stock' }, new Date('2026-12-07T09:00:00Z'));
+  assert.equal(rec.throttled_runs, undefined);
+  assert.equal(rec.next_check_at, '2026-12-14T06:00:00.000Z');
+  // a link waiting to retry after being throttled is still due
+  assert.equal(isDue({ throttled_runs: 1, next_check_at: '2026-12-07T06:00:00.000Z' }, new Date('2026-12-07T12:00:00Z')), true);
+});
+
 test('keeps last known status through failures', () => {
   let rec = applyResult(null, { status: 'in_stock' }, new Date('2026-12-01T00:00:00Z'));
   rec = applyResult(rec, { status: 'blocked' }, new Date('2026-12-07T06:17:00Z'));

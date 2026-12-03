@@ -14,6 +14,7 @@ const PARALLEL_SHOPS = 4;
 // are spaced out, and a shop that asks us to slow down is left alone until the
 // next run (its links stay due, and their last good results are kept).
 const DELAY_BETWEEN_SAME_SHOP_MS = 10000;
+const MAX_THROTTLED_RUNS = 3;
 const TIMEOUT_MS = 25000;
 
 const HEADERS = {
@@ -81,8 +82,16 @@ async function main() {
         const priceBefore = state.links[url]?.price?.amount;
         const result = await checkUrl(url);
         if (result.throttled) {
-          const left = urls.length - i - 1;
-          console.log(`  ${new URL(url).host} asked us to slow down; leaving ${left} more of its link${left === 1 ? '' : 's'} until the next run.`);
+          // Leave the rest of this shop for the next run (3 hours later), but only
+          // a few times: after that, wait for the next weekly or monthly slot like
+          // any other blocked check, so a shop isn't visited all week.
+          let retrying = 0;
+          for (const u of urls.slice(i)) {
+            const rec = { ...state.links[u], throttled_runs: (state.links[u]?.throttled_runs || 0) + 1 };
+            if (rec.throttled_runs >= MAX_THROTTLED_RUNS) state.links[u] = applyResult(rec, result, new Date());
+            else (state.links[u] = rec), retrying++;
+          }
+          console.log(`  ${new URL(url).host} asked us to slow down; ${retrying} of its links will be tried again next run.`);
           break;
         }
         state.links[url] = applyResult(state.links[url], result, new Date());

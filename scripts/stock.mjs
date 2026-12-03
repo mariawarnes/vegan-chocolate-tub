@@ -311,6 +311,8 @@ export function applyResult(prev, result, now = new Date()) {
     checked_at: at,
     history: [...(prev.history || [])],
   };
+  delete rec.throttled_runs; // a result was recorded, so the throttle count starts again
+
   if (result.price) recordPrice(rec, result.price, at);
   if (DEFINITIVE.includes(result.status)) {
     const changed = prev.last_known?.status !== result.status;
