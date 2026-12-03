@@ -15,7 +15,8 @@ $ES_SYSTEM_REQUIRED = [uint32]'0x00000001'
 
 [StockCheck.Power]::SetThreadExecutionState($ES_CONTINUOUS -bor $ES_SYSTEM_REQUIRED) | Out-Null
 try {
-  $exe, $rest = $args
+  $exe = $args[0]
+  $rest = @($args | Select-Object -Skip 1)
   & $exe @rest
   $code = $LASTEXITCODE
 } finally {
