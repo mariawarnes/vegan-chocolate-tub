@@ -28,6 +28,15 @@ export function fromHtml(html) {
   return { text, links };
 }
 
+// A post sharing a box built on the site, rather than a sighting in a shop: it
+// links to the box builder, or says the poster built or packed a box. These go
+// under "Boxes people built" and are never matched to one chocolate.
+const BOX_LINK = /veganselectionbox\.co\.uk\/?#box\b/i;
+export function isBoxPost(text, links = []) {
+  if (links.some((l) => BOX_LINK.test(l)) || BOX_LINK.test(text || '')) return true;
+  return /\b(built|made|packed|put together) (a|my|our|this) (vegan )?(selection )?box\b/.test(norm(text));
+}
+
 // Which chocolate a post is about. A link to the product on this site wins;
 // otherwise the post must name most of the product's distinctive words (and its
 // brand), and one product must clearly match best.
@@ -95,13 +104,15 @@ export function matchPosts(posts, chocolates, shopNames, hidden = []) {
   const hide = new Set(hidden);
   return posts
     .filter((p) => !hide.has(p.url))
-    .map((p) => ({
+    .map((p) => ({ p, box: isBoxPost(p.text, p.links || []) }))
+    .map(({ p, box }) => ({
       network: p.network,
       url: p.url,
       author: p.author,
       created_at: p.created_at,
       text: p.text.slice(0, 280),
-      product: matchProduct(p.text, chocolates, p.links || []),
+      box,
+      product: box ? null : matchProduct(p.text, chocolates, p.links || []),
       shop: matchShop(p.text, shopNames),
       price: matchPrice(p.text),
     }));

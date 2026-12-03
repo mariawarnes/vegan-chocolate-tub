@@ -94,7 +94,9 @@ async function build() {
   try { hidden = (yaml.load(await readFile(path.join(ROOT, 'content', 'social.yml'), 'utf8')) || {}).hidden_posts || []; } catch { /* no file */ }
   const matched = matchPosts(social.posts || [], chocolates, Object.keys(shopInfo), hidden);
   const posts = matched.filter((p) => p.product);
-  const unmatched = matched.filter((p) => !p.product);
+  // Posts sharing a box built on the site: the newest few, for the box builder.
+  const boxes = matched.filter((p) => p.box).slice(0, 12);
+  const unmatched = matched.filter((p) => !p.product && !p.box);
   if (process.env.GITHUB_STEP_SUMMARY && unmatched.length) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, [
       `## #${HASHTAG} posts not matched to a chocolate`, '',
@@ -110,14 +112,14 @@ async function build() {
       stock_checked_at: generated_at || null,
       stock_next_check_at: next_check_at || null,
       social: { hashtag: HASHTAG, checked_at: social.checked_at || null, sources: social.sources || {} },
-      chocolates, stock, shops, flavours, posts,
+      chocolates, stock, shops, flavours, posts, boxes,
     }, null, 1),
   );
   // For search engines.
   await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
   await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n`);
   console.log(
-    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock or price data, ${posts.length} matched posts, ${Object.keys(icons).length} shop icons).`,
+    `Built ${chocolates.length} chocolates into _site/ (${Object.keys(stock).length} links with stock or price data, ${posts.length} matched posts, ${boxes.length} box posts, ${Object.keys(icons).length} shop icons).`,
   );
 }
 

@@ -787,11 +787,14 @@
   function postsList(c) {
     const ps = postsFor(c);
     if (!ps.length) return `<p class="muted small">No posts yet. Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>`;
-    return `<ul class="posts">${ps.slice(0, 8).map((p) => `<li>
+    return `<ul class="posts">${ps.slice(0, 8).map((p) => postItem(p)).join('')}</ul>`;
+  }
+  function postItem(p, facts = true) {
+    return `<li>
         <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}${NEW_TAB}</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
-        ${p.shop || p.price ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
+        ${facts && (p.shop || p.price) ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
         <p class="post-text">${esc(p.text)}</p>
-      </li>`).join('')}</ul>`;
+      </li>`;
   }
 
   // Floating "liveness" indicator: how fresh the data is, with details on tap.
@@ -1012,7 +1015,76 @@
           </li>`).join('')}</ul>
         </section>`).join('')}
       ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
-      <p class="muted small">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>`;
+      <p class="muted small">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>
+      ${boxShare(plan, { total, pieces: unknownPieces ? 0 : pieces })}`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sharing a box: a ready-made post with the hashtag. Posts that link back to
+  // the builder are collected under "Boxes people built", not as sightings.
+  // ---------------------------------------------------------------------------
+  const BOX_URL = 'https://veganselectionbox.co.uk/#box';
+  const BLUESKY_LIMIT = 300;
+  const listText = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] || '');
+  const chars = (s) => [...s].length;
+  let mastodonServer = 'mastodon.social';
+  try { mastodonServer = localStorage.getItem('mastodon-server') || mastodonServer; } catch { /* no storage */ }
+
+  function boxPostText(plan, { total, pieces }) {
+    const shops = unique(plan.picks.map((x) => x.s.shop));
+    const head = `I built a vegan selection box: ${plural(plan.picks.length, 'chocolate')}${pieces ? `, ${pieces} pieces` : ''} for ${money(total)} from ${listText(shops)} 🎁`;
+    const names = plan.picks.map((x) => (x.count > 1 ? `${x.count} × ${x.c.name}` : x.c.name));
+    const text = (n) => [head, names.slice(0, n).join(', ') + (n < names.length ? ` and ${names.length - n} more` : ''), `${hashtag()} ${BOX_URL}`].join('\n\n');
+    // Name as many chocolates as fit in a Bluesky post.
+    let n = names.length;
+    while (n > 1 && chars(text(n)) > BLUESKY_LIMIT) n--;
+    return text(n);
+  }
+
+  function boxShare(plan, totals) {
+    const text = boxPostText(plan, totals);
+    const boxes = data.boxes || [];
+    return `<section class="box-share" aria-labelledby="box-share-title">
+        <h3 id="box-share-title">Built a box? Share it</h3>
+        <p class="small">Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b> and it shows up under <i>Boxes people built</i>. Change the words as you like, and add a photo once it's packed.</p>
+        <label for="box-post" class="sr-only">Your post</label>
+        <textarea id="box-post" rows="7" spellcheck="true">${esc(text)}</textarea>
+        <p class="small muted" id="box-post-count">${postCount(text)}</p>
+        <div class="box-share-actions">
+          <button type="button" class="btn" data-box-share="bluesky">Post on Bluesky${NEW_TAB}</button>
+          <button type="button" class="btn" data-box-share="mastodon">Post on Mastodon${NEW_TAB}</button>
+          ${navigator.share ? '<button type="button" class="btn ghost" data-box-share="device">Share…</button>' : ''}
+          <button type="button" class="btn ghost" data-box-share="copy">Copy text</button>
+        </div>
+        <label class="masto small">Your Mastodon server <input id="box-masto" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(mastodonServer)}"></label>
+        <p class="small" id="box-share-status" role="status"></p>
+      </section>
+      <section class="box-gallery" aria-labelledby="box-gallery-title">
+        <h3 id="box-gallery-title">Boxes people built</h3>
+        ${boxes.length ? `<ul class="posts">${boxes.map((p) => postItem(p, false)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
+      </section>`;
+  }
+  const postCount = (text) => {
+    const n = chars(text);
+    return n > BLUESKY_LIMIT ? `${n} characters: too long for Bluesky (${BLUESKY_LIMIT}), fine for Mastodon (500).` : `${n} of ${BLUESKY_LIMIT} characters for Bluesky.`;
+  };
+
+  async function shareBox(how) {
+    const text = $('#box-post')?.value.trim() || '';
+    const status = $('#box-share-status');
+    const say = (msg) => { if (status) status.textContent = msg; };
+    if (!text) return say('Write something to post first.');
+    if (how === 'bluesky') {
+      window.open(`https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    } else if (how === 'mastodon') {
+      const server = ($('#box-masto')?.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(server)) return say('Type your Mastodon server, for example mastodon.social.');
+      window.open(`https://${server}/share?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    } else if (how === 'device') {
+      try { await navigator.share({ text }); } catch { /* closed without sharing */ }
+    } else if (how === 'copy') {
+      try { await navigator.clipboard.writeText(text); say('Copied. Paste it into your post.'); } catch { say('Couldn\'t copy. Select the text and copy it yourself.'); }
+    }
   }
 
   let shownStep = null;
@@ -1075,6 +1147,7 @@
       } else if (d.boxGo) box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo)));
       else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
       else if (d.open) return openDetail(d.open);
+      else if (d.boxShare) return shareBox(d.boxShare);
       else return;
       saveBox();
       renderBox();
@@ -1082,6 +1155,12 @@
     });
     // Typing a budget updates in place, so the Next button isn't redrawn mid-click.
     dlg.addEventListener('input', (e) => {
+      if (e.target.id === 'box-post') { $('#box-post-count').textContent = postCount(e.target.value.trim()); return; }
+      if (e.target.id === 'box-masto') {
+        mastodonServer = e.target.value.trim();
+        try { localStorage.setItem('mastodon-server', mastodonServer); } catch { /* no storage */ }
+        return;
+      }
       if (e.target.id !== 'box-budget') return;
       box.budget = Math.max(0, Number(e.target.value) || 0);
       saveBox();

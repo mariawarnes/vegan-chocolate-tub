@@ -228,7 +228,7 @@ test('every chocolate flavour is from the shared flavour list, and the editor of
 // ---------------------------------------------------------------------------
 // #VeganSelectionBox posts
 // ---------------------------------------------------------------------------
-import { matchProduct, matchShop, matchPrice, fromHtml, mergePosts, matchPosts, hasHashtag } from './social.mjs';
+import { matchProduct, matchShop, matchPrice, fromHtml, mergePosts, matchPosts, hasHashtag, isBoxPost } from './social.mjs';
 
 const CHOCS = [
   { id: 'whitakers-coffee-creams', name: 'Whitakers Coffee Creams', brand: 'Whitakers' },
@@ -247,6 +247,17 @@ test('matches a post to a chocolate', () => {
   assert.equal(matchProduct('Lovely day for it #VeganSelectionBox', CHOCS), null);
   // a link to the product on the site wins
   assert.equal(matchProduct('look at these', CHOCS, ['https://veganselectionbox.co.uk/#bendicks-bittermints']), 'bendicks-bittermints');
+});
+
+test('tells a shared box from a sighting', () => {
+  assert.equal(isBoxPost('My box: 5 chocolates for £19.50 #VeganSelectionBox veganselectionbox.co.uk/#box'), true);
+  assert.equal(isBoxPost('look', ['https://veganselectionbox.co.uk/#box']), true);
+  assert.equal(isBoxPost('Just built my vegan selection box! #VeganSelectionBox'), true);
+  assert.equal(isBoxPost('Bendicks bittermints £5 at Tesco #VeganSelectionBox'), false);
+  assert.equal(isBoxPost('look', ['https://veganselectionbox.co.uk/#bendicks-bittermints']), false);
+  // a shared box names chocolates, but isn't a sighting of any of them
+  const [m] = matchPosts([{ network: 'Bluesky', url: 'u', author: '@a', created_at: '2026-12-01T00:00:00Z', text: "I built a box: Bendick's Bittermints from Tesco £5 #VeganSelectionBox" }], CHOCS, SHOPS);
+  assert.deepEqual([m.box, m.product], [true, null]);
 });
 
 test('finds the shop and price in a post', () => {

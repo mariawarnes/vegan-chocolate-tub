@@ -437,3 +437,14 @@ tr.nv-row td { background: #fde8e4; }
 .post-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .post-facts { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .post-text { margin: 6px 0 0; font-size: .9rem; color: var(--ink-soft); overflow-wrap: anywhere; white-space: pre-line; }
+
+/* Sharing a box, at the end of the box builder */
+.box-share { margin-top: 18px; padding: 14px; border-radius: 12px; background: #fff; border: 2px solid var(--gold); display: grid; gap: 8px; }
+.box-share h3, .box-gallery h3 { margin: 0; }
+.box-share p { margin: 0; }
+.box-share textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .92rem; line-height: 1.4; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+.box-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.box-share .masto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-soft); }
+.box-share .masto input { font: inherit; width: 14em; max-width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
+.box-share #box-share-status:empty { display: none; }
+.box-gallery { margin-top: 16px; display: grid; gap: 8px; }
