@@ -1,17 +1,30 @@
 name: NOMO Chocolate Caramel Mini Reindeers
 brand: NOMO
-vegan: check
+vegan: certified
 contains_alcohol: "no"
 sizes:
   - 5 x 10.6g
 pieces_per_pack: 5
 flavours:
   - flavour: Caramel
+    detail: Caramel centre
     qty: 5
 shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-chocolate-caramel-mini-reindeers-5-x-10-6g-/9400848
     auto_check: true
-last_seen:
-seen_where:
-notes:
+    price: "2.75"
+    was_price: "3.00"
+    price_seen: 2026-12-03
+  - shop: Sainsbury's
+    url: https://www.sainsburys.co.uk/groceries/product/nomo-5-x-10-6g-caramel-chocolate-bars
+    auto_check: true
+    price: "2.85"
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Asda and Sainsbury's websites
+notes: >-
+  Sainsbury's sells it as "NOMO 5 x 10.6g Caramel Chocolate Bars"; it's the same pack of five
+  reindeer-shaped bars. Non-dairy alternative to milk chocolate with a vegan caramel flavour centre
+  (36%). The pack is marked vegan, and dairy, gluten, nut and egg free. Asda had it on Rollback,
+  £2.75 down from £3.00.
