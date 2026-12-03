@@ -1074,7 +1074,7 @@
       else {
         // Fill from the shops already in the box; when nothing more fits, add the one
         // shop that gives the best box, and go again.
-        const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : total(a, m) - total(b, m)) || b.left - a.left;
+        const best = (a, b) => got(a) - got(b) || (o.variety ? a.covered.size - b.covered.size || a.picks.length - b.picks.length : total(a, m) - total(b, m)) || a.left - b.left;
         const copy = (b) => ({ picks: [...b.picks], covered: new Set(b.covered), used: new Set(b.used), left: b.left });
         // A chocolate that went in at a dearer shop before a cheaper one for it joined
         // the box moves to the cheaper one; the money saved goes back into the box.
@@ -1130,7 +1130,7 @@
     // ever loses to the other at its own goal:
     // the flavours you asked for first, then (with fewest shops) the fewest shops, then
     // the most pieces or grams, then the most chocolates, then the most budget left.
-    const score = (a, b) => got(a) - got(b) || (o.fewest ? b.used.size - a.used.size : 0) || total(a) - total(b) || a.picks.length - b.picks.length || b.left - a.left;
+    const score = (a, b) => got(a) - got(b) || (o.fewest ? b.used.size - a.used.size : 0) || total(a) - total(b) || a.picks.length - b.picks.length || a.left - b.left;
     const tries = o.variety
       ? [plan(value)]
       : [packPieces, packGrams].flatMap((m) => [plan((x) => m(x) / x.price, m), plan((x) => 1 / x.price, m), plan(m, m), ...(o.fewest ? [] : [exact(m)])]);
