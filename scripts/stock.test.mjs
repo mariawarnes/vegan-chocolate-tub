@@ -41,6 +41,15 @@ test('spots bot checks and bad responses', () => {
   );
 });
 
+test('spots a shop asking the checker to slow down', () => {
+  assert.equal(interpretResponse({ status: 429, body: '' }).throttled, true);
+  // A tiny "please wait" holding page, as Ocado sends.
+  assert.equal(interpretResponse({ status: 202, requestedUrl: 'https://shop.test/p/1', finalUrl: 'https://shop.test/p/1', body: '<html>wait</html>' }).throttled, true);
+  assert.equal(interpretResponse({ status: 403, body: '' }).throttled, undefined);
+  const page = ld({ '@type': 'Product', offers: { availability: 'https://schema.org/InStock' } });
+  assert.equal(interpretResponse({ status: 200, requestedUrl: 'https://shop.test/p/1', finalUrl: 'https://shop.test/p/1', body: page }).status, 'in_stock');
+});
+
 test('season is Oct to mid-Jan', () => {
   assert.equal(inSeason(new Date('2026-12-02')), true);
   assert.equal(inSeason(new Date('2027-01-10')), true);

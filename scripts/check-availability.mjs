@@ -10,7 +10,10 @@ import { applyResult, interpretResponse, isDue, DEFINITIVE } from './stock.mjs';
 
 const MAX_CHECKS_PER_RUN = 60;
 const PARALLEL_SHOPS = 4;
-const DELAY_BETWEEN_SAME_SHOP_MS = 3000;
+// Shops throttle anyone who loads pages quickly, so pages from the same shop
+// are spaced out, and a shop that asks us to slow down is left alone until the
+// next run (its links stay due, and their last good results are kept).
+const DELAY_BETWEEN_SAME_SHOP_MS = 10000;
 const TIMEOUT_MS = 25000;
 
 const HEADERS = {
@@ -77,6 +80,11 @@ async function main() {
         const before = state.links[url]?.last_known?.status;
         const priceBefore = state.links[url]?.price?.amount;
         const result = await checkUrl(url);
+        if (result.throttled) {
+          const left = urls.length - i - 1;
+          console.log(`  ${new URL(url).host} asked us to slow down; leaving ${left} more of its link${left === 1 ? '' : 's'} until the next run.`);
+          break;
+        }
         state.links[url] = applyResult(state.links[url], result, new Date());
         const changed = DEFINITIVE.includes(result.status) && before && before !== result.status;
         const price = result.price?.amount;

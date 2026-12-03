@@ -40,10 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # No npm cache: saving it fails on Windows, and the one package is quick to fetch.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - run: npm ci
 

@@ -249,7 +249,11 @@ export function detectPrice(html) {
 /** Turn an HTTP response into a result, without needing the network. */
 export function interpretResponse({ status, finalUrl, requestedUrl, body }) {
   if (status === 404 || status === 410) return { status: 'gone', method: 'http', detail: `Page not found (HTTP ${status})` };
-  if ([401, 403, 429, 503].includes(status)) return { status: 'blocked', method: 'http', detail: `Shop refused the checker (HTTP ${status})` };
+  // Too many requests, or a tiny "please wait" holding page instead of the product.
+  if (status === 429 || (status === 202 && String(body || '').length < 20000)) {
+    return { status: 'blocked', method: 'http', detail: `Shop asked the checker to slow down (HTTP ${status})`, throttled: true };
+  }
+  if ([401, 403, 503].includes(status)) return { status: 'blocked', method: 'http', detail: `Shop refused the checker (HTTP ${status})` };
   if (status >= 400) return { status: 'error', method: 'http', detail: `HTTP ${status}` };
   try {
     const from = new URL(requestedUrl);
