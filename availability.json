@@ -1288,8 +1288,167 @@
       "history": [],
       "fails": 1,
       "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.ocado.com/products/divine-70-dark-chocolate-coins/423454011": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-03T11:53:10.638Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-03T11:53:10.638Z"
+        }
+      ],
+      "price": {
+        "amount": 3.2,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-03T11:53:10.638Z"
+      },
+      "price_history": [
+        {
+          "amount": 3.2,
+          "at": "2026-12-03T11:53:10.638Z"
+        }
+      ],
+      "price_low": {
+        "amount": 3.2,
+        "at": "2026-12-03T11:53:10.638Z"
+      },
+      "price_high": {
+        "amount": 3.2,
+        "at": "2026-12-03T11:53:10.638Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-03T11:53:10.638Z"
+      },
+      "last_in_stock_at": "2026-12-03T11:53:10.638Z",
+      "changed_at": "2026-12-03T11:53:10.638Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.lidl.co.uk/p/favorina-lubecker-marzipan-dark-chocolate/p10055330": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-03T11:53:10.647Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-03T11:53:10.647Z"
+        }
+      ],
+      "price": {
+        "amount": 1.99,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-03T11:53:10.647Z"
+      },
+      "price_history": [
+        {
+          "amount": 1.99,
+          "at": "2026-12-03T11:53:10.647Z"
+        }
+      ],
+      "price_low": {
+        "amount": 1.99,
+        "at": "2026-12-03T11:53:10.647Z"
+      },
+      "price_high": {
+        "amount": 1.99,
+        "at": "2026-12-03T11:53:10.647Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-03T11:53:10.647Z"
+      },
+      "last_in_stock_at": "2026-12-03T11:53:10.647Z",
+      "changed_at": "2026-12-03T11:53:10.647Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.waitrose.com/ecom/products/mummy-meegz-choccy-balls-gift-box/364779-1-2": {
+      "status": "out_of_stock",
+      "method": "page data",
+      "detail": "This item is currently unavailable",
+      "checked_at": "2026-12-03T11:53:10.680Z",
+      "history": [
+        {
+          "status": "out_of_stock",
+          "at": "2026-12-03T11:53:10.680Z"
+        }
+      ],
+      "price": {
+        "amount": 2,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-03T11:53:10.680Z"
+      },
+      "price_history": [
+        {
+          "amount": 2,
+          "at": "2026-12-03T11:53:10.680Z"
+        }
+      ],
+      "price_low": {
+        "amount": 2,
+        "at": "2026-12-03T11:53:10.680Z"
+      },
+      "price_high": {
+        "amount": 2,
+        "at": "2026-12-03T11:53:10.680Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "out_of_stock",
+        "at": "2026-12-03T11:53:10.680Z"
+      },
+      "changed_at": "2026-12-03T11:53:10.680Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.lidl.co.uk/p/favorina-lubecker-marzipan-rum/p10055331": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-03T11:53:21.060Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-03T11:53:21.060Z"
+        }
+      ],
+      "price": {
+        "amount": 1.99,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-03T11:53:21.060Z"
+      },
+      "price_history": [
+        {
+          "amount": 1.99,
+          "at": "2026-12-03T11:53:21.060Z"
+        }
+      ],
+      "price_low": {
+        "amount": 1.99,
+        "at": "2026-12-03T11:53:21.060Z"
+      },
+      "price_high": {
+        "amount": 1.99,
+        "at": "2026-12-03T11:53:21.060Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-03T11:53:21.060Z"
+      },
+      "last_in_stock_at": "2026-12-03T11:53:21.060Z",
+      "changed_at": "2026-12-03T11:53:21.060Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-03T08:41:27.100Z",
+  "generated_at": "2026-12-03T11:53:09.964Z",
   "next_check_at": "2026-12-07T06:00:00.000Z"
 }
