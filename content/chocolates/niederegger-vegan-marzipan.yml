@@ -4,7 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 100g
-pieces_per_pack:
+pieces_per_pack: 8
 flavours:
   - flavour: Marzipan
     qty:
@@ -14,4 +14,4 @@ shops:
     auto_check: true
 last_seen:
 seen_where:
-notes:
+notes: The 8 pieces is worked out from the 200g box (16 pieces), not counted from a 100g pack.
