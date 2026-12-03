@@ -236,8 +236,10 @@ by the piece count of a different pack.
   chocolate, first ones that add a flavour you asked for, then the mix that comes to
   the most pieces in total for the budget. Each item has a Qty − / + for how many of that product to buy; products you
   set a quantity for go in first and the rest of the budget is filled around them.
-  Once every chocolate that fits is in, any budget left buys more of the same, in the
-  mix that adds the most (a quantity you set, even 1, is never topped up). The builder
+  Once every chocolate that fits is in, any budget left buys more of the same,
+  levelled out: each extra pack goes to the chocolate there are fewest of (best value
+  first when they're level), so no one chocolate piles up. A quantity you set, even 1,
+  is never topped up. The builder
   tries several ways of filling the box, including an exact best-for-the-budget one,
   and keeps the one that does best at the goal, so Most pieces never has fewer pieces
   than Most grams, and Most grams never weighs less than Most pieces. You

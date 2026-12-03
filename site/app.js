@@ -1027,31 +1027,19 @@
     const fits = (b, l, shops) => (!shops || shops.has(l.s.shop)) && l.price <= b.left + 1e-9;
     const rest = (b) => pool.filter((x) => !b.picks.some((p) => p.c === x.c));
 
-    // Budget left once there's one of each: more of the same, in the mix that adds
-    // the most pieces (or grams), leaving alone any you set a quantity for.
+    // Budget left once there's one of each: more of the same, levelled out. Each
+    // round the next pack goes to the chocolate with the fewest so far (the most
+    // pieces or grams per pound first when they're level), so the box doesn't pile
+    // up on one. Any you set a quantity for are left alone.
     const topUp = (b, m) => {
       const more = b.picks.filter((x) => !qty[x.c.id]);
-      const C = budgetPence(b);
-      if (!more.length || !C) return b;
-      const best = new Float64Array(C + 1);
-      const pick = new Int16Array(C + 1).fill(-1);
-      for (let c = 1; c <= C; c++) {
-        best[c] = best[c - 1];
-        more.forEach((x, i) => {
-          const p = pence(x.price);
-          // The amount first; between equal amounts, spend more of the budget.
-          const w = best[c - p] + m(x) * 1e5 + p;
-          if (p <= c && w > best[c]) { best[c] = w; pick[c] = i; }
-        });
+      for (;;) {
+        const fit = more.filter((x) => x.price <= b.left + 1e-9);
+        if (!fit.length) return b;
+        const x = fit.sort((x, y) => x.count - y.count || m(y) / y.price - m(x) / x.price || x.price - y.price)[0];
+        x.count += 1;
+        b.left -= x.price;
       }
-      for (let c = C; c > 0;) {
-        const i = pick[c];
-        if (i < 0) { c -= 1; continue; }
-        more[i].count += 1;
-        b.left -= more[i].price;
-        c -= pence(more[i].price);
-      }
-      return b;
     };
 
     // One way of filling the box: one of each chocolate that fits, ones that add a
@@ -1365,7 +1353,7 @@
     const lead = flav ? 'Then' : 'It fills with';
     const unit = o.weight ? 'grams' : 'pieces';
     const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the mix of chocolates that comes to the most ${unit} in total for your budget.`;
-    return `How it picks: ${parts.join(', ')}. ${flav}${goal} When every chocolate that fits is in, any budget left buys more of the same, in the mix that adds the most ${unit}. Use Qty − / + to set how many of a product you want: those go in first, and the rest of the budget is filled around them.`;
+    return `How it picks: ${parts.join(', ')}. ${flav}${goal} When every chocolate that fits is in, any budget left buys more of the same, levelled out: each extra pack goes to the chocolate you have fewest of, so no one chocolate piles up. Use Qty − / + to set how many of a product you want: those go in first, and the rest of the budget is filled around them.`;
   }
 
   function boxResult() {
