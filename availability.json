@@ -743,8 +743,17 @@
       "history": [],
       "fails": 1,
       "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.asda.com/groceries/product/dark-chocolate/truffles-dark-chocolate/7243377": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-03T08:20:08.753Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-03T08:17:26.173Z",
+  "generated_at": "2026-12-03T08:20:08.538Z",
   "next_check_at": "2026-12-03T08:52:54.716Z"
 }
