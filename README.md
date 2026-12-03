@@ -272,7 +272,7 @@ by the piece count of a different pack.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.
-  Each popup has its own link (e.g. `…/#nomo-mixed-sharing-box`).
+  Each popup has its own link (e.g. `…/#nomo-mini-bars-140g`).
 
 ## One-time setup
 

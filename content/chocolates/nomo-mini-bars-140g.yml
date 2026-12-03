@@ -1,9 +1,9 @@
-name: NOMO Mini Bars 140g
+name: NOMO Mini Bars Sharing Box 140g
 brand: NOMO
 vegan: certified
 contains_alcohol: "no"
 sizes:
-  - 140g
+  - 140g box
 pieces_per_pack: 12
 flavours:
   - flavour: Caramel
@@ -11,8 +11,10 @@ flavours:
   - flavour: Mint
     qty: 3
   - flavour: Orange
+    detail: Orange crunch
     qty: 3
   - flavour: Chocolate
+    detail: Creamy choc
     qty: 3
 shops:
   - shop: Tesco
@@ -23,7 +25,18 @@ shops:
     member_price: "5.00"
     offer_ends: 2026-12-28
     price_seen: 2026-12-03
+  - shop: Asda
+    url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654
+    auto_check: true
+  - shop: Holland & Barrett
+    url: https://www.hollandandbarrett.com/shop/product/nomo-mixed-sharing-box-140g-6100005359
+    auto_check: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/nomo-mixed-sharing-box/640120011
+    auto_check: true
 last_seen: 2026-12-03
 seen_where: Tesco app
 notes: >-
-  Flavours are from Tesco's description: 12 mini bars, 3 of each. Tesco's Clubcard price is valid for delivery until 28 Dec, and its description calls it the Ultimate Sharing Box.
+  12 mini bars, 3 of each flavour. The shops name it differently: Mini Bars at Tesco,
+  Ultimate Sharing Chocolate Box at Asda, Mixed Sharing Box at Holland & Barrett and Ocado.
+  Tesco's Clubcard price is valid for delivery until 28 Dec.
