@@ -16,6 +16,8 @@ shops:
     website: https://www.ocado.com
   - name: Morrisons
     website: https://www.morrisons.com
+  - name: Lidl
+    website: https://www.lidl.co.uk
   - name: Lakeland
     website: https://www.lakeland.co.uk
   - name: TK Maxx

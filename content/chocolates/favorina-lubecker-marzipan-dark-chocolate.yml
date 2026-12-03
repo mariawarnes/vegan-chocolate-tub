@@ -1,0 +1,22 @@
+name: Favorina Lübecker Marzipan Dark Chocolate
+brand: Favorina
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 125g (14 pieces)
+pieces_per_pack: 14
+flavours:
+  - flavour: Marzipan
+    detail: Lübeck marzipan in dark chocolate
+    qty: 14
+shops:
+  - shop: Lidl
+    url: https://www.lidl.co.uk/p/favorina-lubecker-marzipan-dark-chocolate/p10055330
+    auto_check: true
+    price: "1.99"
+    price_seen: 2026-12-03
+last_seen:
+seen_where:
+notes: >-
+  Lidl's own brand, in store only (not sold online). Lidl's page doesn't list the
+  ingredients, so vegan status and alcohol aren't confirmed yet: check the label.
