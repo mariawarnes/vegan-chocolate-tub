@@ -23,19 +23,25 @@ async function fetchIcons(domains) {
   const icons = {};
   await Promise.all(
     domains.map(async (domain) => {
-      try {
-        const res = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`, {
-          signal: AbortSignal.timeout(10000),
-        });
-        const type = res.headers.get('content-type') || '';
-        if (!res.ok || !type.startsWith('image/')) return;
-        const buf = Buffer.from(await res.arrayBuffer());
-        if (buf.length < 100) return;
-        const file = `${domain.replace(/[^a-z0-9.-]/gi, '_')}.png`;
-        await writeFile(path.join(dir, file), buf);
-        icons[domain] = `icons/${file}`;
-      } catch {
-        /* offline or blocked: fall back to initials */
+      // Some shops only have an icon under www. (morrisons.com has none, but
+      // www.morrisons.com does), so that's tried when the bare domain has none.
+      for (const host of [domain, `www.${domain}`]) {
+        try {
+          const res = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`, {
+            signal: AbortSignal.timeout(10000),
+          });
+          const type = res.headers.get('content-type') || '';
+          // A 404 still sends an image: the generic globe, which isn't wanted.
+          if (!res.ok || !type.startsWith('image/')) continue;
+          const buf = Buffer.from(await res.arrayBuffer());
+          if (buf.length < 100) continue;
+          const file = `${domain.replace(/[^a-z0-9.-]/gi, '_')}.png`;
+          await writeFile(path.join(dir, file), buf);
+          icons[domain] = `icons/${file}`;
+          return;
+        } catch {
+          /* offline or blocked: try the next, then fall back to initials */
+        }
       }
     }),
   );
