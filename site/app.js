@@ -18,6 +18,26 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const unique = (xs) => [...new Set(xs)];
+  // Symbols are shown, words are read: screen readers say "north east arrow" for ↗.
+  const NEW_TAB = '<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span>';
+  const WARN = '<span aria-hidden="true">⚠ </span>';
+  const arrow = (dir) => `<span aria-hidden="true">${dir === 'down' ? '↓' : '↑'}</span><span class="sr-only">${dir === 'down' ? 'down' : 'up'}</span>`;
+
+  // Redrawing replaces the controls, so put keyboard focus back on the control
+  // with the same id or data attributes, instead of dropping it to the page.
+  function focusKey(el) {
+    if (!el || el === document.body) return null;
+    if (el.id) return `#${CSS.escape(el.id)}`;
+    const attrs = Object.entries(el.dataset);
+    if (!attrs.length) return null;
+    return `${el.tagName.toLowerCase()}${attrs.map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`)}="${v.replace(/["\\]/g, '\\$&')}"]`).join('')}`;
+  }
+  function restoreFocus(key, fallback) {
+    // Nothing was focused before (first load): leave focus alone.
+    if (!key || (document.activeElement && document.activeElement !== document.body)) return;
+    const el = (key && document.querySelector(key)) || (fallback && document.querySelector(fallback));
+    if (el && !el.disabled) el.focus({ preventScroll: true });
+  }
   const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
   const now = Date.now();
   const ms = (iso) => (iso ? Date.parse(iso.length === 10 ? `${iso}T00:00:00` : iso) : NaN);
@@ -216,11 +236,11 @@
     if (!p.best) return '';
     const b = p.best;
     const move = p.drop
-      ? `<span class="pchg" title="${esc(`${p.drop.s.shop}: was ${money(p.drop.prev.amount)} until ${fmtDate(p.drop.r.price_changed_at)}`)}">↓ ${money(-p.drop.delta)}</span>`
+      ? `<span class="pchg" title="${esc(`${p.drop.s.shop}: was ${money(p.drop.prev.amount)} until ${fmtDate(p.drop.r.price_changed_at)}`)}">${arrow('down')} ${money(-p.drop.delta)}</span>`
       : p.rise
-        ? `<span class="pchg" title="${esc(`${p.rise.s.shop}: was ${money(p.rise.prev.amount)} until ${fmtDate(p.rise.r.price_changed_at)}`)}">↑ ${money(p.rise.delta)}</span>`
+        ? `<span class="pchg" title="${esc(`${p.rise.s.shop}: was ${money(p.rise.prev.amount)} until ${fmtDate(p.rise.r.price_changed_at)}`)}">${arrow('up')} ${money(p.rise.delta)}</span>`
         : '';
-    const was = b.was && b.fresh ? ` <s class="was">${money(b.was)}</s>` : '';
+    const was = b.was && b.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(b.was)}</s>` : '';
     const offer = b.was && b.fresh ? `<span class="pchg offer" title="${esc(b.offerEnds ? `Offer until ${fmtDate(b.offerEnds, true)}` : 'On offer')}">Offer${b.offerEnds ? ` to ${esc(fmtDate(b.offerEnds))}` : ''}</span>` : '';
     const member = b.member ? ` <span class="muted">· ${money(b.member)} ${esc(memberLabel(b.s.shop))}</span>` : '';
     return `<span class="price-line">${p.varies ? 'From ' : ''}<b class="price">${money(b.amount, b.currency)}</b>${was} <span class="muted">${esc(b.s.shop)}${b.s.size ? ` (${esc(b.s.size)})` : ''}${p.isCurrent ? '' : ` · ${esc(ago(b.at))}`}</span>${member}${p.perPiece != null ? ` <span class="muted">· ${money(p.perPiece)} a piece</span>` : ''}${offer}${move}</span>`;
@@ -259,7 +279,10 @@
       ? `<img src="${esc(info.icon)}" alt="" loading="lazy">`
       : `<span class="mono" style="--shop:${shopColour(name)}">${esc(initials(name))}</span>`;
     const title = st ? `${name}: ${st.label}` : name;
-    return `<span class="shop-icon ${size} ${st ? `tone-${st.tone}` : ''}" title="${esc(title)}" aria-label="${esc(title)}">${face}${st ? `<span class="glyph" aria-hidden="true">${st.glyph}</span>` : ''}</span>`;
+    // With a check result the icon is the only place that says it, so it's an image
+    // with a name. Without one it always sits next to the shop's name: decoration.
+    const a11y = st ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"';
+    return `<span class="shop-icon ${size} ${st ? `tone-${st.tone}` : ''}" title="${esc(title)}" ${a11y}>${face}${st ? `<span class="glyph" aria-hidden="true">${st.glyph}</span>` : ''}</span>`;
   }
 
   // Flavours come from the shared list in content/flavours.yml, so the same
@@ -295,7 +318,7 @@
   }
   const flavourBadge = (name, extra = '') => {
     const icon = flavourIcon(name);
-    return icon ? `<span class="ficon" title="${esc(name + extra)}" aria-label="${esc(name)}">${icon}</span>` : `<span class="ftext" title="${esc(name + extra)}">${esc(name)}</span>`;
+    return icon ? `<span class="ficon" title="${esc(name + extra)}" role="img" aria-label="${esc(name + extra)}">${icon}</span>` : `<span class="ftext" title="${esc(name + extra)}">${esc(name)}</span>`;
   };
   const stackText = (c) => [...flavourStack(c).values()].map((g) => `${g.name}${g.qty != null ? ` ×${g.qty}` : ''}`).join(', ');
 
@@ -517,11 +540,11 @@
     const st = STATUS[c._ev.status];
     const p = c._price;
     const flags = [
-      c.contains_alcohol !== 'no' ? `<span class="flag" title="${ALCOHOL[c.contains_alcohol].label}">🍸</span>` : '',
-      c.vegan === 'check' ? `<span class="flag" title="${VEGAN.check.label}">❓</span>` : '',
+      c.contains_alcohol !== 'no' ? `<span class="flag" title="${ALCOHOL[c.contains_alcohol].label}" role="img" aria-label="${ALCOHOL[c.contains_alcohol].label}">🍸</span>` : '',
+      c.vegan === 'check' ? `<span class="flag" title="${VEGAN.check.label}" role="img" aria-label="${VEGAN.check.label}">❓</span>` : '',
     ].join('');
     const price = p.best
-      ? `<span class="mini-price">${p.varies ? '<small>from</small> ' : ''}<b>${money(p.best.amount, p.best.currency)}</b>${p.best.was && p.best.fresh ? ` <s class="was">${money(p.best.was)}</s>` : ''}</span>`
+      ? `<span class="mini-price">${p.varies ? '<small>from</small> ' : ''}<b>${money(p.best.amount, p.best.currency)}</b>${p.best.was && p.best.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(p.best.was)}</s>` : ''}</span>`
       : '';
     const stack = [...flavourStack(c).values()];
     const flav = stack.length
@@ -532,31 +555,34 @@
         <span class="title-row"><span><span class="name">${esc(c.name)}</span>${c.brand ? `<span class="brand">${esc(c.brand)}</span>` : ''}</span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
         <span class="mini-row"><span class="pill tone-${st.tone}" title="${esc(c._ev.detail)}"><span class="dot" aria-hidden="true"></span>${esc(st.short)}</span>${price}</span>
         ${flav}
-        ${nonVegan(c).length ? `<span class="nv-pill" title="${esc(nonVeganText(c))}">⚠ ${nonVegan(c).length === 1 ? '1 flavour' : `${nonVegan(c).length} flavours`} not vegan</span>` : ''}
+        ${nonVegan(c).length ? `<span class="nv-pill" title="${esc(nonVeganText(c))}">${WARN}${nonVegan(c).length === 1 ? '1 flavour' : `${nonVegan(c).length} flavours`} not vegan</span>` : ''}
         <span class="shop-row">${c.shops.length ? shopStrip(c) : ''}</span>
       </span>
     </button>`;
   }
 
   function table(list) {
-    const th = (label, sort, cls = '') => `<th scope="col" class="${cls}">${sort ? `<button type="button" class="th-sort ${state.sort === sort ? 'on' : ''}" data-sort="${sort}">${label}</button>` : label}</th>`;
+    // Name and prices sort low to high; everything else puts the most first.
+    const dir = (sort) => (['name', 'price', 'perpiece'].includes(sort) ? 'ascending' : 'descending');
+    const th = (label, sort, cls = '') => `<th scope="col" class="${cls}"${state.sort === sort ? ` aria-sort="${dir(sort)}"` : ''}>${sort ? `<button type="button" class="th-sort ${state.sort === sort ? 'on' : ''}" data-sort="${sort}">${label}</button>` : label}</th>`;
     return `<div class="table-wrap panel"><table class="data">
       <thead><tr>${th('Product', 'name')}${th('Stock', 'stock')}${th('Shops', 'shops')}${th('Last checked', 'checked')}${th('Last in stock / seen', 'recent')}${th('Price', 'price', 'num')}${th('Per piece', 'perpiece', 'num')}${th('Pieces', 'pieces', 'num')}<th scope="col">Flavours</th><th scope="col">Vegan</th><th scope="col">Alcohol</th></tr></thead>
       <tbody>${list
         .map((c) => {
           const seen = lastSeen(c);
           const ev = c._ev;
-          return `<tr data-id="${esc(c.id)}" tabindex="0">
-            <th scope="row"><span class="t-name">${esc(c.name)}</span><span class="t-brand">${esc(c.brand)}</span></th>
+          // The whole row opens the popup for a mouse; the name is the button for everyone else.
+          return `<tr data-id="${esc(c.id)}">
+            <th scope="row"><button type="button" class="linkish t-name" data-id="${esc(c.id)}" aria-haspopup="dialog">${esc(c.name)}</button><span class="t-brand">${esc(c.brand)}</span></th>
             <td>${statusPill(c)}</td>
             <td class="t-shops"><span class="shop-row">${c.shops.length ? shopStrip(c) : '—'}</span><span class="t-count">${ev.tracked.length ? `${ev.inStock.length}/${ev.tracked.length} links in stock` : 'no tracked links'}</span></td>
             <td>${ev.lastChecked ? esc(ago(ev.lastChecked)) : '—'}</td>
             <td>${seen ? `${esc(seenText(seen.at))}${seen.where ? `<br><span class="muted">${esc(seen.where)}</span>` : ''}` : '—'}</td>
-            <td class="num">${c._price.best ? `${money(c._price.best.amount)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''}${c._price.drop ? ' ↓' : c._price.rise ? ' ↑' : ''}<br><span class="muted">${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : `, ${esc(ago(c._price.best.at))}`}</span>` : '—'}</td>
+            <td class="num">${c._price.best ? `${money(c._price.best.amount)}${c._price.best.was && c._price.best.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(c._price.best.was)}</s>` : ''}${c._price.drop ? ` ${arrow('down')}` : c._price.rise ? ` ${arrow('up')}` : ''}<br><span class="muted">${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : `, ${esc(ago(c._price.best.at))}`}</span>` : '—'}</td>
             <td class="num">${c._price.perPiece != null ? money(c._price.perPiece) : '—'}</td>
             <td class="num">${piecesOf(c) ?? '—'}</td>
             <td>${c.flavours.length ? esc(stackText(c)) : '—'}</td>
-            <td>${VEGAN[c.vegan].short}${nonVegan(c).length ? ` <span class="nv-text">⚠ ${esc(nonVeganText(c))} not vegan</span>` : ''}</td>
+            <td>${VEGAN[c.vegan].short}${nonVegan(c).length ? ` <span class="nv-text">${WARN}${esc(nonVeganText(c))} not vegan</span>` : ''}</td>
             <td>${ALCOHOL[c.contains_alcohol].short}</td>
           </tr>`;
         })
@@ -584,16 +610,16 @@
           .map(([t, w]) => `<span class="tally tone-${t}"><span class="glyph-inline tone-${t}" aria-hidden="true">${{ good: '✓', bad: '✕', warn: '!', none: '·' }[t]}</span>${tally[t]} ${w}</span>`)
           .join('');
         return `<article class="card shop-group"><div class="card-body">
-          <header class="shop-head">${shopIcon(shop, null, 'large')}<div><h2>${esc(shop)}</h2>${info.website ? `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.domain)} ↗</a>` : '<span class="muted small">No website recorded</span>'}</div></header>
+          <header class="shop-head">${shopIcon(shop, null, 'large')}<div><h3>${esc(shop)}</h3>${info.website ? `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.domain)}${NEW_TAB}</a>` : '<span class="muted small">No website recorded</span>'}</div></header>
           <div class="tallies">${summary}</div>
           <div>${rows
             .sort((a, b) => STATUS[a.c._ev.status].rank - STATUS[b.c._ev.status].rank || byName(a.c, b.c))
             .map(({ c, l }) => {
               const st = LINK[l.st.kind];
               const lp = linkPrice(l.s, c);
-              const when = `${lp ? ` · ${money(lp.amount, lp.currency)}${lp.was && lp.fresh ? ` (was ${money(lp.was)})` : ''}${lp.delta < 0 ? ' ↓' : lp.delta > 0 ? ' ↑' : ''}` : ''}${l.st.r?.checked_at ? ` · ${ago(l.st.r.checked_at)}` : ''}`;
-              const label = `<span class="glyph-inline tone-${st.tone}" aria-hidden="true">${st.glyph}</span>${esc(st.label)}${esc(when)}`;
-              return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}">${esc(c.name)}${l.s.size ? ` <span class="muted">${esc(l.s.size)}</span>` : ''}</button>${l.s.url ? `<a class="row-status" href="${esc(l.s.url)}" target="_blank" rel="noopener">${label} ↗</a>` : `<span class="row-status">${label}</span>`}</div>`;
+              const when = `${lp ? ` · ${esc(money(lp.amount, lp.currency))}${lp.was && lp.fresh ? ` (was ${esc(money(lp.was))})` : ''}${lp.delta < 0 ? ` ${arrow('down')}` : lp.delta > 0 ? ` ${arrow('up')}` : ''}` : ''}${l.st.r?.checked_at ? ` · ${esc(ago(l.st.r.checked_at))}` : ''}`;
+              const label = `<span class="glyph-inline tone-${st.tone}" aria-hidden="true">${st.glyph}</span>${esc(st.label)}${when}`;
+              return `<div class="row"><button type="button" class="linkish" data-id="${esc(c.id)}" aria-haspopup="dialog">${esc(c.name)}${l.s.size ? ` <span class="muted">${esc(l.s.size)}</span>` : ''}</button>${l.s.url ? `<a class="row-status" href="${esc(l.s.url)}" target="_blank" rel="noopener"><span class="sr-only">${esc(c.name)} at ${esc(shop)}: </span>${label}${NEW_TAB}</a>` : `<span class="row-status">${label}</span>`}</div>`;
             })
             .join('')}</div>
         </div></article>`;
@@ -621,7 +647,9 @@
     if (!segs.length) return '<span class="muted small">no history yet</span>';
     const W = 120, H = 10;
     const x = (t) => ((t - start) / (now - start)) * W;
-    return `<svg class="timeline" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Status over the last ${HISTORY_DAYS} days">
+    // The chart's tooltips need a mouse, so its label carries the same words.
+    const said = segs.map((g) => `${LINK[g.s]?.label || g.s} ${fmtDate(isoOf(g.from))} to ${g.to >= now - 36e5 ? 'now' : fmtDate(isoOf(g.to))}`).join('; ');
+    return `<svg class="timeline" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`Last ${HISTORY_DAYS} days: ${said}`)}">
       <rect class="tl-bg" x="0" y="0" width="${W}" height="${H}" rx="2"/>
       ${segs.map((g) => `<rect class="tl tone-${LINK[g.s]?.tone || 'none'}" x="${x(g.from)}" y="0" width="${Math.max(0.8, x(g.to) - x(g.from))}" height="${H}" data-tip="${esc(`${LINK[g.s]?.label || g.s}: ${fmtDate(isoOf(g.from))} – ${g.to >= now - 36e5 ? 'now' : fmtDate(isoOf(g.to))}`)}"/>`).join('')}
     </svg>`;
@@ -670,11 +698,11 @@
         if (!lp) return `<tr><th scope="row">${shop}</th><td colspan="6" class="muted">${s.auto_check ? 'No price found on this page yet' : 'No price yet'}</td></tr>`;
         const r = lp.r;
         const change = lp.prev && r.price_changed_at
-          ? `${lp.amount < lp.prev.amount ? '↓' : '↑'} from ${money(lp.prev.amount)}<br><span class="muted small">${esc(fmtDate(r.price_changed_at))}</span>`
+          ? `${arrow(lp.amount < lp.prev.amount ? 'down' : 'up')} from ${money(lp.prev.amount)}<br><span class="muted small">${esc(fmtDate(r.price_changed_at))}</span>`
           : `<span class="muted">no change since ${esc(fmtDate(r.price_history?.[0]?.at || lp.at))}</span>`;
         return `<tr${lp === p.best ? ' class="best"' : ''}>
           <th scope="row">${shop}</th>
-          <td class="num"><b>${money(lp.amount, lp.currency)}</b>${lp.was ? ` <s class="was">${money(lp.was)}</s>` : ''}
+          <td class="num"><b>${money(lp.amount, lp.currency)}</b>${lp.was ? ` <s class="was"><span class="sr-only">was </span>${money(lp.was)}</s>` : ''}
             ${lp.member ? `<br><span class="small">${money(lp.member)} ${esc(memberLabel(s.shop))}</span>` : ''}
             ${lp.offerEnds ? `<br><span class="muted small">${lp.offerOver ? 'offer ended' : 'offer until'} ${esc(fmtDate(lp.offerEnds))}</span>` : ''}
             ${lp.fresh ? '' : `<br><span class="muted small">as of ${esc(ago(lp.at))}</span>`}
@@ -687,7 +715,7 @@
         </tr>`;
       })
       .join('');
-    return `<div class="table-scroll"><table class="data mini shops-table prices-table"><thead><tr><th scope="col">Shop</th><th scope="col" class="num">Price</th><th scope="col" class="num">Per piece</th><th scope="col" class="num">Lowest</th><th scope="col" class="num">Highest</th><th scope="col">Last change</th><th scope="col">Price over time</th></tr></thead><tbody>${rows}</tbody></table></div>
+    return `<div class="table-scroll" tabindex="0" role="region" aria-label="Prices by shop"><table class="data mini shops-table prices-table"><thead><tr><th scope="col">Shop</th><th scope="col" class="num">Price</th><th scope="col" class="num">Per piece</th><th scope="col" class="num">Lowest</th><th scope="col" class="num">Highest</th><th scope="col">Last change</th><th scope="col">Price over time</th></tr></thead><tbody>${rows}</tbody></table></div>
       ${c.sizes.length > 1 && p.rows.some((x) => x.perPiece == null) ? '<p class="muted small">Per piece needs the piece count of that pack, because this product comes in more than one size.</p>' : ''}`;
   }
 
@@ -703,7 +731,7 @@
         const r = st.r || data.stock[s.url];
         const L = LINK[st.kind];
         const share = inStockShare(r);
-        const name = `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)} ↗</a>` : esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}`;
+        const name = `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)}${NEW_TAB}</a>` : esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}`;
         return `<tr>
           <th scope="row"><span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${name}</span></span></th>
           <td><span class="glyph-inline tone-${L.tone}" aria-hidden="true">${L.glyph}</span>${esc(L.label)}${r?.detail && st.kind !== 'in_stock' ? `<br><span class="muted small">${esc(r.detail)}</span>` : ''}${r?.method ? `<br><span class="muted small">read from ${esc(METHOD[r.method] || r.method)}</span>` : ''}</td>
@@ -720,20 +748,20 @@
       <div class="detail-body">
         <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
         ${nonVeganBanner(c)}
-        <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">⚠ ${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
+        <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">${WARN}${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
         ${statusPill(c)}
         <dl class="kv">
           <div><dt>Last seen</dt><dd>${seen ? `${seen.auto ? 'checked' : seen.how} ${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''}` : '—'}</dd></div>
           <div><dt>Pieces per pack</dt><dd>${pieces ?? '—'}${pieces != null && c.pieces_per_pack == null ? ' <span class="muted">(sum of flavours)</span>' : ''}</dd></div>
           <div><dt>Sizes</dt><dd>${c.sizes.length ? c.sizes.map(esc).join(' · ') : '—'}</dd></div>
-          <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)}${c._price.best.was && c._price.best.fresh ? ` <s class="was">${money(c._price.best.was)}</s>` : ''} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
+          <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)}${c._price.best.was && c._price.best.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(c._price.best.was)}</s>` : ''} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
           <div><dt>Tracked links</dt><dd>${ev.tracked.length}${ev.firstTracked ? ` · checked since ${esc(fmtDate(ev.firstTracked, true))}` : ''}</dd></div>
         </dl>
         <section>
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
             ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `${flavourIcon(f.flavour)} ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">⚠ Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
+                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `<span aria-hidden="true">${flavourIcon(f.flavour)}</span> ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty ?? '—'}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>
@@ -744,7 +772,7 @@
         <section>
           <h3 class="section-label">Shops</h3>
           ${ev.links.length
-            ? `<div class="table-scroll"><table class="data mini shops-table"><thead><tr><th scope="col">Shop</th><th scope="col">Current result</th><th scope="col">Checked</th><th scope="col">Since</th><th scope="col">Last in stock</th><th scope="col" class="num">In stock, ${HISTORY_DAYS}d</th><th scope="col">${HISTORY_DAYS}-day history</th></tr></thead><tbody>${shopRows}</tbody></table></div>`
+            ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Stock by shop"><table class="data mini shops-table"><thead><tr><th scope="col">Shop</th><th scope="col">Current result</th><th scope="col">Checked</th><th scope="col">Since</th><th scope="col">Last in stock</th><th scope="col" class="num">In stock, ${HISTORY_DAYS}d</th><th scope="col">${HISTORY_DAYS}-day history</th></tr></thead><tbody>${shopRows}</tbody></table></div>`
             : '<p class="muted">No shops recorded.</p>'}
         </section>
         <section>
@@ -760,7 +788,7 @@
     const ps = postsFor(c);
     if (!ps.length) return `<p class="muted small">No posts yet. Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>`;
     return `<ul class="posts">${ps.slice(0, 8).map((p) => `<li>
-        <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)} ↗</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
+        <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}${NEW_TAB}</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
         ${p.shop || p.price ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
         <p class="post-text">${esc(p.text)}</p>
       </li>`).join('')}</ul>`;
@@ -906,7 +934,7 @@
     }
     if (box.step === 1) {
       return `<h3>What's your budget?</h3>
-        <label class="budget"><span>£</span><input id="box-budget" type="number" inputmode="decimal" min="1" step="0.5" value="${box.budget}"></label>
+        <label class="budget"><span aria-hidden="true">£</span><span class="sr-only">Budget in pounds</span><input id="box-budget" type="number" inputmode="decimal" min="1" step="0.5" value="${box.budget}"></label>
         <p class="box-quick">${[15, 20, 30, 50, 75].map((n) => `<button type="button" class="fchip-btn ${box.budget === n ? 'on' : ''}" data-box-budget="${n}">£${n}</button>`).join('')}</p>
         <label class="check"><input type="checkbox" id="box-loyalty" ${box.loyalty ? 'checked' : ''}> Use loyalty card prices (Clubcard, Nectar…) where known</label>`;
     }
@@ -974,31 +1002,41 @@
           <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
           <ul>${xs.map((x) => `<li>
             <div class="box-item">
-              <span><button type="button" class="linkish" data-open="${esc(x.c.id)}">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
+              <span><button type="button" class="linkish" data-open="${esc(x.c.id)}" aria-haspopup="dialog">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
               <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}</span>
-              ${nonVegan(x.c).length ? `<span class="nv-text">⚠ Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
+              ${nonVegan(x.c).length ? `<span class="nv-text">${WARN}Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : ` · price from ${esc(ago(x.lp.at))}`}</span>
             </div>
-            <span class="qty" role="group" aria-label="Quantity of ${esc(x.c.name)}"><span class="qty-label">Qty</span><button type="button" data-box-dec="${esc(x.c.id)}" aria-label="One fewer" ${x.count <= 1 ? 'disabled' : ''}>−</button><b>${x.count}</b><button type="button" data-box-inc="${esc(x.c.id)}" aria-label="One more">+</button></span>
-            <span class="box-price"><b>${money(x.price * x.count)}</b>${x.count > 1 ? `<br><span class="small muted">${x.count} × ${money(x.price)}</span>` : ''}${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was">${money(x.lp.was)}</s>` : ''}</span>
-            <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="Open at ${esc(shop)}">↗</a>` : ''}</span>
+            <span class="qty" role="group" aria-label="Quantity of ${esc(x.c.name)}"><span class="qty-label" aria-hidden="true">Qty</span><button type="button" data-box-dec="${esc(x.c.id)}" aria-label="One fewer ${esc(x.c.name)}, ${x.count} now" ${x.count <= 1 ? 'disabled' : ''}>−</button><b aria-hidden="true">${x.count}</b><button type="button" data-box-inc="${esc(x.c.id)}" aria-label="One more ${esc(x.c.name)}, ${x.count} now">+</button></span>
+            <span class="box-price"><b>${money(x.price * x.count)}</b>${x.count > 1 ? `<br><span class="small muted">${x.count} × ${money(x.price)}</span>` : ''}${x.useMember ? `<br><span class="small muted">${esc(memberLabel(x.s.shop))}</span>` : x.lp.was && x.lp.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(x.lp.was)}</s>` : ''}</span>
+            <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="${esc(x.c.name)} at ${esc(shop)} (opens in a new tab)">↗</a>` : ''}</span>
           </li>`).join('')}</ul>
         </section>`).join('')}
       ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
       <p class="muted small">How it picks: one of each chocolate, cheapest of your shops, skipping links that are out of stock. Packs that add a flavour you asked for come first, then the most pieces for the money. Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.</p>`;
   }
 
+  let shownStep = null;
   function renderBox() {
+    const key = focusKey(document.activeElement);
+    const moved = shownStep !== box.step;
+    shownStep = box.step;
     $('#box-content').innerHTML = `
       <div class="detail-foil" style="--foil:var(--gold)"></div>
       <div class="detail-body">
         <header><h2 id="box-title">Build your own box</h2></header>
-        <ol class="steps">${STEPS.map((t, i) => `<li class="${i === box.step ? 'on' : i < box.step ? 'done' : ''}"><button type="button" data-box-step="${i}" ${i > box.step && !boxStepValid() ? 'disabled' : ''}>${i + 1}. ${t}</button></li>`).join('')}</ol>
-        <div class="box-step">${boxStep()}</div>
+        <ol class="steps" aria-label="Steps">${STEPS.map((t, i) => `<li class="${i === box.step ? 'on' : i < box.step ? 'done' : ''}"><button type="button" data-box-step="${i}" ${i === box.step ? 'aria-current="step"' : ''} ${i > box.step && !boxStepValid() ? 'disabled' : ''}>${i + 1}. ${t}</button></li>`).join('')}</ol>
+        <div class="box-step">${boxStep().replace('<h3>', '<h3 tabindex="-1">')}</div>
         <footer class="box-nav">
           ${box.step ? '<button type="button" class="btn ghost" data-box-go="-1">Back</button>' : '<span></span>'}
           ${box.step < 3 ? `<span class="muted small">${boxSummary()}</span><button type="button" class="btn" data-box-go="1" ${boxStepValid() ? '' : 'disabled'}>${box.step === 2 ? 'Build my box' : 'Next'}</button>` : '<button type="button" class="btn" data-box-step="0">Start again</button>'}
         </footer>
       </div>`;
+    // A new step moves focus to its heading so it is read out; otherwise focus
+    // goes back to the control that was used.
+    const dlg = $('#box');
+    if (!dlg.open) return;
+    if (moved) $('.box-step h3', dlg)?.focus();
+    else restoreFocus(key && `#box ${key}`, '#box .box-step h3');
   }
   const boxStepValid = () => (box.shops || boxShops()).length > 0 && box.budget > 0;
   function boxSummary() {
@@ -1084,6 +1122,7 @@
   }
 
   function render() {
+    const key = focusKey(document.activeElement);
     const { textMatch, fuzzyUsed } = runSearch();
     const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort(SORTS[state.sort]);
 
@@ -1103,8 +1142,10 @@
 
     if ($('#q').value !== state.q) $('#q').value = state.q;
     $('#sort').value = state.sort;
-    $$('.view-toggle [data-view]').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === state.view));
+    $$('.view-toggle [data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
     writeUrl();
+    // "Clear search and filters" removes itself, so focus goes to the search box.
+    restoreFocus(key, '#q');
   }
 
   // ---------------------------------------------------------------------------
@@ -1183,10 +1224,6 @@
       const item = e.target.closest('#list [data-id]');
       if (item && !e.target.closest('a')) openDetail(item.dataset.id);
     });
-    $('#list').addEventListener('keydown', (e) => {
-      const row = e.target.closest('tr[data-id]');
-      if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(row.dataset.id); }
-    });
     const dlg = $('#detail');
     $('#detail-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
@@ -1206,9 +1243,27 @@
   // ---------------------------------------------------------------------------
   // Snow
   // ---------------------------------------------------------------------------
+  // Off for anyone who asks their device for less motion, and anyone can stop it
+  // with the button in the footer (remembered for next time).
   function snow() {
     const canvas = $('#snow');
+    const toggle = $('#snow-toggle');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let on = true;
+    let running = false;
+    try { on = localStorage.getItem('snow') !== 'off'; } catch { /* no storage */ }
+    const show = () => {
+      toggle.hidden = false;
+      toggle.lastElementChild.textContent = on ? 'Stop the snow' : 'Start the snow';
+      canvas.hidden = !on;
+    };
+    toggle.addEventListener('click', () => {
+      on = !on;
+      try { localStorage.setItem('snow', on ? 'on' : 'off'); } catch { /* no storage */ }
+      show();
+      if (on && !running) tick();
+    });
+    show();
     const ctx = canvas.getContext('2d');
     let flakes = [];
     const resize = () => {
@@ -1221,7 +1276,9 @@
     };
     resize();
     addEventListener('resize', resize);
-    (function tick() {
+    function tick() {
+      running = on;
+      if (!on) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = 'rgba(255,255,255,.7)';
       for (const f of flakes) {
@@ -1234,7 +1291,8 @@
         ctx.fill();
       }
       requestAnimationFrame(tick);
-    })();
+    }
+    tick();
   }
 
   snow();

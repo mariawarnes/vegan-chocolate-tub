@@ -38,7 +38,13 @@ body {
 header, main, footer { position: relative; z-index: 1; }
 a { color: var(--gold-soft); }
 code { font-size: .85em; background: rgba(0, 0, 0, .25); padding: 1px 5px; border-radius: 5px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* Keyboard focus: gold on the dark page, dark ink on the cream panels and popups,
+   so the ring always stands out (3:1 or better) against what's behind it. */
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.panel :focus-visible, .card :focus-visible, dialog :focus-visible, .live-panel :focus-visible { outline-color: var(--ink); }
+[tabindex="-1"]:focus { outline: none; }
 .muted { color: var(--ink-soft); }
 .small { font-size: .8rem; }
 .num, table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -109,10 +115,10 @@ svg.history .hit { fill: transparent; }
   border: 2px solid var(--line); border-radius: 999px; padding: 9px 16px;
 }
 .select { flex: 0 1 260px; }
-.search input:focus, .select select:focus { outline: none; border-color: var(--gold); }
+.search input:focus, .select select:focus { border-color: var(--gold); }
 .view-toggle { display: inline-flex; background: var(--cream-2); border-radius: 999px; padding: 3px; }
 .view-toggle button { font: inherit; font-weight: 800; font-size: .86rem; border: 0; cursor: pointer; padding: 6px 14px; border-radius: 999px; background: transparent; color: var(--ink); }
-.view-toggle button[aria-selected="true"] { background: var(--berry); color: #fff; }
+.view-toggle button[aria-pressed="true"] { background: var(--berry); color: #fff; }
 .tips { margin: 10px 0 0; font-size: .85rem; color: var(--ink-soft); }
 .tips summary { cursor: pointer; font-weight: 800; color: var(--ink); }
 .tips ul { margin: 6px 0 0; padding-left: 18px; }
@@ -184,13 +190,14 @@ button.card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px;
   display: grid; place-items: center; width: 100%; height: 100%; border-radius: 9px;
   background: var(--shop); color: #fff; font-size: .66rem; font-weight: 800; letter-spacing: .02em;
 }
+/* Glyphs sit on the darker "ink" shade so the white ✓ / ✕ is readable (4.5:1);
+   the warning glyph stays yellow with a black mark. */
 .shop-icon .glyph {
   position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px; border-radius: 50%;
   display: grid; place-items: center; font-size: .62rem; font-weight: 900; line-height: 1;
-  background: var(--tone); color: #fff; border: 2px solid var(--cream);
+  background: var(--tone-ink); color: #fff; border: 2px solid var(--cream);
 }
-.shop-icon.tone-warn .glyph { color: #0b0b0b; }
-.shop-icon.tone-none .glyph { background: var(--none); }
+.shop-icon.tone-warn .glyph { background: var(--tone); color: #0b0b0b; }
 .shop-icon.small { width: 24px; height: 24px; border-radius: 7px; }
 .shop-icon.small img { width: 16px; height: 16px; }
 .shop-icon.small .mono { border-radius: 7px; font-size: .56rem; }
@@ -202,9 +209,9 @@ button.card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px;
 .shop-icon.large .mono { border-radius: 12px; font-size: .9rem; }
 .glyph-inline {
   display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; margin-right: 6px;
-  font-size: .6rem; font-weight: 900; background: var(--tone); color: #fff; vertical-align: -2px;
+  font-size: .6rem; font-weight: 900; background: var(--tone-ink); color: #fff; vertical-align: -2px;
 }
-.glyph-inline.tone-warn { color: #0b0b0b; }
+.glyph-inline.tone-warn { background: var(--tone); color: #0b0b0b; }
 
 /* ---------- Table view ---------- */
 .table-wrap { padding: 0; overflow-x: auto; }
@@ -213,10 +220,11 @@ table.data th, table.data td { padding: 8px 10px; border-bottom: 1px solid var(-
 table.data thead th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); background: var(--cream-2); position: sticky; top: 0; white-space: nowrap; }
 table.data thead th.num { text-align: right; }
 table.data tbody tr[data-id] { cursor: pointer; }
-table.data tbody tr[data-id]:hover, table.data tbody tr[data-id]:focus-visible { background: #fff; outline: none; }
+table.data tbody tr[data-id]:hover, table.data tbody tr[data-id]:focus-within { background: #fff; }
 .th-sort { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .th-sort.on { color: var(--ink); text-decoration: underline; }
-.th-sort.on::after { content: " ↓"; }
+/* The column header's aria-sort says this to screen readers. */
+.th-sort.on::after { content: " ↓"; content: " ↓" / ""; }
 .t-name { display: block; font-weight: 800; }
 .t-brand { display: block; font-weight: 600; color: var(--ink-soft); font-size: .8rem; }
 .t-shops .shop-row { margin: 0 0 6px; }
@@ -225,7 +233,7 @@ table.data .status { padding: 4px 8px; min-width: 190px; }
 
 /* ---------- By shop ---------- */
 .shop-head { display: flex; gap: 12px; align-items: center; }
-.shop-head h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; margin: 0; }
+.shop-head h3 { font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; margin: 0; }
 .shop-head a { font-size: .82rem; color: #8a3a10; }
 .tallies { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
 .tally { display: inline-flex; align-items: center; }
@@ -310,6 +318,8 @@ footer { text-align: center; padding: 10px 16px 40px; color: #cdbfa6; font-size:
 footer p { margin: 4px 0; }
 #edit-link { display: inline-block; margin-top: 8px; padding: 9px 18px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 800; text-decoration: none; }
 #edit-link:hover { background: var(--gold-soft); }
+.snow-toggle { font: inherit; font-size: .88rem; font-weight: 700; color: #e9dcc4; background: none; border: 1px solid rgba(255, 248, 236, .3); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.snow-toggle:hover { border-color: var(--gold-soft); color: #fff; }
 
 @media (max-width: 600px) {
   .hero { padding-top: 32px; }

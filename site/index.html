@@ -10,6 +10,17 @@
   <meta property="og:url" content="https://veganselectionbox.co.uk/">
   <meta property="og:title" content="The Vegan Selection Box">
   <meta property="og:description" content="Build your own vegan selection box from vegan and accidentally vegan individually wrapped chocolates, with where to buy them and current prices.">
+  <meta property="og:site_name" content="The Vegan Selection Box">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://veganselectionbox.co.uk/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Vegan Selection Box: colourful foil-wrapped sweets on a dark green background, next to the site name and veganselectionbox.co.uk.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://veganselectionbox.co.uk/og.png">
+  <meta name="twitter:image:alt" content="The Vegan Selection Box: colourful foil-wrapped sweets on a dark green background, next to the site name and veganselectionbox.co.uk.">
+  <meta name="theme-color" content="#0d2419">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍫</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,11 +31,11 @@
   <canvas id="snow" aria-hidden="true"></canvas>
 
   <header class="hero">
-    <p class="eyebrow">✶ Homemade Christmas selection box ✶</p>
+    <p class="eyebrow"><span aria-hidden="true">✶ </span>Homemade Christmas selection box<span aria-hidden="true"> ✶</span></p>
     <h1>The Vegan Selection Box</h1>
     <p class="lede">Vegan and accidentally vegan individually wrapped chocolates.</p>
-    <p class="hero-actions"><button type="button" class="btn hero-btn" data-open-box>🎁 Build your own box</button></p>
-    <p class="hero-hint">Spotted one in a shop? Post it on Bluesky or Mastodon with <a href="https://bsky.app/hashtag/VeganSelectionBox" target="_blank" rel="noopener">#VeganSelectionBox</a> and it shows up here.</p>
+    <p class="hero-actions"><button type="button" class="btn hero-btn" data-open-box aria-haspopup="dialog"><span aria-hidden="true">🎁 </span>Build your own box</button></p>
+    <p class="hero-hint">Spotted one in a shop? Post it on Bluesky or Mastodon with <a href="https://bsky.app/hashtag/VeganSelectionBox" target="_blank" rel="noopener">#VeganSelectionBox<span class="sr-only"> on Bluesky (opens in a new tab)</span></a> and it shows up here.</p>
   </header>
 
   <main>
@@ -47,10 +58,10 @@
             <option value="perpiece">Sort: cheapest per piece</option>
           </select>
         </label>
-        <div class="view-toggle" role="tablist" aria-label="View">
-          <button role="tab" data-view="cards" aria-selected="true">Cards</button>
-          <button role="tab" data-view="table" aria-selected="false">Table</button>
-          <button role="tab" data-view="shops" aria-selected="false">By shop</button>
+        <div class="view-toggle" role="group" aria-label="Show as">
+          <button type="button" data-view="cards" aria-pressed="true">Cards</button>
+          <button type="button" data-view="table" aria-pressed="false">Table</button>
+          <button type="button" data-view="shops" aria-pressed="false">By shop</button>
         </div>
       </div>
       <details class="tips">
@@ -66,6 +77,7 @@
       <div id="facets" class="facets"></div>
     </section>
 
+    <h2 class="sr-only">Chocolates</h2>
     <p id="result-meta" class="result-meta" aria-live="polite"></p>
     <div id="list"></div>
 
@@ -93,10 +105,12 @@
 
   <details id="live" class="live"></details>
 
-  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <!-- Chart tooltips repeat what each chart's own label says, so screen readers skip them. -->
+  <div id="tooltip" class="tooltip" aria-hidden="true" hidden></div>
 
   <footer>
-    <p><a id="edit-link" href="https://app.pagescms.org/" rel="noopener">✎ Edit the list</a></p>
+    <p><button type="button" id="snow-toggle" class="snow-toggle" hidden><span aria-hidden="true">❄ </span><span>Stop the snow</span></button></p>
+    <p><a id="edit-link" href="https://app.pagescms.org/" rel="noopener"><span aria-hidden="true">✎ </span>Edit the list</a></p>
   </footer>
 
   <script src="app.js" defer></script>

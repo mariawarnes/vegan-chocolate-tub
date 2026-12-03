@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  Source of site/og.png, the 1200×630 picture shown when the site is shared.
+  To change it: edit this page, open it in a browser at exactly 1200×630 and
+  screenshot it, then save the result over site/og.png.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Nunito+Sans:opsz,wght@6..12,700;6..12,800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; font-family: "Nunito Sans", sans-serif; color: #fff8ec;
+    background:
+      radial-gradient(ellipse 70% 80% at 30% -10%, #2b5e43 0%, transparent 65%),
+      radial-gradient(ellipse 60% 70% at 105% 110%, #3a1219 0%, transparent 60%),
+      #0d2419;
+  }
+  .snow { position: absolute; inset: 0; }
+  .text { position: absolute; left: 72px; top: 70px; width: 620px; }
+  .eyebrow { color: #e6b450; letter-spacing: .16em; text-transform: uppercase; font-size: 19px; font-weight: 800; margin: 0 0 18px; white-space: nowrap; }
+  h1 {
+    font-family: "Fraunces", serif; font-weight: 800; font-size: 96px; line-height: .98; margin: 0 0 26px;
+    text-shadow: 0 3px 0 #0006, 0 0 60px rgba(230, 180, 80, .3);
+  }
+  .lede { font-size: 27px; line-height: 1.35; color: #e9dcc4; margin: 0; font-weight: 700; width: 580px; }
+  .url {
+    position: absolute; left: 72px; bottom: 56px; display: inline-flex; align-items: center; gap: 12px;
+    background: #e6b450; color: #2a1d14; font-weight: 800; font-size: 26px; padding: 12px 26px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  }
+  .sweets { position: absolute; right: 0; top: 0; width: 520px; height: 630px; }
+</style>
+</head>
+<body>
+  <svg class="snow" viewBox="0 0 1200 630" aria-hidden="true">
+    <g fill="#fff" id="flakes"></g>
+  </svg>
+
+  <div class="text">
+    <p class="eyebrow">✶ Homemade Christmas selection box ✶</p>
+    <h1>The Vegan Selection Box</h1>
+    <p class="lede">Build your own from vegan and accidentally vegan wrapped chocolates, with where to buy them and today's prices.</p>
+  </div>
+  <div class="url">🎁 veganselectionbox.co.uk</div>
+
+  <svg class="sweets" viewBox="0 0 520 630" aria-hidden="true">
+    <defs>
+      <pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(115)">
+        <rect width="6" height="14" fill="rgba(255,255,255,.28)"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/>
+      </filter>
+    </defs>
+    <g id="pile"></g>
+  </svg>
+
+<script>
+  // The site's foil colours (FOILS in site/app.js).
+  const FOILS = ['#b8283a', '#6b2c91', '#d18a12', '#1f7a6d', '#2456a8', '#c4501d', '#a3266f', '#3f7d24', '#8c6a12'];
+  const mix = (hex, other, t) => {
+    const a = hex.match(/\w\w/g).map((h) => parseInt(h, 16)), b = other.match(/\w\w/g).map((h) => parseInt(h, 16));
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+  };
+  // A twist-wrapped sweet: a foil body with a pleated bow at each end.
+  function sweet(x, y, angle, scale, colour, i) {
+    const id = `g${i}`;
+    const dark = mix(colour.slice(1), '000000', .35), light = mix(colour.slice(1), 'ffffff', .45);
+    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" filter="url(#shadow)">
+      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${dark}"/><stop offset=".3" stop-color="${colour}"/>
+        <stop offset=".5" stop-color="${light}"/><stop offset=".72" stop-color="${colour}"/><stop offset="1" stop-color="${dark}"/>
+      </linearGradient>
+      <path d="M-58 -6 L-104 -36 Q-98 0 -104 36 L-58 6 Z" fill="url(#${id})"/>
+      <path d="M58 -6 L104 -36 Q98 0 104 36 L58 6 Z" fill="url(#${id})"/>
+      <path d="M-58 -6 L-104 -36 Q-98 0 -104 36 L-58 6 Z M58 -6 L104 -36 Q98 0 104 36 L58 6 Z" fill="none" stroke="${dark}" stroke-width="1.5" opacity=".6"/>
+      <path d="M-86 -24 L-62 -4 M-90 0 L-62 0 M-86 24 L-62 4 M86 -24 L62 -4 M90 0 L62 0 M86 24 L62 4" stroke="${light}" stroke-width="2" opacity=".55"/>
+      <rect x="-62" y="-38" width="124" height="76" rx="34" fill="url(#${id})"/>
+      <rect x="-62" y="-38" width="124" height="76" rx="34" fill="url(#stripes)"/>
+      <ellipse cx="-14" cy="-20" rx="30" ry="7" fill="#fff" opacity=".35"/>
+    </g>`;
+  }
+  const spots = [
+    [300, 120, -22, 1.05], [140, 210, 14, .95], [400, 260, 32, 1.1], [250, 330, -8, 1.2],
+    [110, 430, -30, 1], [380, 450, 10, 1.05], [240, 540, 24, .95], [440, 590, -16, .9], [90, 80, 40, .8],
+  ];
+  document.getElementById('pile').innerHTML = spots.map(([x, y, a, s], i) => sweet(x, y, a, s, FOILS[i % FOILS.length], i)).join('');
+
+  // Snow, from a fixed seed so the picture is the same every time.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  document.getElementById('flakes').innerHTML = Array.from({ length: 90 }, () =>
+    `<circle cx="${(rnd() * 1200).toFixed(1)}" cy="${(rnd() * 630).toFixed(1)}" r="${(rnd() * 2.2 + .7).toFixed(1)}" opacity="${(rnd() * .5 + .3).toFixed(2)}"/>`).join('');
+</script>
+</body>
+</html>
