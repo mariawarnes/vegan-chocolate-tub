@@ -257,7 +257,9 @@ by the piece count of a different pack.
   rather than any. An option that can't apply is shown unavailable with the reason:
   only selected flavours needs flavours picked, fewest shops needs more than one shop,
   and most variety is off when only one flavour is picked with only selected flavours
-  on. Changing an option on a saved or shared box makes it your own box again.
+  on. An option that would give exactly the box you have now (the same chocolates, the
+  same number of each, from the same links) is greyed out too, marked "gives the same
+  box as now"; this isn't checked on a saved or shared box. Changing an option on a saved or shared box makes it your own box again.
 - **Sightings from social media:** people post on Bluesky or Mastodon with
   `#VeganSelectionBox`, naming the chocolate, the shop and (optionally) the price. Every
   3 hours the job collects those posts; each build matches them to a chocolate (it must

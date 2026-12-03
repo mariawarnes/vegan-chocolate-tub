@@ -982,7 +982,7 @@
   // Then one of each other chocolate while the budget lasts: ones that add a flavour
   // you asked for first, then the mix with the most pieces or grams (or, for most variety,
   // flavours not yet in the box). Fewest shops keeps to the shops already in the box.
-  function planBox(qty = box.qty) {
+  function planBox(qty = box.qty, bare = false) {
     const { priced, unpriced } = boxCandidates();
     // A saved or shared box: exactly those chocolates, at today's prices.
     if (box.fixed) {
@@ -1123,8 +1123,8 @@
     const { picks, left } = st;
     const extras = unpriced.filter((u) => matches(flavourTags(u.c)));
     // Chocolates the quantities you set pushed out of the box.
-    const pushedOut = Object.keys(qty).length
-      ? planBox({}).picks.filter((x) => !picks.some((p) => p.c === x.c)).map((x) => x.c.name)
+    const pushedOut = Object.keys(qty).length && !bare
+      ? planBox({}, true).picks.filter((x) => !picks.some((p) => p.c === x.c)).map((x) => x.c.name)
       : [];
     return (lastPlan = { picks, left, extras, pushedOut, missing: [], pricedCount: priced.length });
   }
@@ -1270,22 +1270,56 @@
 
   // "Fill the box for": one goal (radio buttons), plus two extras. An option that
   // can't apply is shown off and unavailable, with the reason beside it.
+  // The box the options would give with some of them changed, as text to compare
+  // (each chocolate, how many and from which link). The box on screen is untouched.
+  const sameCache = new Map();
+  function boxWith(change) {
+    const saved = Object.fromEntries(Object.keys(change).map((k) => [k, box[k]]));
+    const shown = lastPlan;
+    Object.assign(box, change);
+    try {
+      const key = JSON.stringify(box);
+      if (!sameCache.has(key)) {
+        if (sameCache.size > 300) sameCache.clear();
+        sameCache.set(key, planBox(box.qty, true).picks.map((x) => `${x.c.id}*${x.count}@${x.s.key || x.s.url}`).sort().join(','));
+      }
+      return sameCache.get(key);
+    } finally {
+      Object.assign(box, saved);
+      lastPlan = shown;
+    }
+  }
+
   function boxModePanel() {
     const o = boxModes();
+    // An option that would give exactly the box you have now is shown unavailable.
+    // (Not for a saved box: changing an option makes it your own box again.)
+    const now = box.fixed ? null : boxWith({});
+    const same = (change) => now !== null && boxWith(change) === now;
+    const SAME = 'gives the same box as now';
+    const goalSame = (value, on) => !on && same({ variety: value === 'variety', byWeight: value === 'weight' });
     const nShops = (box.shops || boxShops()).length;
     const why = (text) => ` <span class="why">(${text})</span>`;
     const varietyOff = box.onlyFlavours && box.flavours.length === 1;
+    const valueOn = !o.variety && !o.weight;
+    const valueSame = goalSame('value', valueOn);
+    const weightSame = goalSame('weight', o.weight);
+    const varietySame = !varietyOff && goalSame('variety', o.variety);
+    const fewestOne = nShops < 2;
+    const fewestSame = !fewestOne && same({ fewestShops: !box.fewestShops });
+    const onlyNone = !box.flavours.length;
+    const onlySame = !onlyNone && same({ onlyFlavours: !box.onlyFlavours });
     const opt = (type, id, on, off, label, hint, reason, extra = '') => `<label class="check${off ? ' off' : ''}"><input type="${type}" id="${id}" ${extra} ${on ? 'checked' : ''} ${off ? 'disabled' : ''}> <span><b>${label}</b> <span class="hint">${hint}</span>${off ? why(reason) : ''}</span></label>`;
     return `<fieldset class="box-mode">
         <legend>Fill the box for</legend>
         <div class="box-mode-goal">
-          ${opt('radio', 'box-goal-value', !o.variety && !o.weight, false, 'Most pieces', 'the most chocolates for your budget', '', 'name="box-goal" value="value"')}
-          ${opt('radio', 'box-goal-weight', o.weight, false, 'Most grams', 'the most chocolate by weight for your budget', '', 'name="box-goal" value="weight"')}
-          ${opt('radio', 'box-goal-variety', o.variety, varietyOff, 'Most variety', 'as many different flavours as fit', 'only one flavour is picked and only selected flavours is on', 'name="box-goal" value="variety"')}
+          ${opt('radio', 'box-goal-value', valueOn, valueSame, 'Most pieces', 'the most chocolates for your budget', SAME, 'name="box-goal" value="value"')}
+          ${opt('radio', 'box-goal-weight', o.weight, weightSame, 'Most grams', 'the most chocolate by weight for your budget', SAME, 'name="box-goal" value="weight"')}
+          ${opt('radio', 'box-goal-variety', o.variety, varietyOff || varietySame, 'Most variety', 'as many different flavours as fit', varietyOff ? 'only one flavour is picked and only selected flavours is on' : SAME, 'name="box-goal" value="variety"')}
         </div>
         <div class="box-mode-extra">
-          ${opt('checkbox', 'box-fewest', o.fewest, nShops < 2, 'Fewest shops', 'fewer trips, even if the box holds a bit less', 'you chose one shop')}
-          ${opt('checkbox', 'box-only', o.only, !box.flavours.length, 'Only selected flavours', 'every flavour in a pack is one you picked', 'pick flavours in step 3 first')}
+          ${opt('checkbox', 'box-fewest', o.fewest, fewestOne || fewestSame, 'Fewest shops', 'fewer trips, even if the box holds a bit less', fewestOne ? 'you chose one shop' : SAME)}
+          ${opt('checkbox', 'box-only', o.only, onlyNone || onlySame, 'Only selected flavours', 'every flavour in a pack is one you picked', onlyNone ? 'pick flavours in step 3 first' : SAME)}
         </div>
       </fieldset>`;
   }
