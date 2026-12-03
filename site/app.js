@@ -185,9 +185,31 @@
   const LOYALTY = { Tesco: 'Clubcard', "Sainsbury's": 'Nectar', Boots: 'Advantage Card', Morrisons: 'More Card', Waitrose: 'myWaitrose' };
   const memberLabel = (shop) => `with ${LOYALTY[shop] || 'loyalty card'}`;
 
-  // Pieces in the pack this link sells: its own count, or the product's when
-  // the product only comes in one size.
-  const linkPieces = (s, c) => s.pieces ?? (c.sizes.length <= 1 ? piecesOf(c) : null);
+  // A count in a size's own description: "200g carton (11 pieces)", "5 pack, 53g",
+  // "5 x 53g", "28g pack (2 balls)". Weights ("400g") aren't counts.
+  const sizeCount = (size) => {
+    const m = /(?:^|[^\dg.])(\d+)\s*(?:x\b|×|pieces?\b|pcs\b|pack\b|balls?\b|bars?\b|chocolates\b|truffles\b|coins\b)/i.exec(size || '');
+    return m ? Number(m[1]) : null;
+  };
+  const sizeKey = (z) => String(z || '').toLowerCase().replace(/\s+/g, '');
+
+  // Pieces in the pack this link sells: its own count; the product's (pieces per
+  // pack, or the flavour quantities added up) when it comes in one size; the
+  // count in the size this link sells; or the count every size this shop could
+  // sell has. A size that names a shop ("300g gift tower (Boots)") is that
+  // shop's, so a link at another shop sells one of the others.
+  function linkPieces(s, c) {
+    if (s.pieces != null) return s.pieces;
+    if (c.sizes.length <= 1) return piecesOf(c) ?? sizeCount(c.sizes[0]);
+    const sold = s.size && c.sizes.find((z) => sizeKey(z).includes(sizeKey(s.size)) || sizeKey(s.size).includes(sizeKey(z)));
+    if (sold) return sizeCount(sold) ?? sizeCount(s.size);
+    const names = (z) => Object.keys(data.shops || {}).filter((shop) => sizeKey(z).includes(sizeKey(shop)));
+    const here = c.sizes.filter((z) => names(z).includes(s.shop));
+    const possible = here.length ? here : c.sizes.filter((z) => !names(z).some((shop) => shop !== s.shop));
+    const counts = possible.map(sizeCount);
+    if (counts.length && counts.every((n) => n != null && n === counts[0])) return counts[0];
+    return sizeCount(s.size);
+  }
 
   function linkPrice(s, c) {
     const r = data.stock[s.key || s.url];
@@ -843,7 +865,9 @@
     for (const c of data.chocolates) for (const g of flavourStack(c).keys()) count.set(g, (count.get(g) || 0) + 1);
     return [...count.keys()].sort(byFlavourOrder).map((k) => ({ key: k, label: k, products: count.get(k) }));
   }
-  // Pieces of each flavour in the pack this pick buys (null when unknown).
+  // Pieces of each flavour in the pack this pick buys (null when unknown). The
+  // flavour quantities describe the product's main pack, so they're used when
+  // this is that pack; a pack of one flavour is all that flavour.
   function pickFlavours(x) {
     const stack = flavourStack(x.c);
     const base = piecesOf(x.c);
@@ -851,7 +875,7 @@
     for (const g of stack.values()) {
       let n = null;
       if (stack.size === 1) n = x.pieces ?? null;
-      else if (g.qty != null && (x.s.pieces == null || x.s.pieces === base)) n = g.qty;
+      else if (g.qty != null && x.pieces != null && x.pieces === base) n = g.qty;
       out.set(g.name, n);
     }
     return out;
