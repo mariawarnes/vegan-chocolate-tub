@@ -10,12 +10,20 @@ flavours:
     detail: Raspberry & coconut
     qty:
 shops:
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/302379222
+    auto_check: true
+    price: "1.85"
+    price_seen: 2026-12-03
   - shop: One Beyond
     url:
     auto_check: true
   - shop: Poundland
     url:
     auto_check: true
-last_seen:
-seen_where:
-notes: The 135g pouch is described as vegan in an online listing (Fab Finds, not a shop on this list).
+last_seen: 2026-12-03
+seen_where: Tesco website
+notes: >-
+  The 135g pouch is described as vegan in an online listing (Fab Finds, not a shop on this list).
+  Tesco had them at £1.85 on 3 Dec 2026 (pack size not noted). Tesco blocks the automatic check,
+  so its stock has to be checked by hand.
