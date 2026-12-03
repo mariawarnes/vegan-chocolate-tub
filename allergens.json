@@ -1,0 +1,144 @@
+{
+ "products": {
+  "5014491000017": {
+   "code": "5014491000017",
+   "found": true,
+   "fetched_at": "2026-12-03T14:46:56.645Z",
+   "name": "Bittermints",
+   "brands": "Bendicks",
+   "quantity": "200g",
+   "has_info": true,
+   "contains": [
+    "soya"
+   ],
+   "may_contain": [
+    "nuts"
+   ]
+  },
+  "5060507100547": {
+   "code": "5060507100547",
+   "found": true,
+   "fetched_at": "2026-12-03T14:46:57.456Z",
+   "name": "Doisy and Dam Truffles",
+   "brands": "Doisy & Dam",
+   "quantity": "144g",
+   "has_info": true,
+   "contains": [
+    "soya"
+   ],
+   "may_contain": [
+    "nuts",
+    "gluten"
+   ]
+  },
+  "5055037001150": {
+   "code": "5055037001150",
+   "found": true,
+   "fetched_at": "2026-12-03T14:46:58.265Z",
+   "name": "Elizabeth shaw Dark Chocolate Mint Crisp",
+   "brands": "Elizabeth Shaw",
+   "quantity": "",
+   "has_info": false,
+   "contains": [],
+   "may_contain": []
+  },
+  "5055037003758": {
+   "code": "5055037003758",
+   "found": true,
+   "fetched_at": "2026-12-03T14:46:59.073Z",
+   "name": "Mint honeycomb crisp",
+   "brands": "Elizabeth Shaw",
+   "quantity": "162g",
+   "has_info": true,
+   "contains": [
+    "soya"
+   ],
+   "may_contain": []
+  },
+  "5055037002737": {
+   "code": "5055037002737",
+   "found": true,
+   "fetched_at": "2026-12-03T14:46:59.879Z",
+   "name": "famous names signature collection",
+   "brands": "famous names",
+   "quantity": "185 g",
+   "has_info": true,
+   "contains": [
+    "milk",
+    "soya"
+   ],
+   "may_contain": [
+    "eggs",
+    "peanuts",
+    "nuts"
+   ]
+  },
+  "4000161010203": {
+   "code": "4000161010203",
+   "found": true,
+   "fetched_at": "2026-12-03T14:47:00.687Z",
+   "name": "Marzipan Vegan",
+   "brands": "Niederegger",
+   "quantity": "100 g",
+   "has_info": true,
+   "contains": [
+    "nuts",
+    "soya"
+   ],
+   "may_contain": []
+  },
+  "4000161010234": {
+   "code": "4000161010234",
+   "found": true,
+   "fetched_at": "2026-12-03T14:47:01.495Z",
+   "name": "VEGAN Double Choc",
+   "brands": "Niederegger",
+   "quantity": "100 g (8 x 13 g)",
+   "has_info": true,
+   "contains": [
+    "nuts",
+    "soya",
+    "gluten"
+   ],
+   "may_contain": []
+  },
+  "5010775204454": {
+   "code": "5010775204454",
+   "found": true,
+   "fetched_at": "2026-12-03T14:47:02.301Z",
+   "name": "Cookie dough reindeer",
+   "brands": "Nomo",
+   "quantity": "",
+   "has_info": false,
+   "contains": [],
+   "may_contain": []
+  },
+  "4260334140056": {
+   "code": "4260334140056",
+   "found": true,
+   "fetched_at": "2026-12-03T14:47:03.112Z",
+   "name": "Vegolino Feine Nougat Pralines, 180 GR Packung",
+   "brands": "Vego",
+   "quantity": "",
+   "has_info": true,
+   "contains": [
+    "nuts"
+   ],
+   "may_contain": [
+    "milk"
+   ]
+  },
+  "5000169608104": {
+   "code": "5000169608104",
+   "found": true,
+   "fetched_at": "2026-12-03T14:47:03.919Z",
+   "name": "Gianduiotti",
+   "brands": "Waitrose",
+   "quantity": "",
+   "has_info": false,
+   "contains": [],
+   "may_contain": []
+  }
+ },
+ "checked_at": "2026-12-03T14:47:04.620Z"
+}
