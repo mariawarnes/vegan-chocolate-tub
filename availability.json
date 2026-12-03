@@ -273,7 +273,7 @@
       "status": "out_of_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-02T22:37:34.663Z",
+      "checked_at": "2026-12-03T07:48:50.277Z",
       "history": [
         {
           "status": "out_of_stock",
@@ -284,7 +284,7 @@
         "amount": 5.41,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-02T22:37:34.663Z"
+        "at": "2026-12-03T07:48:50.277Z"
       },
       "price_history": [
         {
@@ -303,10 +303,10 @@
       "fails": 0,
       "last_known": {
         "status": "out_of_stock",
-        "at": "2026-12-02T22:37:34.663Z"
+        "at": "2026-12-03T07:48:50.277Z"
       },
       "changed_at": "2026-12-02T22:37:34.663Z",
-      "next_check_at": "2026-12-03T05:26:44.327Z"
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-chocolate-caramel-mini-reindeers-5-x-10-6g-/9400848": {
       "status": "blocked",
@@ -339,7 +339,7 @@
       "status": "out_of_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-02T22:37:37.943Z",
+      "checked_at": "2026-12-03T07:48:46.916Z",
       "history": [
         {
           "status": "out_of_stock",
@@ -350,7 +350,7 @@
         "amount": 4.99,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-02T22:37:37.943Z"
+        "at": "2026-12-03T07:48:46.916Z"
       },
       "price_history": [
         {
@@ -369,10 +369,10 @@
       "fails": 0,
       "last_known": {
         "status": "out_of_stock",
-        "at": "2026-12-02T22:37:37.943Z"
+        "at": "2026-12-03T07:48:46.916Z"
       },
       "changed_at": "2026-12-02T22:37:37.943Z",
-      "next_check_at": "2026-12-03T04:39:56.627Z"
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://www.hollandandbarrett.com/shop/product/vego-vegolino-pralines-60034133": {
       "status": "unknown",
@@ -709,5 +709,6 @@
       "next_check_at": "2026-12-03T10:01:31.480Z"
     }
   },
-  "generated_at": "2026-12-02T22:37:15.850Z"
+  "generated_at": "2026-12-03T07:48:46.481Z",
+  "next_check_at": "2026-12-03T08:52:54.716Z"
 }
