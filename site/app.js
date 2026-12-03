@@ -1296,10 +1296,8 @@
     // (Not for a saved box: changing an option makes it your own box again.)
     const now = box.fixed ? null : boxWith({});
     const same = (change) => now !== null && boxWith(change) === now;
-    const SAME = 'gives the same box as now';
     const goalSame = (value, on) => !on && same({ variety: value === 'variety', byWeight: value === 'weight' });
     const nShops = (box.shops || boxShops()).length;
-    const why = (text) => ` <span class="why">(${text})</span>`;
     const varietyOff = box.onlyFlavours && box.flavours.length === 1;
     const valueOn = !o.variety && !o.weight;
     const valueSame = goalSame('value', valueOn);
@@ -1309,17 +1307,36 @@
     const fewestSame = !fewestOne && same({ fewestShops: !box.fewestShops });
     const onlyNone = !box.flavours.length;
     const onlySame = !onlyNone && same({ onlyFlavours: !box.onlyFlavours });
-    const opt = (type, id, on, off, label, hint, reason, extra = '') => `<label class="check${off ? ' off' : ''}"><input type="${type}" id="${id}" ${extra} ${on ? 'checked' : ''} ${off ? 'disabled' : ''}> <span><b>${label}</b> <span class="hint">${hint}</span>${off ? why(reason) : ''}</span></label>`;
+    // Why an option is unavailable, in full sentences for its tooltip.
+    const goalWhy = (what) => `With your shops, budget and flavours, the box with the most ${what} is the one you already have, so this would give the same box.`;
+    const offWhy = (name) => `Turning ${name} off would give exactly the same box.`;
+    const reasons = {
+      value: valueSame && goalWhy('pieces'),
+      weight: weightSame && goalWhy('grams'),
+      variety: varietyOff ? 'Only one flavour is picked and Only selected flavours is on, so there are no other flavours to add.' : varietySame && goalWhy('different flavours'),
+      fewest: fewestOne ? 'You chose one shop in step 1, so the box already comes from one shop.' : fewestSame && (box.fewestShops ? offWhy('Fewest shops') : 'Your box already comes from as few shops as it can, so this would give the same box.'),
+      only: onlyNone ? 'Pick some flavours in step 3 first.' : onlySame && (box.onlyFlavours ? offWhy('Only selected flavours') : 'Every pack in your box already has only flavours you picked, so this would give the same box.'),
+    };
+    // An unavailable option gets a "?" button with the reason in a tooltip. It shows
+    // on hover (of the option or the button) and on focus, stays while the pointer is
+    // over it, and Escape hides it. The option itself is described by the same text.
+    const opt = (type, id, key, on, label, hint, extra = '') => {
+      const why = reasons[key];
+      const tip = `why-${id}`;
+      return `<div class="opt${why ? ' off' : ''}"><label class="check${why ? ' off' : ''}"><input type="${type}" id="${id}" ${extra} ${on ? 'checked' : ''} ${why ? `disabled aria-describedby="${tip}"` : ''}> <span><b>${label}</b> <span class="hint">${hint}</span></span></label>${why
+        ? `<span class="why-wrap"><button type="button" class="why-btn" aria-label="Why is ${esc(label)} unavailable?" aria-describedby="${tip}">?</button><span class="why-tip" role="tooltip" id="${tip}">${esc(why)}</span></span>`
+        : ''}</div>`;
+    };
     return `<fieldset class="box-mode">
         <legend>Fill the box for</legend>
         <div class="box-mode-goal">
-          ${opt('radio', 'box-goal-value', valueOn, valueSame, 'Most pieces', 'the most chocolates for your budget', SAME, 'name="box-goal" value="value"')}
-          ${opt('radio', 'box-goal-weight', o.weight, weightSame, 'Most grams', 'the most chocolate by weight for your budget', SAME, 'name="box-goal" value="weight"')}
-          ${opt('radio', 'box-goal-variety', o.variety, varietyOff || varietySame, 'Most variety', 'as many different flavours as fit', varietyOff ? 'only one flavour is picked and only selected flavours is on' : SAME, 'name="box-goal" value="variety"')}
+          ${opt('radio', 'box-goal-value', 'value', valueOn, 'Most pieces', 'the most chocolates for your budget', 'name="box-goal" value="value"')}
+          ${opt('radio', 'box-goal-weight', 'weight', o.weight, 'Most grams', 'the most chocolate by weight for your budget', 'name="box-goal" value="weight"')}
+          ${opt('radio', 'box-goal-variety', 'variety', o.variety, 'Most variety', 'as many different flavours as fit', 'name="box-goal" value="variety"')}
         </div>
         <div class="box-mode-extra">
-          ${opt('checkbox', 'box-fewest', o.fewest, fewestOne || fewestSame, 'Fewest shops', 'fewer trips, even if the box holds a bit less', fewestOne ? 'you chose one shop' : SAME)}
-          ${opt('checkbox', 'box-only', o.only, onlyNone || onlySame, 'Only selected flavours', 'every flavour in a pack is one you picked', onlyNone ? 'pick flavours in step 3 first' : SAME)}
+          ${opt('checkbox', 'box-fewest', 'fewest', o.fewest, 'Fewest shops', 'fewer trips, even if the box holds a bit less')}
+          ${opt('checkbox', 'box-only', 'only', o.only, 'Only selected flavours', 'every flavour in a pack is one you picked')}
         </div>
       </fieldset>`;
   }
@@ -1885,6 +1902,24 @@
     document.addEventListener('scroll', hide, { passive: true });
   }
 
+  // "Why is this unavailable?" tooltips on the box options: Escape hides the one
+  // showing (without closing the box), and it shows again once you move to
+  // something else and come back.
+  function initWhyTips() {
+    const showing = () => $$('.opt.off:not(.tip-off)').filter((o) => o.matches(':hover') || o.contains(document.activeElement));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = showing();
+      if (!open.length) return;
+      open.forEach((o) => o.classList.add('tip-off'));
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    const reset = (e) => $$('.opt.tip-off').forEach((o) => { if (!o.contains(e.target)) o.classList.remove('tip-off'); });
+    document.addEventListener('mouseover', reset);
+    document.addEventListener('focusin', reset);
+  }
+
   // ---------------------------------------------------------------------------
   // Start
   // ---------------------------------------------------------------------------
@@ -1945,6 +1980,7 @@
     $('#facets').addEventListener('toggle', (e) => { if (e.target.matches('.facet-box')) state.filtersOpen = e.target.open; }, true);
 
     initTooltip();
+    initWhyTips();
     initBox();
     renderLive();
     render();

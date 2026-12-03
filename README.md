@@ -254,12 +254,14 @@ by the piece count of a different pack.
   **Fewest shops** fills from one shop and only adds another (whichever gives the best
   box) when nothing more fits, using a dearer link at a shop already in the box if need
   be. **Only selected flavours** keeps packs where every flavour is one you picked,
-  rather than any. An option that can't apply is shown unavailable with the reason:
+  rather than any. An option that can't apply is greyed out, with a "?" button whose tooltip says why:
   only selected flavours needs flavours picked, fewest shops needs more than one shop,
   and most variety is off when only one flavour is picked with only selected flavours
   on. An option that would give exactly the box you have now (the same chocolates, the
-  same number of each, from the same links) is greyed out too, marked "gives the same
-  box as now"; this isn't checked on a saved or shared box. Changing an option on a saved or shared box makes it your own box again.
+  same number of each, from the same links) is greyed out too; this isn't checked on a
+  saved or shared box. The tooltip shows when you hover the option or the "?", or tab
+  to the "?"; it stays while the pointer is over it, and Escape hides it without
+  closing the builder. Screen readers read the reason with the option and the button. Changing an option on a saved or shared box makes it your own box again.
 - **Sightings from social media:** people post on Bluesky or Mastodon with
   `#VeganSelectionBox`, naming the chocolate, the shop and (optionally) the price. Every
   3 hours the job collects those posts; each build matches them to a chocolate (it must

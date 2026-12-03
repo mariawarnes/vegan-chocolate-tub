@@ -476,5 +476,26 @@ tr.nv-row td { background: #fde8e4; }
 .box-mode .check { align-items: flex-start; }
 .box-mode .check input { margin-top: 2px; flex: none; }
 .box-mode .hint { display: block; font-size: .82rem; color: var(--ink-soft); }
-.box-mode .why { font-size: .82rem; color: var(--ink-soft); font-style: italic; }
 .box-mode .check.off b { color: var(--ink-soft); }
+.box-mode .check.off .hint { opacity: .8; }
+/* An unavailable option: a "?" button with the reason in a tooltip, shown on hover
+   or focus, kept while the pointer is over it, hidden with Escape. */
+.box-mode .opt { position: relative; display: flex; align-items: flex-start; gap: 6px; }
+.why-wrap { flex: none; }
+.why-btn {
+  width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: help;
+  border: 1.5px solid var(--ink-soft); background: #fff; color: var(--ink);
+  font: inherit; font-size: .8rem; font-weight: 800; line-height: 1;
+}
+.why-btn:hover { background: var(--cream-2); }
+.why-tip {
+  display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 20;
+  width: max-content; max-width: min(300px, 78vw);
+  background: var(--ink); color: var(--cream); font-size: .84rem; font-weight: 600; line-height: 1.35;
+  padding: 8px 11px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+}
+/* A bridge over the gap, so the pointer can move onto the tooltip without it closing. */
+.why-tip::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 6px; }
+.opt.off:hover .why-tip, .opt.off:focus-within .why-tip { display: block; }
+.opt.off.tip-off .why-tip { display: none; }
+@media (forced-colors: active) { .why-tip { border: 1px solid CanvasText; } }
