@@ -326,3 +326,25 @@ test('gives every chocolate a short, stable, unique code', async () => {
   for (const id of ids) assert.equal(after[id], before[id]);
   assert.equal(new Set(Object.values(before)).size, ids.length);
 });
+
+// ---------------------------------------------------------------------------
+// Stock typed in the editor
+// ---------------------------------------------------------------------------
+import { mergeStock } from './lib.mjs';
+
+test('uses stock typed in the editor when it is newer than the checker', () => {
+  const blocked = { status: 'blocked', checked_at: '2026-12-03T08:00:00.000Z', last_known: null };
+  const out = mergeStock(blocked, { stock: 'out', stock_seen: '2026-12-03' });
+  assert.equal(out.status, 'out_of_stock');
+  assert.deepEqual(out.last_known, { status: 'out_of_stock', at: '2026-12-03T12:00:00.000Z' });
+  assert.equal(out.by_hand, true);
+  // a link with no page at all
+  assert.equal(mergeStock(null, { stock: 'in', stock_seen: '2026-12-03' }).last_in_stock_at, '2026-12-03T12:00:00.000Z');
+  // the checker's newer real answer wins
+  const later = { status: 'in_stock', checked_at: '2026-12-05T06:00:00.000Z', last_known: { status: 'in_stock', at: '2026-12-05T06:00:00.000Z' } };
+  assert.equal(mergeStock(later, { stock: 'out', stock_seen: '2026-12-03' }).status, 'in_stock');
+  // no date, no effect
+  assert.equal(mergeStock(blocked, { stock: 'out', stock_seen: '' }).status, 'blocked');
+  // the editor's "in"/"out" are read case-insensitively
+  assert.equal(normaliseChocolate({ shops: [{ shop: 'Tesco', stock: 'Out', stock_seen: '2026-12-03' }] }, 'x').shops[0].stock, 'out');
+});

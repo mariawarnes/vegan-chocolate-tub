@@ -90,6 +90,9 @@
   };
 
   function linkState(s) {
+    // Stock typed in the editor counts for any link, even one with no page to check.
+    const hand = data.stock[s.key || s.url];
+    if (hand?.by_hand && now - ms(hand.last_known.at) < FRESH_FOR) return { kind: hand.last_known.status, r: hand };
     if (!s.url) return { kind: 'nolink' };
     if (!s.auto_check) return { kind: 'manual' };
     const r = data.stock[s.url];
@@ -1038,6 +1041,14 @@
         Object.assign(st, tries.reduce((a, b) => (best(b, a) > 0 ? b : a)));
       }
     }
+    // Budget left once there's one of each: more of the same, a round at a time,
+    // the most pieces (or grams) per pound first, leaving alone any you set a
+    // quantity for, until nothing more fits.
+    const more = st.picks.filter((x) => !qty[x.c.id]).sort((x, y) => value(y) - value(x) || x.price - y.price);
+    for (let added = true; added;) {
+      added = false;
+      for (const x of more) if (x.price <= st.left + 1e-9) { x.count += 1; st.left -= x.price; added = true; }
+    }
     const { picks, left } = st;
     const extras = unpriced.filter((u) => matches(flavourTags(u.c)));
     // Chocolates the quantities you set pushed out of the box.
@@ -1216,7 +1227,7 @@
     const flav = box.flavours.length ? (o.only ? 'Only packs where every flavour is one you picked. ' : 'Packs that add a flavour you asked for come first. ') : '';
     const lead = flav ? 'Then' : 'It fills with';
     const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the most ${o.weight ? 'grams' : 'pieces'} for the money.`;
-    return `How it picks: ${parts.join(', ')}. ${flav}${goal} Use Qty − / + to buy more than one of a product: those go in first, and the rest of the budget is filled around them.`;
+    return `How it picks: ${parts.join(', ')}. ${flav}${goal} When every chocolate that fits is in, any budget left buys more of the same, a round at a time, the best value first. Use Qty − / + to set how many of a product you want: those go in first, and the rest of the budget is filled around them.`;
   }
 
   function boxResult() {
@@ -1631,7 +1642,7 @@
         const cur = lastPlan?.picks.find((x) => x.c.id === id)?.count || 1;
         const n = Math.max(1, cur + (d.boxInc ? 1 : -1));
         if (box.fixed) box.fixed[id] = n;
-        else if (n > 1) box.qty[id] = n; else delete box.qty[id];
+        else box.qty[id] = n; // kept even at 1, so the box doesn't top it up again
       }
       else if (d.boxFlavour) {
         const set = new Set(box.flavours);

@@ -98,6 +98,9 @@ export function normaliseChocolate(raw, id) {
         member_price: pounds(s.member_price),
         offer_ends: fullDate(s.offer_ends),
         price_seen: fullDate(s.price_seen),
+        // Stock you saw yourself ("in" or "out"), and the day you saw it.
+        stock: oneOf(s.stock, ['in', 'out'], ''),
+        stock_seen: fullDate(s.stock_seen),
       }))
       .filter((s) => s.shop || s.url)
       // Prices are stored by link; an entry without a link gets its own key.
@@ -142,6 +145,40 @@ export function mergePrice(rec, shop) {
   if (!out.price_high || shop.price > out.price_high.amount) out.price_high = { amount: shop.price, at };
   out.price_changed_at = ph.length > 1 ? ph[ph.length - 1].at : null;
   return out;
+}
+
+/**
+ * A link's stock for publishing: the stock checker's record, unless stock typed
+ * in the editor (seen on the shop's page or in the shop, with the date) is newer
+ * than the checker's last real answer. Shops that block the checker only ever
+ * get stock this way.
+ */
+export function mergeStock(rec, shop) {
+  rec = rec || null;
+  const out = {
+    status: rec?.status || null,
+    detail: rec?.detail || '',
+    checked_at: rec?.checked_at || null,
+    last_known: rec?.last_known || null,
+    last_in_stock_at: rec?.last_in_stock_at || null,
+    method: rec?.method || '',
+    changed_at: rec?.changed_at || null,
+    by_hand: false,
+  };
+  if (!shop.stock || !shop.stock_seen) return out;
+  const at = `${shop.stock_seen}T12:00:00.000Z`;
+  if (out.last_known && Date.parse(out.last_known.at) >= Date.parse(at)) return out;
+  const status = shop.stock === 'in' ? 'in_stock' : 'out_of_stock';
+  return {
+    ...out,
+    status,
+    detail: `${shop.stock === 'in' ? 'In stock' : 'Out of stock'} when seen on ${shop.stock_seen}`,
+    checked_at: out.checked_at && out.checked_at > at ? out.checked_at : at,
+    last_known: { status, at },
+    last_in_stock_at: status === 'in_stock' && !(out.last_in_stock_at > at) ? at : out.last_in_stock_at,
+    method: 'entered by hand',
+    by_hand: true,
+  };
 }
 
 export async function loadChocolates() {

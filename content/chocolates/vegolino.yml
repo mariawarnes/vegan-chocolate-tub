@@ -13,6 +13,11 @@ shops:
   - shop: Holland & Barrett
     url: https://www.hollandandbarrett.com/shop/product/vego-vegolino-pralines-60034133
     auto_check: true
-last_seen:
-seen_where:
+    price: "6.79"
+    was_price: "7.99"
+    price_seen: 2026-12-03
+    stock: out
+    stock_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Holland & Barrett website (out of stock)
 notes: Organic, Fairtrade, palm-oil free.

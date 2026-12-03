@@ -3,7 +3,8 @@ brand: Whitakers
 vegan: certified
 contains_alcohol: "no"
 sizes:
-  - 150g box
+  - 150g box (15 pieces)
+  - 100g box (Grape Tree)
 pieces_per_pack: 15
 flavours:
   - flavour: Caramel
@@ -16,8 +17,13 @@ shops:
     price: "4.99"
     price_seen: 2026-12-02
   - shop: Grape Tree
-    url:
+    url: https://www.grapetree.co.uk/whitakers-dark-chocolate-salted-caramel-creams-100g
     auto_check: false
+    size: 100g
+    price: "2.99"
+    price_seen: 2026-12-03
+    stock: out
+    stock_seen: 2026-12-03
 last_seen:
 seen_where:
 notes: >-

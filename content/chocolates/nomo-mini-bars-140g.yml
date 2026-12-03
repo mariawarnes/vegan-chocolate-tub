@@ -28,6 +28,9 @@ shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654
     auto_check: true
+    price: "5.00"
+    was_price: "7.00"
+    price_seen: 2026-12-03
   - shop: Holland & Barrett
     url: https://www.hollandandbarrett.com/shop/product/nomo-mixed-sharing-box-140g-6100005359
     auto_check: true
@@ -35,7 +38,7 @@ shops:
     url: https://www.ocado.com/products/nomo-mixed-sharing-box/640120011
     auto_check: true
 last_seen: 2026-12-03
-seen_where: Tesco app
+seen_where: Tesco app and Asda website
 notes: >-
   12 mini bars, 3 of each flavour. The shops name it differently: Mini Bars at Tesco,
   Ultimate Sharing Chocolate Box at Asda, Mixed Sharing Box at Holland & Barrett and Ocado.

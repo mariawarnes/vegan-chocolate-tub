@@ -7,7 +7,7 @@ import { cp, mkdir, rm, writeFile, readFile, appendFile } from 'node:fs/promises
 import { createServer } from 'node:http';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice } from './lib.mjs';
+import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice, mergeStock } from './lib.mjs';
 import { HASHTAG, matchPosts } from './social.mjs';
 import { assignCodes } from './codes.mjs';
 
@@ -55,15 +55,10 @@ async function build() {
     for (const s of c.shops) {
       const r = (s.url && s.auto_check && links[s.url]) || null;
       const prices = mergePrice(r, s);
-      if (!r && !prices.price) continue;
+      if (!r && !prices.price && !(s.stock && s.stock_seen)) continue;
       stock[s.key] = {
-        status: r?.status || null,
-        detail: r?.detail || '',
-        checked_at: r?.checked_at || null,
-        last_known: r?.last_known || null,
-        last_in_stock_at: r?.last_in_stock_at || null,
-        method: r?.method || '',
-        changed_at: r?.changed_at || null,
+        // The checker's result, or stock typed in the editor when that's newer.
+        ...mergeStock(r, s),
         // Status changes over time, so the page can chart stock history.
         history: (r?.history || []).slice(-20),
         ...prices,

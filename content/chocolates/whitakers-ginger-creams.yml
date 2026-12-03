@@ -15,8 +15,12 @@ shops:
     price: "4.99"
     price_seen: 2026-12-02
   - shop: Grape Tree
-    url:
+    url: https://www.grapetree.co.uk/whitakers-dark-chocolate-ginger-fondant-creams-150g
     auto_check: false
+    price: "2.29"
+    price_seen: 2026-12-03
+    stock: out
+    stock_seen: 2026-12-03
 last_seen:
 seen_where:
 notes: >-

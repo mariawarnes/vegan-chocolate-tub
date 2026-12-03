@@ -3,7 +3,8 @@ brand: Whitakers
 vegan: certified
 contains_alcohol: "no"
 sizes:
-  - 150g box
+  - 150g box (15 pieces)
+  - 100g box (Grape Tree)
 pieces_per_pack: 15
 flavours:
   - flavour: Orange
@@ -13,8 +14,13 @@ shops:
     url: https://www.ocado.com/products/whitakers-orange-creams/696624011
     auto_check: true
   - shop: Grape Tree
-    url:
+    url: https://www.grapetree.co.uk/whitakers-dark-chocolate-orange-creams-100g
     auto_check: false
+    size: 100g
+    price: "2.99"
+    price_seen: 2026-12-03
+    stock: out
+    stock_seen: 2026-12-03
 last_seen:
 seen_where:
 notes: >-

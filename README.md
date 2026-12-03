@@ -145,6 +145,20 @@ sighting covers it: either the *Last seen* date, or a price typed in with the da
 was seen (`price_seen`), which counts as seen at that shop that day. A sighting
 shows the product as *Seen* for 21 days.
 
+**Stock you see yourself** can be typed in for a link the same way, as `stock` (`in`
+or `out`) with the day you saw it (`stock_seen`). It's used when it's newer than the
+checker's last real answer, and counts as current for as long as a check result does
+(9 days in season, 35 out of season). This is how links at shops that block the
+checker (Grape Tree, Holland & Barrett, Tesco, Asda) get a stock status.
+
+```yaml
+  - shop: Grape Tree
+    url: https://www.grapetree.co.uk/whitakers-dark-chocolate-ginger-fondant-creams-150g
+    auto_check: false
+    stock: out
+    stock_seen: 2026-12-03
+```
+
 ## Prices
 
 Every stock check also reads the price, from the same places in order: the
@@ -220,7 +234,9 @@ by the piece count of a different pack.
   the cheapest of your shops, skipping links that are out of stock: one of each
   chocolate, first ones that add a flavour you asked for, then the most pieces for the
   money. Each item has a Qty − / + for how many of that product to buy; products you
-  set a quantity for go in first and the rest of the budget is filled around them. You
+  set a quantity for go in first and the rest of the budget is filled around them.
+  Once every chocolate that fits is in, any budget left buys more of the same, a round
+  at a time, best value first (a quantity you set, even 1, is never topped up). You
   get the total, pieces, price per piece, pieces per flavour across the box, and a
   shopping list per shop, with a warning for any flavour that isn't vegan. Options:
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes

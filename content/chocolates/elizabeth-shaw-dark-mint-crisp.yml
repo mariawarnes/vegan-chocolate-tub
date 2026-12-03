@@ -25,11 +25,19 @@ shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/311796549
     auto_check: true
+    price: "5.00"
+    member_price: "3.50"
+    offer_ends: 2026-12-27
+    price_seen: 2026-12-03
   - shop: Ocado
     url: https://www.ocado.com/products/elizabeth-shaw-dark-mint-crisp-chocolates/21474011
     auto_check: true
-last_seen: 2026-12-02
-seen_where: Waitrose and Sainsbury's websites
+    price: "4.00"
+    was_price: "5.00"
+    offer_ends: 2026-12-29
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Waitrose, Sainsbury's, Tesco and Ocado websites
 notes: >-
-  Individually wrapped in gold foil. Tesco's listing says suitable for vegans. Not the
+  Individually wrapped in gold foil. Tesco's listing says suitable for vegans, and Ocado labels it vegan. Not the
   same as the Elizabeth Shaw Mint Collection box, which is only labelled vegetarian.
