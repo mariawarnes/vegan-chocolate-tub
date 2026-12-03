@@ -66,10 +66,30 @@ may_contain: [Tree nuts]           # optional: what the pack says it may contain
 
 The site publishing workflow reads each barcode from Open Food Facts once a day and
 keeps the result on the `availability-data` branch (`allergens.json`), so the site
-still builds if Open Food Facts is down. It asks with a plain
-`chocolate-list-builder/1.0` User-Agent and nothing about you or the site.
-To read them by hand: `node scripts/fetch-allergens.mjs` (`--all` reads every
-barcode again, not just ones older than a day).
+still builds if Open Food Facts is down.
+
+It follows Open Food Facts' [API rules](https://openfoodfacts.github.io/openfoodfacts-server/api/):
+
+- **Contact in the User-Agent.** Every request is sent as
+  `VeganSelectionBox/1.0 (<contact email>)`. The email is the `OFF_CONTACT`
+  repository variable (Settings → Secrets and variables → Actions → Variables), so
+  it isn't in the code. Without it, nothing is read and the last results are kept.
+- **At most 15 product reads a minute.** It waits 4.5 seconds between reads, and a
+  minute after being told it's asking too often. Each barcode is read at most once a
+  day, from the server rather than from visitors' browsers, so a few dozen barcodes
+  is a handful of requests a day. (For hundreds of products they ask you to use
+  their data exports instead.)
+- **Credit and licence.** Their data is under the
+  [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The
+  popup, the Free from note, the box builder and the page footer say "Contains data
+  from Open Food Facts, available under the Open Database License" with links, the
+  popup links to each product's page there, and `data.json` carries the same notice.
+  Anything built from the allergen data must keep that notice and licence.
+- **Searching** (to find a barcode) is limited to 10 a minute; search on their
+  website instead.
+
+To read them by hand: `OFF_CONTACT=you@example.com node scripts/fetch-allergens.mjs`
+(`--all` reads every barcode again, not just ones older than a day).
 
 Open Food Facts can be wrong, out of date or for a different size or country, so:
 

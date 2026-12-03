@@ -126,7 +126,11 @@ async function build() {
       stock_checked_at: generated_at || null,
       stock_next_check_at: next_check_at || null,
       social: { hashtag: HASHTAG, checked_at: social.checked_at || null, sources: social.sources || {} },
-      allergens: { list: ALLERGENS.map(({ key, label }) => ({ key, label })), checked_at: off.checked_at || null },
+      allergens: {
+        list: ALLERGENS.map(({ key, label }) => ({ key, label })),
+        checked_at: off.checked_at || null,
+        source: 'Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).',
+      },
       chocolates, stock, shops, flavours, posts, boxes,
       // Short codes for box links (scripts/codes.mjs).
       codes: {

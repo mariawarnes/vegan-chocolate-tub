@@ -43,6 +43,8 @@ jobs:
         # Each barcode at most once a day. A failure keeps the last results.
         continue-on-error: true
         run: node scripts/fetch-allergens.mjs
+        env:
+          OFF_CONTACT: ${{ vars.OFF_CONTACT }}
 
       - name: Save allergens
         continue-on-error: true

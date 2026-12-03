@@ -602,7 +602,7 @@
       // Free from: also leave out "may contain", and how many have no information.
       const extra = f.key === 'free'
         ? `<label class="check facet-check"><input type="checkbox" id="filter-traces" ${state.traces ? 'checked' : ''}> Also leave out “may contain”</label>
-           <p class="muted small facet-note">${(() => { const unknown = data.chocolates.filter((c) => !allergensKnown(c)).length; return unknown ? `${unknown} of ${data.chocolates.length} chocolates have no allergen information yet, so they're left out when this is used. ` : ''; })()}From Open Food Facts or the pack; it can be wrong or out of date. Always check the pack.</p>`
+           <p class="muted small facet-note">${(() => { const unknown = data.chocolates.filter((c) => !allergensKnown(c)).length; return unknown ? `${unknown} of ${data.chocolates.length} chocolates have no allergen information yet, so they're left out when this is used. ` : ''; })()}From the pack or Open Food Facts; it can be wrong or out of date. Always check the pack. ${OFF_CREDIT}</p>`
         : '';
       return `<div class="facet${f.key === 'free' ? ' facet-free' : ''}"><span class="facet-label">${f.label}</span><div class="facet-chips">${chips}</div>${extra}</div>`;
     }).join('');
@@ -880,6 +880,7 @@
 
   // The popup's Allergens section: what it contains and may contain, where that
   // came from, and a reminder to check the pack.
+  const OFF_CREDIT = `Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts${NEW_TAB}</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License${NEW_TAB}</a>.`;
   function allergenSection(c) {
     const a = c.allergen_info;
     const from = (f) => (f === 'entered by hand' ? 'from the pack' : f === 'Open Food Facts' ? 'from Open Food Facts' : '');
@@ -895,7 +896,8 @@
         ${row('Contains', a.contains_known, a.contains, a.contains_from, 'none of the 14 main allergens')}
         ${row('May contain', a.may_contain_known, a.may_contain, a.may_contain_from, 'nothing listed')}
       </dl>
-      <p class="muted small">${offLinks.length ? `Open Food Facts: ${offLinks.join(', ')}. ` : ''}This information can be wrong or out of date, and recipes change. Always check the pack.</p>`;
+      <p class="muted small">${offLinks.length ? `Open Food Facts: ${offLinks.join(', ')}. ` : ''}This information can be wrong or out of date, and recipes change. Always check the pack.</p>
+      ${a.contains_from === 'Open Food Facts' || a.may_contain_from === 'Open Food Facts' ? `<p class="muted small">${OFF_CREDIT}</p>` : ''}`;
   }
 
   // Posts tagged with the hashtag that name this chocolate, newest first.
@@ -1798,7 +1800,7 @@
         <p class="muted small">Pick any the box must be free from. The numbers are how many chocolates are known to be free from each. Only ${known} of ${data.chocolates.length} have allergen information so far; the rest are left out when you pick one.</p>
         <div class="facet-chips">${chips}</div>
         <label class="check"><input type="checkbox" id="box-traces" ${box.traces ? 'checked' : ''}> Also leave out “may contain”</label>
-        <p class="muted small">From Open Food Facts or the pack; it can be wrong or out of date. Always check the pack.</p>
+        <p class="muted small">From the pack or Open Food Facts; it can be wrong or out of date. Always check the pack. ${OFF_CREDIT}</p>
       </fieldset>`;
   }
 
