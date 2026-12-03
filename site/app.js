@@ -1242,12 +1242,6 @@
     const g = cv.getContext('2d');
     if (!g) return null;
     const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
-    const fit = (text, max) => {
-      if (g.measureText(text).width <= max) return text;
-      let t = text;
-      while (t.length > 1 && g.measureText(`${t}…`).width > max) t = t.slice(0, -1);
-      return `${t.trimEnd()}…`;
-    };
     // Background, like the site's.
     g.fillStyle = '#0d2419'; g.fillRect(0, 0, W, H);
     for (const [x, y, r, c] of [[W / 2, -120, 950, '43,94,67'], [W, H, 720, '42,15,21']]) {
@@ -1276,46 +1270,83 @@
       const x = P + i * (tw + gap);
       g.fillStyle = '#fff8ec'; rr(x, y, tw, th, 22);
       g.fillStyle = '#6b5646'; g.font = `800 23px ${SANS}`; g.fillText(label, x + 22, y + 42);
-      g.fillStyle = '#2a1d14'; g.font = `800 46px ${SANS}`; g.fillText(fit(value, tw - 44), x + 22, y + 100);
+      g.fillStyle = '#2a1d14';
+      let size = 46;
+      do g.font = `800 ${size}px ${SANS}`; while (g.measureText(value).width > tw - 44 && --size > 16);
+      g.fillText(value, x + 22, y + 100);
     });
     y += th + 34;
 
     // Flavours as chips.
     g.font = `800 26px ${SANS}`;
     let x = P;
-    let rows = 0;
     for (const f of totals.flavours) {
       const label = `${flavourIcon(f.name) ? `${flavourIcon(f.name)} ` : ''}${f.name}${f.pieces ? ` ${f.pieces}` : ''}`;
       const w = g.measureText(label).width + 36;
-      if (x + w > W - P) { x = P; y += 58; rows++; }
-      if (rows > 1) break;
+      if (x + w > W - P) { x = P; y += 58; }
       g.fillStyle = 'rgba(255,248,236,.14)'; rr(x, y, w, 46, 23);
       g.fillStyle = '#fff8ec'; g.fillText(label, x + 18, y + 32);
       x += w + 12;
     }
     y += 46 + 50;
 
-    // What's in it.
+    // What's in it: every chocolate, in full. The text shrinks, and the list
+    // splits into columns, until it all fits; long names wrap rather than cut.
     g.fillStyle = '#e6b450'; g.font = `800 26px ${SANS}`;
     if ('letterSpacing' in g) g.letterSpacing = '4px';
     g.fillText('IN THE BOX', P, y);
     if ('letterSpacing' in g) g.letterSpacing = '0px';
-    y += 22;
+    y += 30;
     const footerTop = H - P - 40;
-    const rowH = 88;
-    const room = Math.floor((footerTop - 40 - y) / rowH);
-    const shown = plan.picks.length > room ? plan.picks.slice(0, room - 1) : plan.picks;
-    for (const p of shown) {
-      y += rowH;
-      g.fillStyle = '#fff8ec'; g.font = `800 36px ${SANS}`;
-      g.fillText(fit(`${p.count > 1 ? `${p.count} × ` : ''}${p.c.name}`, W - 2 * P), P, y - 34);
-      g.fillStyle = '#f3d79a'; g.font = `600 27px ${SANS}`;
-      g.fillText(fit(`${p.s.shop}${p.s.size ? ` · ${p.s.size}` : ''}${prices ? ` · ${money(p.price * p.count)}` : ''}`, W - 2 * P), P, y);
-    }
-    if (shown.length < plan.picks.length) {
-      y += rowH;
-      g.fillStyle = '#f3d79a'; g.font = `800 32px ${SANS}`;
-      g.fillText(`and ${plural(plan.picks.length - shown.length, 'more chocolate')}`, P, y - 34);
+    const listBottom = footerTop - 54;
+    const items = plan.picks.map((p) => ({
+      name: `${p.count > 1 ? `${p.count} × ` : ''}${p.c.name}`,
+      sub: `${p.s.shop}${p.s.size ? ` · ${p.s.size}` : ''}${prices ? ` · ${money(p.price * p.count)}` : ''}`,
+    }));
+    // Lines of text no wider than max, or null if a single word is too wide.
+    const wrap = (text, font, max) => {
+      g.font = font;
+      const lines = [];
+      let line = '';
+      for (const word of text.split(' ')) {
+        if (g.measureText(word).width > max) return null;
+        const next = line ? `${line} ${word}` : word;
+        if (g.measureText(next).width <= max) line = next;
+        else { lines.push(line); line = word; }
+      }
+      if (line) lines.push(line);
+      return lines;
+    };
+    const COL_GAP = 40;
+    const layoutAt = (size, cols) => {
+      const colW = (W - 2 * P - COL_GAP * (cols - 1)) / cols;
+      const nameFont = `800 ${size}px ${SANS}`, subFont = `600 ${Math.round(size * 0.75)}px ${SANS}`;
+      const nameH = size * 1.18, subH = size * 0.75 * 1.3, gapH = size * 0.6;
+      const placed = [];
+      let col = 0, cy = y;
+      for (const it of items) {
+        const name = wrap(it.name, nameFont, colW);
+        const sub = wrap(it.sub, subFont, colW);
+        if (!name || !sub) return null;
+        const h = name.length * nameH + sub.length * subH;
+        if (cy + h > listBottom && cy > y) { col++; cy = y; }
+        if (col >= cols || cy + h > listBottom) return null;
+        placed.push({ x: P + col * (colW + COL_GAP), y: cy, name, sub });
+        cy += h + gapH;
+      }
+      return { placed, nameFont, subFont, nameH, subH };
+    };
+    // The largest text that fits, with as few columns as that allows.
+    let layout = null;
+    for (let size = 40; size >= 10 && !layout; size--) for (let cols = 1; cols <= 4 && !layout; cols++) layout = layoutAt(size, cols);
+    for (const it of layout?.placed || []) {
+      let ty = it.y;
+      g.textBaseline = 'top';
+      g.fillStyle = '#fff8ec'; g.font = layout.nameFont;
+      for (const l of it.name) { g.fillText(l, it.x, ty); ty += layout.nameH; }
+      g.fillStyle = '#f3d79a'; g.font = layout.subFont;
+      for (const l of it.sub) { g.fillText(l, it.x, ty + 2); ty += layout.subH; }
+      g.textBaseline = 'alphabetic';
     }
 
     // Footer.
