@@ -1,0 +1,53 @@
+name: Check stock
+
+# Runs on a computer at home (a self-hosted runner labelled "stock-check"),
+# because most supermarkets block GitHub's own servers. When it finishes, the
+# "Publish site" workflow rebuilds the site with the new results. If the
+# computer is off, the job waits up to a day and then lapses; the site keeps
+# publishing with the last results.
+#
+# SECURITY: this workflow runs code on that computer. Never give it a
+# pull_request or pull_request_target trigger, and keep its permissions to
+# what it needs. It gets no secrets.
+
+on:
+  schedule:
+    # Every 3 hours. Each run only checks the links that are due, so the
+    # real frequency per link is decided in scripts/stock.mjs.
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      check_all:
+        description: "Re-check every shop link now, ignoring the schedule"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # only to save results on the availability-data branch
+
+concurrency:
+  group: stock-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: [self-hosted, stock-check]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Load previous stock results
+        run: node scripts/results-branch.mjs load availability.json
+
+      - name: Check stock
+        run: node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
+
+      - name: Save stock results
+        run: node scripts/results-branch.mjs save "Stock check" availability.json

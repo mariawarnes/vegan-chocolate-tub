@@ -77,9 +77,21 @@ rather than being filled in with a guess.
 
 ## Availability: how the stock checking works
 
-A GitHub Action ([`.github/workflows/site.yml`](.github/workflows/site.yml)) runs
-every 3 hours, mainly to collect `#VeganSelectionBox` posts. Shop links are only
-checked when they're **due**, on a fixed calendar:
+Two GitHub Actions workflows share the work:
+
+- **Check stock** ([`.github/workflows/stock-check.yml`](.github/workflows/stock-check.yml))
+  runs on a computer at home, through a *self-hosted runner* labelled `stock-check`.
+  Most supermarkets block GitHub's own servers but not a home connection. It gets no
+  secrets, and its only permission is saving results to the `availability-data` branch.
+  If the computer is off, the job waits up to a day and then lapses.
+- **Publish site** ([`.github/workflows/site.yml`](.github/workflows/site.yml)) runs on
+  GitHub's servers every 3 hours to collect `#VeganSelectionBox` posts, after every
+  stock check, and on every push to `main`.
+
+Asda, Tesco, Boots and Holland & Barrett block automated visits from anywhere, so
+those links rely on sightings (below).
+
+Shop links are only checked when they're **due**, on a fixed calendar:
 
 | | When every link is checked |
 |---|---|
@@ -115,7 +127,7 @@ automatically, so you can paste them straight in.
 
 Results are saved to the `availability-data` branch rather than `main`, so the
 main history only contains your edits. To check everything immediately, open
-**Actions → Check stock & publish site → Run workflow** and tick *Re-check every
+**Actions → Check stock → Run workflow** and tick *Re-check every
 shop link now*. Each run's summary page lists what was checked and what changed.
 
 If a shop blocks automated checks, the page shows that for the link, and a dated

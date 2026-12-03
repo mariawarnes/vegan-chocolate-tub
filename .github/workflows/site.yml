@@ -1,21 +1,21 @@
-name: Check stock & publish site
+name: Publish site
+
+# Builds and publishes the site on GitHub's servers. Stock is checked by the
+# "Check stock" workflow on a computer at home; this one rebuilds whenever that
+# finishes, on every push to main, and every 3 hours to collect new posts.
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   schedule:
-    # Every 3 hours. Each run only checks the links that are due, so the
-    # real frequency per link is decided in scripts/stock.mjs.
     - cron: "17 */3 * * *"
+  workflow_run:
+    workflows: ["Check stock"]
+    types: [completed]
   workflow_dispatch:
-    inputs:
-      check_all:
-        description: "Re-check every shop link now, ignoring the schedule"
-        type: boolean
-        default: false
 
 permissions:
-  contents: write   # to save stock results on the availability-data branch
+  contents: write   # to save collected posts on the availability-data branch
   pages: write
   id-token: write
 
@@ -36,20 +36,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Load previous stock results
-        run: |
-          mkdir -p data
-          if git fetch --depth=1 origin availability-data:refs/remotes/origin/availability-data 2>/dev/null; then
-            git show origin/availability-data:availability.json > data/availability.json
-            git show origin/availability-data:sightings.json > data/sightings.json 2>/dev/null || rm -f data/sightings.json
-          else
-            echo "No saved results yet; starting fresh."
-          fi
-
-      - name: Check stock
-        # A failed check must never stop the site from publishing.
-        continue-on-error: true
-        run: node scripts/check-availability.mjs ${{ inputs.check_all && '--all' || '' }}
+      - name: Load saved stock results and posts
+        run: node scripts/results-branch.mjs load availability.json sightings.json
 
       - name: "Collect #VeganSelectionBox posts"
         # Bluesky and Mastodon. A failure here must never stop the site from publishing.
@@ -60,26 +48,9 @@ jobs:
           MASTODON_INSTANCES: ${{ vars.MASTODON_INSTANCES }}
         run: node scripts/fetch-sightings.mjs
 
-      - name: Save stock results and posts
-        # Kept on a separate branch so the main branch history stays readable.
+      - name: Save posts
         continue-on-error: true
-        run: |
-          [ -f data/availability.json ] || [ -f data/sightings.json ] || exit 0
-          git config user.name "chocolate-stock-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          dir="$(mktemp -d)"
-          if git rev-parse --verify -q origin/availability-data >/dev/null; then
-            git worktree add --detach "$dir" origin/availability-data
-          else
-            git worktree add --detach "$dir"
-            (cd "$dir" && git checkout -q --orphan availability-data && git rm -rfq .)
-          fi
-          for f in availability.json sightings.json; do [ -f "data/$f" ] && cp "data/$f" "$dir/$f"; done
-          cd "$dir"
-          git add -A
-          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
-          git commit -qm "Stock check $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git push origin HEAD:refs/heads/availability-data
+        run: node scripts/results-branch.mjs save "Posts" sightings.json
 
       - run: npm run build
 
