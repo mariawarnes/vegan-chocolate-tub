@@ -179,6 +179,33 @@ content:
       - name: seen_where
         label: Where you saw it
         type: string
+      - name: barcode
+        label: Barcode
+        description: >-
+          The number under the barcode on the pack (8 to 14 digits). Allergens and
+          "may contain" are read from Open Food Facts with it, once a day. More than
+          one size? Separate them with commas.
+        type: string
+        pattern:
+          regex: '^\s*(\d{8,14}\s*(,\s*\d{8,14}\s*)*)?$'
+          message: Digits only, 8 to 14 of them, separated by commas.
+      - name: allergens
+        label: Contains (allergens)
+        description: >-
+          What the pack says it contains. Fill this in when Open Food Facts doesn't
+          have the product or has it wrong: it replaces theirs. Pick None if you've
+          checked and it has none. Leave blank to use Open Food Facts.
+        type: select
+        options:
+          multiple: true
+          values: ["None", "Milk", "Eggs", "Peanuts", "Tree nuts", "Soya", "Gluten", "Sesame", "Sulphites", "Celery", "Mustard", "Lupin", "Fish", "Crustaceans", "Molluscs"]
+      - name: may_contain
+        label: May contain
+        description: The pack's "may contain" or "made in a factory that handles" list. Replaces Open Food Facts' list when filled in; pick None if the pack has none.
+        type: select
+        options:
+          multiple: true
+          values: ["None", "Milk", "Eggs", "Peanuts", "Tree nuts", "Soya", "Gluten", "Sesame", "Sulphites", "Celery", "Mustard", "Lupin", "Fish", "Crustaceans", "Molluscs"]
       - name: notes
         label: Notes
         type: text

@@ -53,6 +53,43 @@ and the box builder warns too (and can leave such boxes out):
     not_vegan: Contains milk
 ```
 
+### Allergens
+
+Allergens come from [Open Food Facts](https://world.openfoodfacts.org), a free,
+crowdsourced database of food products, looked up by the barcode on the pack:
+
+```yaml
+barcode: "5014491000017"           # the number under the barcode; several: "5055037001150, 5055037003758"
+allergens: [Soya]                  # optional: what the pack says it contains
+may_contain: [Tree nuts]           # optional: what the pack says it may contain
+```
+
+The site publishing workflow reads each barcode from Open Food Facts once a day and
+keeps the result on the `availability-data` branch (`allergens.json`), so the site
+still builds if Open Food Facts is down. It asks with a plain
+`chocolate-list-builder/1.0` User-Agent and nothing about you or the site.
+To read them by hand: `node scripts/fetch-allergens.mjs` (`--all` reads every
+barcode again, not just ones older than a day).
+
+Open Food Facts can be wrong, out of date or for a different size or country, so:
+
+- Only add a barcode you've checked is this exact product and pack. A barcode that
+  isn't on Open Food Facts, or has no ingredients there, is listed in the build log;
+  you can add the product there from the pack (with their app, or on the website).
+- `allergens` and `may_contain`, typed from the pack, **replace** what Open Food
+  Facts says. Pick **None** when you've checked and there are none. Each list is
+  separate, so you can type one and leave the other to Open Food Facts.
+- With several barcodes, their lists are added together.
+- If a chocolate is labelled vegan but its allergens say milk or eggs, the build log
+  warns and the popup says to check the pack.
+
+On the page a chocolate only counts as free from an allergen when its list is known
+and doesn't have it: one with no allergen information is never shown as free from
+anything. With "Also leave out “may contain”", its may-contain list must be known
+and clear too. The 14 allergens are the UK's main ones (milk, eggs, peanuts, tree
+nuts, soya, gluten, sesame, sulphites, celery, mustard, lupin, fish, crustaceans,
+molluscs).
+
 In the editor the flavour is a dropdown of that list. To add a flavour, add it to
 `content/flavours.yml` and to the flavour options in `.pages.yml` (`npm test` checks
 they match).
@@ -221,8 +258,12 @@ by the piece count of a different pack.
   `flavour:mint`, `status:out`, `alcohol:no`, `-shop:asda` and `"cookie dough"` work,
   and so do shop initials (`hb`). A misspelt word falls back to close spellings and
   the page says so.
-- **Filters:** chips for stock, shop, flavour, brand, vegan and alcohol, each showing how
-  many products it would leave.
+- **Filters:** chips for stock, shop, flavour, brand, vegan, alcohol and *Free from*,
+  each showing how many products it would leave. Free from works the other way to the
+  rest: every allergen picked must be absent (picking Milk and Tree nuts leaves
+  chocolates free from both), and a tick box also leaves out "may contain". The popup
+  has an Allergens section with what it contains and may contain, where that came
+  from, and a link to the product on Open Food Facts.
 - **Sorting and views:** sort by stock, name, most recently in stock or seen, most
   recently checked, number of shops, pieces per pack, cheapest, or cheapest per piece. Switch between cards, a
   sortable table, and a by-shop view. The URL keeps your search, filters and view, so
@@ -246,7 +287,8 @@ by the piece count of a different pack.
   get the total, pieces, price per piece, pieces per flavour across the box, and a
   shopping list per shop, with a warning for any flavour that isn't vegan. Options:
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
-  where any flavour isn't vegan. Budget presets go from £15 to £75. Only
+  where any flavour isn't vegan, and *Any allergies?*: allergens the box must be free
+  from (and optionally "may contain"), worked out as in the Free from filter. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are left out.
   The last step has a *Fill the box for* panel: one goal, **Most pieces** (the
   default, the most pieces in total), **Most grams** (the most chocolate by weight,

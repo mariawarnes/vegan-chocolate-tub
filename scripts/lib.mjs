@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
+import { allergenList, barcodeList } from './allergens.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = path.join(ROOT, 'content', 'chocolates');
@@ -108,6 +109,11 @@ export function normaliseChocolate(raw, id) {
     last_seen: seenDate(raw.last_seen),
     seen_where: text(raw.seen_where),
     notes: text(raw.notes),
+    // Barcodes for Open Food Facts, and allergens typed in the editor (null when
+    // not entered, [] when entered as "none").
+    barcodes: barcodeList(raw.barcode),
+    allergens: allergenList(raw.allergens),
+    may_contain: allergenList(raw.may_contain),
   };
 }
 

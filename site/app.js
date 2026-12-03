@@ -507,6 +507,19 @@
   // Facets (filter chips with live counts)
   // ---------------------------------------------------------------------------
   const PRICE_FACET = { offer: 'On offer', drop: `Dropped, last ${HISTORY_DAYS}d`, rise: `Went up, last ${HISTORY_DAYS}d`, priced: 'Has a price', unpriced: 'No price yet' };
+  // Allergens, from Open Food Facts or typed in from the pack. A chocolate is only
+  // "free from" an allergen when its list is known and doesn't have it; with
+  // "may contain" left out too, its may-contain list must be known and clear.
+  const ALLERGEN_KEYS = () => (data.allergens?.list || []).map((a) => a.key);
+  const allergenLabel = (k) => data.allergens?.list.find((a) => a.key === k)?.label || k;
+  const allergenText = (keys) => keys.map(allergenLabel).join(', ');
+  function freeFrom(c, k, traces = state.traces) {
+    const a = c.allergen_info;
+    if (!a?.contains_known || a.contains.includes(k)) return false;
+    return !traces || (a.may_contain_known && !a.may_contain.includes(k));
+  }
+  const allergensKnown = (c, traces = state.traces) => !!c.allergen_info?.contains_known && (!traces || !!c.allergen_info.may_contain_known);
+
   const FACETS = [
     { key: 'status', label: 'Stock', values: (c) => [c._ev.status], name: (v) => STATUS[v].short, order: Object.keys(STATUS) },
     { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
@@ -519,12 +532,19 @@
       name: (v) => PRICE_FACET[v], order: Object.keys(PRICE_FACET),
     },
     { key: 'alcohol', label: 'Alcohol', values: (c) => [c.contains_alcohol], name: (v) => ALCOHOL[v].short, order: Object.keys(ALCOHOL) },
+    // Free from: every allergen picked must be absent (not any of them).
+    { key: 'free', label: 'Free from', all: true, values: (c) => ALLERGEN_KEYS().filter((k) => freeFrom(c, k)), name: allergenLabel, get order() { return ALLERGEN_KEYS(); } },
   ];
 
-  const state = { q: '', sort: 'stock', view: 'cards', filtersOpen: false, filters: Object.fromEntries(FACETS.map((f) => [f.key, new Set()])) };
+  const state = { q: '', sort: 'stock', view: 'cards', filtersOpen: false, traces: false, filters: Object.fromEntries(FACETS.map((f) => [f.key, new Set()])) };
 
   function passesFacets(c, except) {
-    return FACETS.every((f) => f.key === except || !state.filters[f.key].size || f.values(c).some((v) => state.filters[f.key].has(v)));
+    return FACETS.every((f) => {
+      const on = state.filters[f.key];
+      if (f.key === except || !on.size) return true;
+      const vs = f.values(c);
+      return f.all ? [...on].every((v) => vs.includes(v)) : vs.some((v) => on.has(v));
+    });
   }
 
   function runSearch() {
@@ -560,7 +580,9 @@
   // ---------------------------------------------------------------------------
   function renderFacets(textMatch) {
     const html = FACETS.map((f) => {
-      const pool = data.chocolates.filter((c) => textMatch(c) && passesFacets(c, f.key));
+      let pool = data.chocolates.filter((c) => textMatch(c) && passesFacets(c, f.key));
+      // For Free from, a chip's number is what's left with it added to the ones picked.
+      if (f.all && state.filters[f.key].size) pool = pool.filter((c) => [...state.filters[f.key]].every((v) => f.values(c).includes(v)));
       const counts = new Map();
       for (const c of data.chocolates) for (const v of f.values(c)) counts.set(v, 0);
       for (const c of pool) for (const v of f.values(c)) counts.set(v, counts.get(v) + 1);
@@ -577,7 +599,12 @@
           return `<button type="button" class="fchip-btn ${on ? 'on' : ''}" data-facet="${f.key}" data-value="${esc(v)}" aria-pressed="${on}" ${!n && !on ? 'disabled' : ''}>${f.icon === 'flavour' ? (flavourIcon(v) ? `<span aria-hidden="true">${flavourIcon(v)}</span>` : '') : f.icon ? shopIcon(v, null, 'tiny') : ''}${esc(label(v))}<span class="n">${n}</span></button>`;
         })
         .join('');
-      return `<div class="facet"><span class="facet-label">${f.label}</span><div class="facet-chips">${chips}</div></div>`;
+      // Free from: also leave out "may contain", and how many have no information.
+      const extra = f.key === 'free'
+        ? `<label class="check facet-check"><input type="checkbox" id="filter-traces" ${state.traces ? 'checked' : ''}> Also leave out “may contain”</label>
+           <p class="muted small facet-note">${(() => { const unknown = data.chocolates.filter((c) => !allergensKnown(c)).length; return unknown ? `${unknown} of ${data.chocolates.length} chocolates have no allergen information yet, so they're left out when this is used. ` : ''; })()}From Open Food Facts or the pack; it can be wrong or out of date. Always check the pack.</p>`
+        : '';
+      return `<div class="facet${f.key === 'free' ? ' facet-free' : ''}"><span class="facet-label">${f.label}</span><div class="facet-chips">${chips}</div>${extra}</div>`;
     }).join('');
     const activeCount = FACETS.reduce((n, f) => n + state.filters[f.key].size, 0);
     $('#facets').innerHTML = `<details class="facet-box" ${state.filtersOpen ? 'open' : ''}>
@@ -830,6 +857,10 @@
             : '<p class="muted">Not recorded.</p>'}
         </section>
         <section>
+          <h3 class="section-label">Allergens</h3>
+          ${allergenSection(c)}
+        </section>
+        <section>
           <h3 class="section-label">Spotted on social media</h3>
           ${postsList(c)}
         </section>
@@ -845,6 +876,26 @@
         </section>
         ${c.notes ? `<section><h3 class="section-label">Notes</h3><p class="notes">${esc(c.notes)}</p></section>` : ''}
       </div>`;
+  }
+
+  // The popup's Allergens section: what it contains and may contain, where that
+  // came from, and a reminder to check the pack.
+  function allergenSection(c) {
+    const a = c.allergen_info;
+    const from = (f) => (f === 'entered by hand' ? 'from the pack' : f === 'Open Food Facts' ? 'from Open Food Facts' : '');
+    const offLinks = (a?.off || []).map((o) => `<a href="https://world.openfoodfacts.org/product/${esc(o.code)}" target="_blank" rel="noopener">${esc(o.code)}${NEW_TAB}</a>${o.quantity ? ` <span class="muted">(${esc(o.quantity)})</span>` : ''}`);
+    if (!a || (!a.contains_known && !a.may_contain_known)) {
+      return `<p class="muted">No allergen information yet${offLinks.length ? `: Open Food Facts has ${offLinks.join(', ')} but without ingredients or allergens. You can add them there` : ''}. This chocolate is never counted as free from anything until there is.</p>`;
+    }
+    const row = (label, known, keys, f, none) => `<div><dt>${label}</dt><dd>${known ? (keys.length ? `<b>${esc(allergenText(keys))}</b>` : none) : '<span class="muted">not known</span>'}${known && from(f) ? ` <span class="muted small">· ${from(f)}</span>` : ''}</dd></div>`;
+    // A chocolate listed as vegan shouldn't contain milk or eggs: if the allergen
+    // list says it does (and no flavour is already marked not vegan), say so.
+    const clash = c.vegan !== 'check' && !nonVegan(c).length ? a.contains.filter((k) => k === 'milk' || k === 'eggs') : [];
+    return `${clash.length ? `<p class="nv-text">${WARN}This chocolate is listed as vegan, but the allergen information says it contains ${esc(allergenText(clash).toLowerCase())}. One of them is wrong or out of date: check the pack.</p>` : ''}<dl class="kv allergens">
+        ${row('Contains', a.contains_known, a.contains, a.contains_from, 'none of the 14 main allergens')}
+        ${row('May contain', a.may_contain_known, a.may_contain, a.may_contain_from, 'nothing listed')}
+      </dl>
+      <p class="muted small">${offLinks.length ? `Open Food Facts: ${offLinks.join(', ')}. ` : ''}This information can be wrong or out of date, and recipes change. Always check the pack.</p>`;
   }
 
   // Posts tagged with the hashtag that name this chocolate, newest first.
@@ -925,7 +976,7 @@
 
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
   // variety, fewestShops, onlyFlavours: the "Fill the box for" options on the last step.
-  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, qty: {} };
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, free: [], traces: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
   try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
   const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, hidePrices: false })); } catch { /* no storage */ } };
@@ -942,6 +993,7 @@
       if (box.noAlcohol && c.contains_alcohol !== 'no') continue;
       if (box.veganOnly && c.vegan !== 'certified') continue;
       if (box.allVegan && nonVegan(c).length) continue;
+      if (box.free.length && !box.free.every((k) => freeFrom(c, k, box.traces))) continue;
       const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !['out_of_stock', 'gone'].includes(l.st.kind));
       if (!links.length) continue;
       // Every priced link, cheapest first: "Fewest shops" may use a dearer one
@@ -1140,11 +1192,13 @@
   // with a letter: b budget · n shared without prices · s shops (3 letters each,
   // left out when all) · f flavours (3 letters each) · o options (l loyalty
   // prices, a no alcohol, v labelled vegan, n all flavours vegan, r most variety,
-  // g most grams, f fewest shops, x only selected flavours).
+  // g most grams, f fewest shops, x only selected flavours, t leave out "may
+  // contain" too) · a allergens to leave out (1 letter each, see ALLERGEN_CODES).
   // Older links (#box?p=id,id*2&b=20&s=Tesco|Waitrose&f=Mint&o=la&np=1) still open.
   // ---------------------------------------------------------------------------
   const SITE_URL = 'https://veganselectionbox.co.uk/';
-  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan', r: 'variety', g: 'byWeight', f: 'fewestShops', x: 'onlyFlavours' };
+  const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan', r: 'variety', g: 'byWeight', f: 'fewestShops', x: 'onlyFlavours', t: 'traces' };
+  const ALLERGEN_CODES = { milk: 'm', eggs: 'e', peanuts: 'p', nuts: 'n', soya: 's', gluten: 'g', sesame: 'z', sulphites: 'u', celery: 'c', mustard: 'd', lupin: 'l', fish: 'f', crustaceans: 'r', molluscs: 'o' };
   const isBoxHash = (h = location.hash) => /^#box([?=]|$)/.test(h);
   const reverse = (map = {}) => Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k]));
   function boxHash(plan, { prices = true } = {}) {
@@ -1161,6 +1215,7 @@
       parts.push(out.length < box.shops.length ? `x${out.map((sh) => codes.shops[sh] || '').join('')}` : `s${box.shops.map((sh) => codes.shops[sh] || '').join('')}`);
     }
     if (box.flavours.length) parts.push(`f${box.flavours.map((fl) => codes.flavours[fl] || '').join('')}`);
+    if (box.free.length) parts.push(`a${box.free.map((k) => ALLERGEN_CODES[k] || '').join('')}`);
     const o = Object.entries(BOX_OPTS).filter(([, k]) => box[k]).map(([l]) => l).join('');
     if (o) parts.push(`o${o}`);
     return `#box=${parts.join('-')}`;
@@ -1187,6 +1242,7 @@
       budget: Number(field('b')) > 0 ? Number(field('b')) : box.budget,
       shops: shops.length ? shops : null,
       flavours: names(field('f'), reverse(codes.flavours)).filter((k) => FLAVOUR_ORDER.includes(k)),
+      free: unique([...(field('a') || '')].map((ch) => reverse(ALLERGEN_CODES)[ch]).filter((k) => ALLERGEN_KEYS().includes(k))),
       ...Object.fromEntries(Object.entries(BOX_OPTS).map(([l, k]) => [k, opts.includes(l)])),
     };
   }
@@ -1211,6 +1267,7 @@
       budget: Number(p.b) > 0 ? Number(p.b) : box.budget,
       shops: shops.length ? shops : null,
       flavours: (p.f || '').split('|').filter((k) => FLAVOUR_ORDER.includes(k)),
+      free: [],
       ...Object.fromEntries(Object.entries(BOX_OPTS).map(([l, k]) => [k, (p.o || '').includes(l)])),
     };
   }
@@ -1266,7 +1323,8 @@
         <div class="facet-chips">${chips}</div>
         <label class="check"><input type="checkbox" id="box-noalcohol" ${box.noAlcohol ? 'checked' : ''}> Leave out chocolates with alcohol</label>
         <label class="check"><input type="checkbox" id="box-vegan" ${box.veganOnly ? 'checked' : ''}> Only ones labelled vegan</label>
-        <label class="check"><input type="checkbox" id="box-allvegan" ${box.allVegan ? 'checked' : ''}> Leave out boxes where any flavour isn't vegan</label>`;
+        <label class="check"><input type="checkbox" id="box-allvegan" ${box.allVegan ? 'checked' : ''}> Leave out boxes where any flavour isn't vegan</label>
+        ${boxAllergens()}`;
     }
     return boxResult();
   }
@@ -1727,6 +1785,23 @@
     updatePreview();
   }
   const boxStepValid = () => (box.shops || boxShops()).length > 0 && box.budget > 0;
+  // The flavour step's allergy choice: chips for each allergen to leave out, with
+  // how many chocolates are known to be free from it.
+  function boxAllergens() {
+    const keys = ALLERGEN_KEYS();
+    if (!keys.length) return '';
+    const on = new Set(box.free);
+    const chips = keys.map((k) => `<button type="button" class="fchip-btn ${on.has(k) ? 'on' : ''}" data-box-free="${esc(k)}" aria-pressed="${on.has(k)}">${esc(allergenLabel(k))}<span class="n">${data.chocolates.filter((c) => freeFrom(c, k, box.traces)).length}</span></button>`).join('');
+    const known = data.chocolates.filter((c) => allergensKnown(c, box.traces)).length;
+    return `<fieldset class="box-free">
+        <legend>Any allergies?</legend>
+        <p class="muted small">Pick any the box must be free from. The numbers are how many chocolates are known to be free from each. Only ${known} of ${data.chocolates.length} have allergen information so far; the rest are left out when you pick one.</p>
+        <div class="facet-chips">${chips}</div>
+        <label class="check"><input type="checkbox" id="box-traces" ${box.traces ? 'checked' : ''}> Also leave out “may contain”</label>
+        <p class="muted small">From Open Food Facts or the pack; it can be wrong or out of date. Always check the pack.</p>
+      </fieldset>`;
+  }
+
   function boxSummary() {
     const { priced, unpriced } = boxCandidates();
     return `${plural(priced.length + unpriced.length, 'chocolate')} at your shops, ${priced.length} with a price`;
@@ -1736,6 +1811,7 @@
     const dlg = $('#box');
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
+    box.free = (box.free || []).filter((k) => ALLERGEN_KEYS().includes(k));
     const open = () => { box.step = 0; box.qty = {}; box.fixed = null; box.hidePrices = false; renderBox(); if (!dlg.open) dlg.showModal(); };
     // A box link (shared, saved or bookmarked) opens straight on that box.
     const openLink = (hash) => {
@@ -1774,6 +1850,10 @@
         const set = new Set(box.flavours);
         set.has(d.boxFlavour) ? set.delete(d.boxFlavour) : set.add(d.boxFlavour);
         box.flavours = [...set];
+      } else if (d.boxFree) {
+        const set = new Set(box.free);
+        set.has(d.boxFree) ? set.delete(d.boxFree) : set.add(d.boxFree);
+        box.free = ALLERGEN_KEYS().filter((k) => set.has(k));
       } else if (d.boxGo) box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo)));
       else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
       else if (d.open) return openDetail(d.open);
@@ -1811,6 +1891,7 @@
       else if (id === 'box-noalcohol') box.noAlcohol = e.target.checked;
       else if (id === 'box-vegan') box.veganOnly = e.target.checked;
       else if (id === 'box-allvegan') box.allVegan = e.target.checked;
+      else if (id === 'box-traces') box.traces = e.target.checked;
       else if (['box-goal-value', 'box-goal-weight', 'box-goal-variety', 'box-fewest', 'box-only'].includes(id)) {
         if (e.target.name === 'box-goal') { box.variety = e.target.value === 'variety'; box.byWeight = e.target.value === 'weight'; }
         else if (id === 'box-fewest') box.fewestShops = e.target.checked;
@@ -1840,6 +1921,7 @@
     state.sort = SORTS[p.get('sort')] ? p.get('sort') : 'stock';
     state.view = ['cards', 'table', 'shops'].includes(p.get('view')) ? p.get('view') : 'cards';
     for (const f of FACETS) state.filters[f.key] = new Set((p.get(f.key) || '').split('|').filter(Boolean));
+    state.traces = p.get('traces') === '1';
   }
   function writeUrl() {
     const p = new URLSearchParams();
@@ -1847,6 +1929,7 @@
     if (state.sort !== 'stock') p.set('sort', state.sort);
     if (state.view !== 'cards') p.set('view', state.view);
     for (const f of FACETS) if (state.filters[f.key].size) p.set(f.key, [...state.filters[f.key]].join('|'));
+    if (state.traces) p.set('traces', '1');
     const qs = p.toString();
     history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`);
   }
@@ -1964,6 +2047,7 @@
       if (e.target.closest('#clear-all')) {
         state.q = '';
         FACETS.forEach((f) => state.filters[f.key].clear());
+        state.traces = false;
         return render();
       }
       const view = e.target.closest('.view-toggle [data-view]');
@@ -1972,6 +2056,9 @@
       if (sort) { state.sort = sort.dataset.sort; return render(); }
       const item = e.target.closest('#list [data-id]');
       if (item && !e.target.closest('a')) openDetail(item.dataset.id);
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'filter-traces') { state.traces = e.target.checked; render(); }
     });
     const dlg = $('#detail');
     $('#detail-close').addEventListener('click', () => dlg.close());

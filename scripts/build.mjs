@@ -10,6 +10,7 @@ import yaml from 'js-yaml';
 import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice, mergeStock } from './lib.mjs';
 import { HASHTAG, matchPosts } from './social.mjs';
 import { assignCodes } from './codes.mjs';
+import { ALLERGENS, mergeAllergens } from './allergens.mjs';
 
 export const SITE_URL = 'https://veganselectionbox.co.uk/';
 
@@ -51,6 +52,17 @@ async function fetchIcons(domains) {
 async function build() {
   const chocolates = await loadChocolates();
   const { links, generated_at, next_check_at } = await loadAvailability();
+
+  // Allergens from Open Food Facts (scripts/fetch-allergens.mjs), plus any typed in.
+  let off = { products: {} };
+  try { off = JSON.parse(await readFile(path.join(ROOT, 'data', 'allergens.json'), 'utf8')); } catch { /* not fetched yet */ }
+  for (const c of chocolates) {
+    c.allergen_info = mergeAllergens(c, off.products || {});
+    for (const code of c.allergen_info.not_found) console.warn(`${c.id}: barcode ${code} isn't on Open Food Facts.`);
+    for (const o of c.allergen_info.off) if (!o.has_info) console.warn(`${c.id}: barcode ${o.code} is on Open Food Facts without ingredients or allergens. Add them there from the pack.`);
+    const clash = c.vegan !== 'check' && !c.flavours.some((f) => f.not_vegan) ? c.allergen_info.contains.filter((k) => k === 'milk' || k === 'eggs') : [];
+    if (clash.length) console.warn(`${c.id}: listed as vegan, but its allergens say it contains ${clash.join(' and ')}. Check the pack.`);
+  }
 
   // Only publish what the page needs for each link.
   const stock = {};
@@ -114,6 +126,7 @@ async function build() {
       stock_checked_at: generated_at || null,
       stock_next_check_at: next_check_at || null,
       social: { hashtag: HASHTAG, checked_at: social.checked_at || null, sources: social.sources || {} },
+      allergens: { list: ALLERGENS.map(({ key, label }) => ({ key, label })), checked_at: off.checked_at || null },
       chocolates, stock, shops, flavours, posts, boxes,
       // Short codes for box links (scripts/codes.mjs).
       codes: {

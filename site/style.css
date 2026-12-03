@@ -130,6 +130,10 @@ svg.history .hit { fill: transparent; }
 .facet { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: start; }
 .facet-label { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding-top: 6px; }
 .facet-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+/* Free from: the "may contain" checkbox and the note sit under the chips. */
+.facet-free .facet-check, .facet-free .facet-note { grid-column: 2; margin: 0; }
+.facet-free .facet-note { max-width: 62ch; }
+.kv.allergens dd b { color: var(--ink); }
 .fchip-btn {
   display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .84rem; font-weight: 700;
   padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
@@ -328,6 +332,7 @@ footer p { margin: 4px 0; }
   .tile-value { font-size: 1.5rem; }
   .facet { grid-template-columns: 1fr; gap: 4px; }
   .facet-label { padding-top: 0; }
+  .facet-free .facet-check, .facet-free .facet-note { grid-column: 1; }
   .select, .view-toggle { flex: 1 1 100%; }
   .view-toggle button { flex: 1; }
   .grid { grid-template-columns: 1fr; }
@@ -499,3 +504,8 @@ tr.nv-row td { background: #fde8e4; }
 .opt.off:hover .why-tip, .opt.off:focus-within .why-tip { display: block; }
 .opt.off.tip-off .why-tip { display: none; }
 @media (forced-colors: active) { .why-tip { border: 1px solid CanvasText; } }
+
+/* "Any allergies?" on the flavour step */
+.box-free { margin: 14px 0 0; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: grid; gap: 8px; }
+.box-free legend { font-weight: 700; padding: 0 6px; }
+.box-free p { margin: 0; }

@@ -36,8 +36,17 @@ jobs:
 
       - run: npm ci
 
-      - name: Load saved stock results and posts
-        run: node scripts/results-branch.mjs load availability.json sightings.json
+      - name: Load saved stock results, posts and allergens
+        run: node scripts/results-branch.mjs load availability.json sightings.json allergens.json
+
+      - name: Read allergens from Open Food Facts
+        # Each barcode at most once a day. A failure keeps the last results.
+        continue-on-error: true
+        run: node scripts/fetch-allergens.mjs
+
+      - name: Save allergens
+        continue-on-error: true
+        run: node scripts/results-branch.mjs save "Allergens" allergens.json
 
       - name: "Collect #VeganSelectionBox posts"
         # Bluesky and Mastodon. A failure here must never stop the site from publishing.

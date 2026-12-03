@@ -3,3 +3,4 @@ _site/
 # Written by the stock checker; saved on the availability-data branch, not main
 data/availability.json
 data/sightings.json
+data/allergens.json
