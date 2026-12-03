@@ -9,6 +9,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice } from './lib.mjs';
 import { HASHTAG, matchPosts } from './social.mjs';
+import { assignCodes } from './codes.mjs';
 
 export const SITE_URL = 'https://veganselectionbox.co.uk/';
 
@@ -113,6 +114,12 @@ async function build() {
       stock_next_check_at: next_check_at || null,
       social: { hashtag: HASHTAG, checked_at: social.checked_at || null, sources: social.sources || {} },
       chocolates, stock, shops, flavours, posts, boxes,
+      // Short codes for box links (scripts/codes.mjs).
+      codes: {
+        chocolates: assignCodes(chocolates.map((c) => c.id), 4),
+        shops: assignCodes([...Object.keys(shops), ...chocolates.flatMap((c) => c.shops.map((s) => s.shop))].filter(Boolean), 3),
+        flavours: assignCodes(flavours.map((f) => f.name), 3),
+      },
     }, null, 1),
   );
   // For search engines.

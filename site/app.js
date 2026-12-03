@@ -934,25 +934,63 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Box links: a finished box as a link that opens the same chocolates again.
-  //   #box?p=id,id*2&b=20&s=Tesco|Waitrose&f=Mint&o=la
-  // p: chocolates (*count), b: budget, s: shops (left out when all), f: flavours,
-  // o: options (l loyalty prices, a no alcohol, v labelled vegan, n all flavours vegan)
+  // Box links: a finished box as a short link that opens the same chocolates again.
+  //   #box=rkrywuto2lfax-b20-sabcdef-fghi-ola
+  // First the chocolates: 4 letters each (data.codes, from scripts/codes.mjs),
+  // with a count after any you have more than one of. Then parts that each start
+  // with a letter: b budget · n shared without prices · s shops (3 letters each,
+  // left out when all) · f flavours (3 letters each) · o options (l loyalty
+  // prices, a no alcohol, v labelled vegan, n all flavours vegan).
+  // Older links (#box?p=id,id*2&b=20&s=Tesco|Waitrose&f=Mint&o=la&np=1) still open.
   // ---------------------------------------------------------------------------
   const SITE_URL = 'https://veganselectionbox.co.uk/';
   const BOX_OPTS = { l: 'loyalty', a: 'noAlcohol', v: 'veganOnly', n: 'allVegan' };
-  const isBoxHash = (h = location.hash) => /^#box(\?|$)/.test(h);
+  const isBoxHash = (h = location.hash) => /^#box([?=]|$)/.test(h);
+  const reverse = (map = {}) => Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k]));
   function boxHash(plan, { prices = true } = {}) {
-    const list = (xs) => xs.map(encodeURIComponent).join('|');
-    const parts = [`p=${plan.picks.map((x) => (x.count > 1 ? `${x.c.id}*${x.count}` : x.c.id)).join(',')}`, prices ? `b=${box.budget}` : 'np=1'];
-    if (box.shops && box.shops.length < boxShops().length) parts.push(`s=${list(box.shops)}`);
-    if (box.flavours.length) parts.push(`f=${list(box.flavours)}`);
+    const codes = data.codes;
+    // A saved box keeps every chocolate in its link, even one that isn't
+    // available right now, so it comes back when it's in stock again.
+    const items = box.fixed ? Object.entries(box.fixed) : plan.picks.map((x) => [x.c.id, x.count]);
+    const code = (id) => codes.chocolates[id] || (id.startsWith('gone-') ? id.slice(5) : '');
+    const parts = [items.map(([id, n]) => `${code(id)}${n > 1 ? n : ''}`).join('')];
+    parts.push(prices ? `b${box.budget}` : 'n');
+    // Shops: whichever list is shorter, the ones chosen (s) or the ones left out (x).
+    if (box.shops && box.shops.length < boxShops().length) {
+      const out = boxShops().filter((sh) => !box.shops.includes(sh));
+      parts.push(out.length < box.shops.length ? `x${out.map((sh) => codes.shops[sh] || '').join('')}` : `s${box.shops.map((sh) => codes.shops[sh] || '').join('')}`);
+    }
+    if (box.flavours.length) parts.push(`f${box.flavours.map((fl) => codes.flavours[fl] || '').join('')}`);
     const o = Object.entries(BOX_OPTS).filter(([, k]) => box[k]).map(([l]) => l).join('');
-    if (o) parts.push(`o=${o}`);
-    return `#box?${parts.join('&')}`;
+    if (o) parts.push(`o${o}`);
+    return `#box=${parts.join('-')}`;
   }
   const boxUrl = (plan, opts) => `${SITE_URL}${boxHash(plan, opts)}`;
   function readBoxHash(hash) {
+    const m = /^#box=([a-z0-9.-]+)$/i.exec(hash || '');
+    if (!m) return readOldBoxHash(hash);
+    const codes = data.codes || {};
+    const [items, ...rest] = m[1].toLowerCase().split('-');
+    const ids = reverse(codes.chocolates);
+    const fixed = {};
+    // A code that's no longer on the site is kept, so the box says one is missing.
+    for (const [, code, n] of items.matchAll(/([a-z]{4})(\d*)/g)) fixed[ids[code] || `gone-${code}`] = Math.max(1, Math.min(99, Number(n) || 1));
+    if (!Object.keys(fixed).length) return null;
+    const field = (letter) => rest.find((part) => part[0] === letter)?.slice(1);
+    const names = (str, map) => (str?.match(/[a-z]{3}/g) || []).map((c) => map[c]).filter(Boolean);
+    const left = names(field('x'), reverse(codes.shops));
+    const shops = field('x') != null ? boxShops().filter((sh) => !left.includes(sh)) : names(field('s'), reverse(codes.shops)).filter((sh) => boxShops().includes(sh));
+    const opts = field('o') || '';
+    return {
+      fixed,
+      hidePrices: rest.includes('n'),
+      budget: Number(field('b')) > 0 ? Number(field('b')) : box.budget,
+      shops: shops.length ? shops : null,
+      flavours: names(field('f'), reverse(codes.flavours)).filter((k) => FLAVOUR_ORDER.includes(k)),
+      ...Object.fromEntries(Object.entries(BOX_OPTS).map(([l, k]) => [k, opts.includes(l)])),
+    };
+  }
+  function readOldBoxHash(hash) {
     const m = /^#box\?(.*)$/.exec(hash || '');
     if (!m) return null;
     const p = {};

@@ -37,11 +37,12 @@ export function isBoxPost(text, links = []) {
   return /\b(built|made|packed|put together) (a|my|our|this) (vegan )?(selection )?box\b/.test(norm(text));
 }
 
-// The box link in a box post ("#box?p=…"), from its links first: Bluesky shows a
-// shortened link in the text ("…/#box?p=bendic..."), which can't be opened.
+// The box link in a box post ("#box=rkrywuto2-b20", or the older "#box?p=…"),
+// from its links first: Bluesky may shorten a long link in the text ("…/#box?p=bendic..."),
+// which can't be opened.
 export function boxHashOf(p) {
   for (const l of [...(p.links || []), p.text || '']) {
-    const m = /veganselectionbox\.co\.uk\/?(#box\?[^\s]+)/i.exec(l);
+    const m = /veganselectionbox\.co\.uk\/?(#box[?=][^\s]+)/i.exec(l);
     if (m && !/(\.\.\.|…)$/.test(m[1])) return m[1].replace(/&amp;/g, '&');
   }
   return null;

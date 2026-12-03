@@ -232,13 +232,17 @@ by the piece count of a different pack.
   *Spotted on social media* and count as a sighting ("posted today · Tesco"). Their
   prices are shown with the post but not used as the product's price. Posts that don't
   match a chocolate are listed in the run's summary page, so you can add the product.
-  A finished box has its own link (`/#box?p=…`, also shown in the address bar) that opens
+  A finished box has its own short link (`/#box=wutoiyqp2-b20`, also shown in the address bar) that opens
   the same chocolates again with the latest prices: copy it, share it, save the box on the
   device (listed under *Your saved boxes* on the first step), save it as an image
   (1080 × 1350, for photo posts, shown as a preview beside these options), or print it as a shopping list with tick boxes.
   *Show prices when sharing* (remembered on the device) can be turned off for a gift: the
-  link, image and post then leave out prices and the budget, and the link (`&np=1`) opens
+  link, image and post then leave out prices and the budget, and the link (`-n`) opens
   the box with prices hidden, with a *Show prices* button.
+  In the link each chocolate is 4 letters (plus a count if more than one), and each shop
+  and flavour 3, made from a hash of its file name or name by `scripts/codes.mjs`, so adding
+  products doesn't change existing links. Renaming a product's file does change its code:
+  old links then say that chocolate is no longer on the site. Older `#box?p=…` links still open.
   Posts sharing a box are kept apart: the end of the box builder drafts one (what's in
   the box, the total, the hashtag and the box's link) with buttons to post it on
   Bluesky or Mastodon, share it from a phone, or copy it. Posts that link to `/#box`,

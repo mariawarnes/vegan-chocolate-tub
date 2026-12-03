@@ -267,6 +267,9 @@ test('keeps the link a shared box opens', () => {
   // Mastodon: links come from the post's HTML
   assert.equal(boxHashOf({ text: '', links: ['https://veganselectionbox.co.uk/#box?p=a,b&amp;b=15'] }), '#box?p=a,b&b=15');
   assert.equal(boxHashOf({ text: 'built my box! https://veganselectionbox.co.uk/#box' }), null);
+  // short links
+  assert.equal(boxHashOf({ text: 'My box https://veganselectionbox.co.uk/#box=rkrywuto2-b20 #VeganSelectionBox' }), '#box=rkrywuto2-b20');
+  assert.ok(isBoxPost('look https://veganselectionbox.co.uk/#box=rkrywuto2-b20'));
 });
 
 test('finds the shop and price in a post', () => {
@@ -297,4 +300,25 @@ test('reads Mastodon HTML and keeps recent tagged posts', () => {
   const m = matchPosts([{ network: 'Bluesky', url: 'u1', author: '@a', created_at: '2026-12-01T00:00:00Z', text: 'Bendicks bittermints £5.25 at Tesco #VeganSelectionBox' }, { url: 'u2', text: 'hide me', created_at: '2026-12-01T00:00:00Z' }], CHOCS, SHOPS, ['u2']);
   assert.equal(m.length, 1);
   assert.deepEqual([m[0].product, m[0].shop, m[0].price], ['bendicks-bittermints', 'Tesco', '5.25']);
+});
+
+// ---------------------------------------------------------------------------
+// Short codes for box links
+// ---------------------------------------------------------------------------
+import { letters, assignCodes } from './codes.mjs';
+import { loadChocolates as loadAllChocolates } from './lib.mjs';
+
+test('gives every chocolate a short, stable, unique code', async () => {
+  assert.equal(letters('bendicks-bittermints', 4), letters('bendicks-bittermints', 4));
+  assert.match(letters('anything', 4), /^[a-z]{4}$/);
+  // two keys with the same letters: the one that sorts first keeps them
+  const codes = assignCodes(['a', 'b', 'c'], 1);
+  assert.equal(new Set(Object.values(codes)).size, 3);
+  assert.equal(codes.a, letters('a', 1));
+  // adding a product doesn't change the others' codes
+  const ids = (await loadAllChocolates()).map((c) => c.id);
+  const before = assignCodes(ids, 4);
+  const after = assignCodes([...ids, 'zzz-a-new-chocolate'], 4);
+  for (const id of ids) assert.equal(after[id], before[id]);
+  assert.equal(new Set(Object.values(before)).size, ids.length);
 });
