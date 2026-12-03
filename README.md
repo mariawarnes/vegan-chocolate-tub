@@ -142,7 +142,8 @@ shop link now*. Each run's summary page lists what was checked and what changed.
 
 If a shop blocks automated checks, the page shows that for the link, and a dated
 sighting covers it: either the *Last seen* date, or a price typed in with the date it
-was seen (`price_seen`), which counts as seen at that shop that day. A sighting
+was seen (`price_seen`), which counts as seen at that shop that day, unless that
+link was out of stock (by the checker or typed in) that day or since. A sighting
 shows the product as *Seen* for 21 days.
 
 **Stock you see yourself** can be typed in for a link the same way, as `stock` (`in`

@@ -116,7 +116,12 @@
   // Posts tagged with the hashtag count too: "posted" rather than "added".
   function sighting(c) {
     const typed = c.last_seen ? { at: c.last_seen, where: c.seen_where || '' } : null;
-    const priced = c.shops.filter((s) => s.price != null && s.price_seen).map((s) => ({ at: s.price_seen, shop: s.shop }));
+    // A price read off a page that said out of stock that day (or since) isn't a sighting.
+    const outSince = (s) => {
+      const k = data.stock[s.key || s.url]?.last_known;
+      return !!k && ['out_of_stock', 'gone'].includes(k.status) && k.at.slice(0, 10) >= s.price_seen;
+    };
+    const priced = c.shops.filter((s) => s.price != null && s.price_seen && !outSince(s)).map((s) => ({ at: s.price_seen, shop: s.shop }));
     const posted = postsFor(c).map((p) => ({ at: p.created_at.slice(0, 10), shop: p.shop }));
     const dates = [typed?.at, ...priced.map((p) => p.at), ...posted.map((p) => p.at)].filter(Boolean).sort();
     if (!dates.length) return null;
