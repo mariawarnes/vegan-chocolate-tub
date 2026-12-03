@@ -1247,7 +1247,6 @@
             <span class="box-actions">${x.s.url ? `<a href="${esc(x.s.url)}" target="_blank" rel="noopener" aria-label="${esc(x.c.name)} at ${esc(shop)} (opens in a new tab)">↗</a>` : ''}</span>
           </li>`).join('')}</ul>
         </section>`).join('')}
-      ${plan.extras.length ? `<p class="muted small">Also at your shops, but no price yet so not counted: ${plan.extras.map((u) => esc(u.c.name)).join(', ')}.</p>` : ''}
       ${plan.fixed ? '' : `<p class="muted small box-how">${boxHow()}</p>`}
       ${boxSave(plan)}
       ${boxShare(plan, lastTotals)}`;

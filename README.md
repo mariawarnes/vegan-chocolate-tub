@@ -223,7 +223,7 @@ by the piece count of a different pack.
   shopping list per shop, with a warning for any flavour that isn't vegan. Options:
   use loyalty-card prices, leave out alcohol, only labelled vegan, leave out boxes
   where any flavour isn't vegan. Budget presets go from £15 to £75. Only
-  chocolates with a known price can be budgeted; ones without are listed separately.
+  chocolates with a known price can be budgeted; ones without are left out.
   The last step has a *Fill the box for* panel: one goal, **Most for the money** (the
   default, most pieces per pound) or **Most variety** (packs that add flavours not yet
   in the box, then cheaper packs so more different chocolates fit), plus two extras.
