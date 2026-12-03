@@ -21,6 +21,10 @@ test('reads meta tags', () => {
 test('reads embedded page data', () => {
   assert.equal(detectStock('<script id="__NEXT_DATA__">{"product":{"isInStock":false}}</script>').status, 'out_of_stock');
   assert.equal(detectStock('<script>var p = {"stockStatus":"IN_STOCK"}</script>').status, 'in_stock');
+  // Waitrose: can't be added to the trolley, with the reason, despite the button
+  const waitrose = '<script>{"outOfStock":false,"addToTrolley":false,"messages":{"reason":"This item is currently unavailable"}}</script><button>Add to Trolley</button>';
+  assert.deepEqual(detectStock(waitrose), { status: 'out_of_stock', method: 'page data', detail: 'This item is currently unavailable' });
+  assert.equal(detectStock('<script>{"addToTrolley":false,"messages":{"reason":"Maximum quantity reached"}}</script><button>Add to Trolley</button>').status, 'in_stock');
 });
 
 test('falls back to page wording; out-of-stock beats add-to-basket', () => {

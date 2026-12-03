@@ -87,6 +87,10 @@ export function detectStock(html) {
 
   // 3. Embedded page data (e.g. Next.js / Shopify JSON). The first mention is
   //    usually the main product rather than a "you may also like" carousel.
+  //    Waitrose: a product it can't sell says so beside "addToTrolley":false,
+  //    while the page still shows a (disabled) Add to Trolley button.
+  const noTrolley = html.match(/"addToTrolley"\s*:\s*false\s*,\s*"messages"\s*:\s*\{\s*"reason"\s*:\s*"([^"]*(?:unavailable|not available|out of stock)[^"]*)"/i);
+  if (noTrolley) return { status: 'out_of_stock', method: 'page data', detail: noTrolley[1] };
   const flag = html.match(/"(?:isInStock|inStock|in_stock|availableForSale|available_for_sale|isAvailable|purchasable|isPurchasable)"\s*:\s*(true|false)/);
   if (flag) return { status: flag[1] === 'true' ? 'in_stock' : 'out_of_stock', method: 'page data' };
   const stockField = html.match(/"(?:stockStatus|stock_status|availabilityStatus|stockLevelStatus|inventoryStatus)"\s*:\s*"([^"]{2,40})"/i);

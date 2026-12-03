@@ -1,0 +1,23 @@
+name: Divine 70% Dark Chocolate Coins
+brand: Divine
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 65g (15 coins)
+pieces_per_pack: 15
+flavours:
+  - flavour: Chocolate
+    detail: 70% dark chocolate
+    qty: 15
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/divine-70-dark-chocolate-coins/423454011
+    auto_check: true
+    price: "3.20"
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Ocado website
+notes: >-
+  Individually wrapped coins in green and red foil. Ocado says "Suitable for Vegans";
+  ingredients are cocoa mass, sugar and cocoa butter. Fairtrade, no palm oil or soya.
+  May contain milk.

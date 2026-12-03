@@ -1,0 +1,22 @@
+name: Mummy Meegz Choccy Balls Gift Box
+brand: Mummy Meegz
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 144g (12 balls)
+pieces_per_pack: 12
+flavours:
+  - flavour: Chocolate
+    detail: Oat milk chocolate with a smooth chocolate filling
+    qty: 12
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/mummy-meegz-choccy-balls-gift-box/364779-1-2
+    auto_check: true
+    price: "2.00"
+    price_seen: 2026-12-03
+last_seen:
+seen_where:
+notes: >-
+  Waitrose says "Suitable for Vegans". Out of stock at Waitrose on 3 Dec 2026. Palm oil
+  free; made in a factory that handles milk, soy, tree nuts and gluten.
