@@ -1,0 +1,22 @@
+name: Buttermilk Mini Caramel Nougat Choc Bars
+brand: Buttermilk
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 5 x 25g
+pieces_per_pack: 5
+flavours:
+  - flavour: Caramel
+    detail: Caramel nougat
+    qty: 5
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-caramel-nougat-bar-multipack/697070011
+    auto_check: true
+    price: "3.50"
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Ocado website
+notes: >-
+  Ocado labels it vegan, and the pack says "100% Plant-Powered", dairy free and gluten free.
+  Ocado sells it as "Buttermilk Plant Powered Gluten Free Mini Caramel Nougat Bar Multipack".

@@ -1,6 +1,6 @@
 name: Buttermilk Mini Peanut Nougat Choc Bars
 brand: Buttermilk
-vegan: check
+vegan: certified
 contains_alcohol: "no"
 sizes:
   - 5 x 25g
@@ -13,6 +13,13 @@ shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/buttermilk-mini-peanut-nougat-choc-bars-5-x-25g/9399234
     auto_check: true
-last_seen:
-seen_where:
-notes:
+  - shop: Ocado
+    url: https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-peanut-nougat-multipack/697069011
+    auto_check: true
+    price: "3.50"
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Ocado website
+notes: >-
+  Ocado labels it vegan, and the pack says "100% Plant-Powered", dairy free and gluten free.
+  Ocado sells it as "Buttermilk Plant Powered Gluten Free Mini Peanut Nougat Multipack".

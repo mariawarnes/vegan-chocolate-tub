@@ -1,0 +1,29 @@
+name: Buttermilk Mini Choc Bar Favourites Selection Pack
+brand: Buttermilk
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 6 x 25g
+pieces_per_pack: 6
+flavours:
+  - flavour: Coconut
+    detail: Coconut choc
+    qty: 2
+  - flavour: Caramel
+    detail: Caramel nougat
+    qty: 2
+  - flavour: Peanut
+    detail: Peanut nougat
+    qty: 2
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/buttermilk-vegan-dairy-free-mini-choc-bar-favourites-selection-pack/668617011
+    auto_check: true
+    price: "5.00"
+    price_seen: 2026-12-03
+last_seen: 2026-12-03
+seen_where: Ocado website
+notes: >-
+  Ocado lists the box contents as 2 mini coconut choc bars, 2 mini caramel nougat bars and 2 mini
+  peanut nougat bars, and labels it suitable for vegans. Gluten free and palm oil free. Ocado sells
+  it as "Buttermilk Vegan Dairy Free Mini Choc Bar Favourites Selection Pack".

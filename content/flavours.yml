@@ -26,6 +26,8 @@ flavours:
     icon: 🌰
   - name: Peanut
     icon: 🥜
+  - name: Coconut
+    icon: 🥥
   - name: Marzipan
     icon:
   - name: Ginger
