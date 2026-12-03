@@ -457,7 +457,7 @@
     { key: 'alcohol', label: 'Alcohol', values: (c) => [c.contains_alcohol], name: (v) => ALCOHOL[v].short, order: Object.keys(ALCOHOL) },
   ];
 
-  const state = { q: '', sort: 'stock', view: 'cards', filtersOpen: innerWidth > 600, filters: Object.fromEntries(FACETS.map((f) => [f.key, new Set()])) };
+  const state = { q: '', sort: 'stock', view: 'cards', filtersOpen: false, filters: Object.fromEntries(FACETS.map((f) => [f.key, new Set()])) };
 
   function passesFacets(c, except) {
     return FACETS.every((f) => f.key === except || !state.filters[f.key].size || f.values(c).some((v) => state.filters[f.key].has(v)));
