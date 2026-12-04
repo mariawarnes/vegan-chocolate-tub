@@ -2,6 +2,7 @@ name: Moser Roth Pink Gin Creams
 brand: Moser Roth
 vegan: check
 contains_alcohol: "yes"
+discontinued: true
 sizes:
   - 90g box
 pieces_per_pack:
