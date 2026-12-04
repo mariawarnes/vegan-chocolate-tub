@@ -3,11 +3,11 @@ brand: Wintertraum
 vegan: check
 contains_alcohol: "no"
 sizes: []
-pieces_per_pack: 8
+pieces_per_pack: 10
 flavours:
   - flavour: Marzipan
     detail: Classic marzipan
-    qty: 8
+    qty: 10
 shops:
   - shop: Aldi
     url:
