@@ -4,7 +4,6 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 150g box (15 pieces)
-  - 100g box (Grape Tree, not individually wrapped)
 pieces_per_pack: 15
 flavours:
   - flavour: Caramel
@@ -16,16 +15,7 @@ shops:
     auto_check: true
     price: "4.99"
     price_seen: 2026-12-02
-  - shop: Grape Tree
-    url: https://www.grapetree.co.uk/whitakers-dark-chocolate-salted-caramel-creams-100g
-    auto_check: false
-    size: 100g
-    wrapped: false
-    price: "2.99"
-    price_seen: 2026-12-03
-    stock: out
-    stock_seen: 2026-12-03
 last_seen:
 seen_where:
 notes: >-
-  Dark chocolate fondant creams, one flavour per box. Dark chocolate with a salted caramel fondant centre (Card Factory). The chocolate contains soya.
+  Dark chocolate fondant creams, one flavour per box. Dark chocolate with a salted caramel fondant centre (Card Factory). The chocolate contains soya. Only the 150g boxes have individually wrapped pieces; the 90g and 100g boxes are loose, so they aren't listed.
