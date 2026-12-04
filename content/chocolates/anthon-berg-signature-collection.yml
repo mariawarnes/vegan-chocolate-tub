@@ -1,0 +1,43 @@
+name: Anthon Berg Signature Collection Chocolate Liqueurs
+brand: Anthon Berg
+vegan: check
+contains_alcohol: "yes"
+sizes:
+  - 125g box
+pieces_per_pack: 8
+flavours:
+  - flavour: Liqueur
+    detail: Cointreau
+    qty: 1
+  - flavour: Liqueur
+    detail: Camus cognac
+    qty: 1
+  - flavour: Liqueur
+    detail: Kahlúa
+    qty: 1
+  - flavour: Liqueur
+    detail: Sobieski vodka
+    qty: 1
+  - flavour: Liqueur
+    detail: Rémy Martin cognac
+    qty: 1
+  - flavour: Liqueur
+    detail: Metusalem rum
+    qty: 1
+  - flavour: Liqueur
+    detail: Malibu
+    qty: 1
+  - flavour: Liqueur
+    detail: Licor 43
+    qty: 1
+shops:
+  - shop: B&M
+    url: https://www.bmstores.co.uk/products/anthon-berg-chocolate-liqueurs-8pk-404665
+    auto_check: true
+    price: "5.25"
+    price_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: B&M website
+notes: >-
+  8 dark chocolate bottles with liquid spirit centres, one of each. Not the same box as Anthon Berg Chocolate
+  Cocktails. B&M's website doesn't give the ingredients, so check the pack. B&M sells it as "Chocolate Liqueurs 8pk".

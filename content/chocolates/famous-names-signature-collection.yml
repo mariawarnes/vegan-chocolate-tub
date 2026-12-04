@@ -52,6 +52,11 @@ shops:
     price: "5.72"
     was_price: "7.50"
     price_seen: 2026-12-02
+  - shop: B&M
+    url: https://www.bmstores.co.uk/products/famous-names-signature-collection-185g-294482
+    auto_check: true
+    price: "5.49"
+    price_seen: 2026-12-04
 last_seen: 2026-12-02
 seen_where: Asda, Ocado, Waitrose and Tesco websites
 barcode: "5055037002737"

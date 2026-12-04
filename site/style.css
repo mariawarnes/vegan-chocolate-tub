@@ -509,3 +509,14 @@ tr.nv-row td { background: #fde8e4; }
 .box-free { margin: 14px 0 0; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: grid; gap: 8px; }
 .box-free legend { font-weight: 700; padding: 0 6px; }
 .box-free p { margin: 0; }
+
+/* A friendly tip in the box (not a warning) */
+.box-tip { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: .9rem; }
+
+/* Posts picked by hand, with the post itself loaded on request */
+.posts .picked { border-left: 3px solid var(--gold, #e3b04b); }
+.post-net { font-weight: 700; margin-right: 8px; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 6px; }
+.post-embed { margin-top: 10px; }
+.post-embed iframe { display: block; border: 0; border-radius: 10px; background: #fff; max-width: 100%; height: auto; }
+.embed-note { margin: 4px 0 0; }

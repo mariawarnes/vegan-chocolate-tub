@@ -9,6 +9,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergePrice, mergeStock } from './lib.mjs';
 import { HASHTAG, matchPosts } from './social.mjs';
+import { pickedPost } from './picked.mjs';
 import { assignCodes } from './codes.mjs';
 import { ALLERGENS, mergeAllergens } from './allergens.mjs';
 
@@ -104,8 +105,15 @@ async function build() {
   // #VeganSelectionBox posts collected from social media, matched to products.
   let social = { posts: [] };
   try { social = JSON.parse(await readFile(path.join(ROOT, 'data', 'sightings.json'), 'utf8')); } catch { /* none collected yet */ }
-  let hidden = [];
-  try { hidden = (yaml.load(await readFile(path.join(ROOT, 'content', 'social.yml'), 'utf8')) || {}).hidden_posts || []; } catch { /* no file */ }
+  let socialFile = {};
+  try { socialFile = yaml.load(await readFile(path.join(ROOT, 'content', 'social.yml'), 'utf8')) || {}; } catch { /* no file */ }
+  const hidden = socialFile.hidden_posts || [];
+  // Posts picked by hand, shown on the chocolates they mention.
+  const picked = (socialFile.picked_posts || []).map((p) => pickedPost(p, chocolates.map((c) => c.id))).filter(Boolean);
+  for (const p of picked) {
+    if (p.unknown.length) console.warn(`Picked post ${p.url}: no chocolate called ${p.unknown.join(', ')}.`);
+    if (!p.chocolates.length) console.warn(`Picked post ${p.url} isn't linked to any chocolate, so it doesn't show.`);
+  }
   const matched = matchPosts(social.posts || [], chocolates, Object.keys(shopInfo), hidden);
   const posts = matched.filter((p) => p.product);
   // Posts sharing a box built on the site: the newest few, for the box builder.
@@ -132,6 +140,7 @@ async function build() {
         source: 'Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).',
       },
       chocolates, stock, shops, flavours, posts, boxes,
+      picked_posts: picked.filter((p) => p.chocolates.length).map(({ unknown, ...p }) => p),
       // Short codes for box links (scripts/codes.mjs).
       codes: {
         chocolates: assignCodes(chocolates.map((c) => c.id), 4),

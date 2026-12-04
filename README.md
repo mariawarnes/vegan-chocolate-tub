@@ -310,6 +310,8 @@ by the piece count of a different pack.
   where any flavour isn't vegan, and *Any allergies?*: allergens the box must be free
   from (and optionally "may contain"), worked out as in the Free from filter. Budget presets go from £15 to £75. Only
   chocolates with a known price can be budgeted; ones without are left out.
+  When the box has mints and other flavours, a tip says to keep the mints in their own
+  bag or tub, as their scent can make the others taste minty.
   The last step has a *Fill the box for* panel: one goal, **Most pieces** (the
   default, the most pieces in total), **Most grams** (the most chocolate by weight,
   from the pack sizes, e.g. "200g carton" or "5 x 53g"; the third tile then shows the
@@ -358,6 +360,19 @@ by the piece count of a different pack.
   editor (`content/social.yml`).
   Instagram, Threads and Facebook only allow hashtag search to approved Meta business
   apps, and X charges for reading posts, so those networks aren't collected.
+- **Picked posts:** posts you find anywhere (Reddit, Facebook, TikTok, Instagram,
+  YouTube) go in **Social media posts → Picked posts** in the editor
+  (`content/social.yml`, `picked_posts`): the link, who posted it and when (both
+  optional), a short note in your own words on what's in it, and the chocolates it
+  mentions (their file names). Each shows first under *Spotted on social media* in the
+  popup of every chocolate listed, with links to the others on the same list. The post
+  itself only loads when someone taps **Show the post here**, with a note that it comes
+  from that network and may set cookies, so opening a chocolate never loads anything
+  from Reddit, Facebook or TikTok. Some posts can't be shown on other sites (their owner
+  doesn't allow it, as with many Facebook posts): untick *Show the post on the page*
+  (`embed: false`) and it's just a link. The build warns about a chocolate name that
+  doesn't exist and a post linked to no chocolate (which doesn't show). TikTok posts get
+  their date from the video's address. Picked posts don't count as sightings.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.

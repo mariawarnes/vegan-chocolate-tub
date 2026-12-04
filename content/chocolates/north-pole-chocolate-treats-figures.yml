@@ -1,0 +1,22 @@
+name: North Pole Chocolate Flavour Treats, Figures
+brand: North Pole Candy Co.
+vegan: check
+contains_alcohol: "no"
+sizes:
+  - 58g net bag
+pieces_per_pack:
+flavours:
+  - flavour: Chocolate
+    detail: Chocolate flavour
+    qty:
+shops:
+  - shop: B&M
+    url: https://www.bmstores.co.uk/products/north-pole-chocolate-treats-figures-58g-3663492
+    auto_check: true
+    price: "1.00"
+    price_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: B&M website
+notes: >-
+  Foil-wrapped chocolate-flavour figures in a net bag. B&M's website doesn't give the ingredients, so check the
+  pack. In B&M stores only, and not every store has it.

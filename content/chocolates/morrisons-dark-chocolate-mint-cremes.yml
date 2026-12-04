@@ -1,0 +1,25 @@
+name: Morrisons Dark Chocolate Mint Cremes
+brand: Morrisons
+vegan: accidentally
+contains_alcohol: "no"
+sizes:
+  - 155g bag
+pieces_per_pack:
+flavours:
+  - flavour: Mint
+    detail: Peppermint fondant
+    qty:
+shops:
+  - shop: Morrisons
+    url: https://groceries.morrisons.com/products/morrisons-dark-chocolate-mint-cremes-155g/105420888
+    auto_check: true
+    price: "1.50"
+    price_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: Morrisons website
+allergens: [Soya]
+may_contain: [Milk, Tree nuts]
+notes: >-
+  Dark chocolate with a peppermint fondant centre, individually wrapped in green foil. Vegan by ingredients
+  (sugar, dark chocolate, glucose syrup, peppermint oil, glycerol, invertase), though Morrisons only labels it
+  suitable for vegetarians. May contain milk and nuts.

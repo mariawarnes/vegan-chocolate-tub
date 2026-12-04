@@ -1,2 +1,39 @@
 # Links to #VeganSelectionBox posts that shouldn't show on the page.
 hidden_posts: []
+
+# Posts picked by hand from anywhere: Reddit, Facebook, TikTok, Instagram, YouTube…
+# Each one shows in the popup of every chocolate listed under "chocolates" (the
+# file names in content/chocolates, without .yml). "says" is a short note in your
+# own words about what's in it. The post itself only loads when someone taps
+# "Show the post here". Some posts can't be shown that way (their owner doesn't
+# allow it): set "embed: false" and it's just a link.
+picked_posts:
+  - url: https://www.reddit.com/r/veganuk/comments/1gjirhe/comment/lvdfnd4/
+    says: >-
+      A selection box of Whitakers mint creams, Vergani limoncello dark chocolates, Vegolino, Monty Bojangles
+      vegan truffles, Elizabeth Shaw mints, mini NOMO bars and chocolate cherry liqueurs.
+    chocolates:
+      - whitakers-peppermint-creams
+      - vegolino
+      - monty-bojangles-vegan
+      - elizabeth-shaw-dark-mint-crisp
+      - nomo-mini-bars-140g
+  - url: https://www.tiktok.com/@rachelsdiary87/video/7316808455640075553
+    author: "@rachelsdiary87"
+    says: >-
+      Monty Bojangles Cocoberry Blush and Cocoa Nib truffles, Lindor oat milk and dark, and Elizabeth Shaw Mint
+      Crisp.
+    chocolates:
+      - monty-bojangles-vegan
+      - elizabeth-shaw-dark-mint-crisp
+  - url: https://www.facebook.com/reel/1270137121814953/
+    author: Sweet Pea's
+    says: >-
+      Building a vegan Christmas chocolate tin like Quality Street or Roses, with where to buy each one, including
+      Morrisons Dark Chocolate Mint Cremes.
+    chocolates:
+      - morrisons-dark-chocolate-mint-cremes
+  - url: https://www.facebook.com/story.php?story_fbid=2884074188506511&id=100044411650203
+    embed: false
+    says:
+    chocolates: []

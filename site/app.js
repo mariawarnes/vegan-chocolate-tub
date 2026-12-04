@@ -73,6 +73,7 @@
   // ---------------------------------------------------------------------------
   let data = { chocolates: [], stock: {}, shops: {}, posts: [], social: {} };
   const postsFor = (c) => (data.posts || []).filter((p) => p.product === c.id);
+  const pickedFor = (c) => (data.picked_posts || []).filter((p) => p.chocolates.includes(c.id));
   const hashtag = () => `#${data.social?.hashtag || 'VeganSelectionBox'}`;
 
   // State of one shop entry, straight from the latest check results.
@@ -900,11 +901,56 @@
       ${a.contains_from === 'Open Food Facts' || a.may_contain_from === 'Open Food Facts' ? `<p class="muted small">${OFF_CREDIT}</p>` : ''}`;
   }
 
-  // Posts tagged with the hashtag that name this chocolate, newest first.
+  // Posts picked by hand that mention this chocolate, then posts tagged with the
+  // hashtag that name it, newest first.
   function postsList(c) {
+    const picked = pickedFor(c);
     const ps = postsFor(c);
-    if (!ps.length) return `<p class="muted small">No posts yet. Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>`;
-    return `<ul class="posts">${ps.slice(0, 8).map((p) => postItem(p)).join('')}</ul>`;
+    const invite = `Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.`;
+    if (!picked.length && !ps.length) return `<p class="muted small">No posts yet. ${invite}</p>`;
+    return `<ul class="posts">${picked.map((p) => pickedItem(p, c)).join('')}${ps.slice(0, 8).map((p) => postItem(p)).join('')}</ul>
+      ${ps.length ? '' : `<p class="muted small">${invite}</p>`}`;
+  }
+  // A post picked by hand: who, where and when, a note on what's in it, the other
+  // chocolates it mentions, and the post itself on request.
+  const monthText = (d) => (/^\d{4}-\d{2}/.test(d || '') ? new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : d || '');
+  function pickedItem(p, c) {
+    const i = (data.picked_posts || []).indexOf(p);
+    const where = p.network === 'Reddit' ? p.url.match(/\/r\/([^/]+)/)?.[1] : null;
+    const others = p.chocolates.filter((id) => id !== c.id).map((id) => data.chocolates.find((x) => x.id === id)).filter(Boolean);
+    return `<li class="picked">
+        <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[where ? `r/${where}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
+        ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
+        ${others.length ? `<p class="muted small">Also on this list: ${others.map((x) => `<a href="#${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}.</p>` : ''}
+        <div class="post-actions">
+          ${p.embed ? `<button type="button" class="linkish" data-embed="${i}" aria-expanded="false" aria-controls="embed-${i}">Show the post here</button>` : ''}
+          <a href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
+        </div>
+        ${p.embed ? `<div class="post-embed" id="embed-${i}" hidden></div><p class="muted small embed-note">Showing it here loads it from ${esc(p.network)}, which may set cookies.</p>` : ''}
+      </li>`;
+  }
+  // "Show the post here": load the network's embed in place, only when asked.
+  function toggleEmbed(btn) {
+    const p = (data.picked_posts || [])[Number(btn.dataset.embed)];
+    const box = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!p?.embed || !box) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Hide the post' : 'Show the post here';
+    box.hidden = !open;
+    if (open && !box.firstChild) {
+      const f = document.createElement('iframe');
+      f.src = p.embed.src;
+      f.title = `${p.network} post${p.author ? ` by ${p.author}` : ''}`;
+      f.width = p.embed.width;
+      f.height = p.embed.height;
+      f.style.aspectRatio = `${p.embed.width} / ${p.embed.height}`;
+      f.loading = 'lazy';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allow = 'accelerometer; gyroscope; encrypted-media; fullscreen; picture-in-picture; clipboard-write; web-share';
+      f.setAttribute('allowfullscreen', '');
+      box.append(f);
+    }
   }
   function postItem(p, facts = true, open = null) {
     return `<li>
@@ -1470,6 +1516,7 @@
       </div>
       <h3>Flavours in your box</h3>
       <ul class="flavour-stack">${flavourRows}</ul>
+      ${stacked.has('Mint') && flavours.length > 1 ? `<p class="box-tip"><span aria-hidden="true">🌿</span> <span><b>Keep the mints apart.</b> Mint's scent travels, even through foil, so other chocolates packed with them can end up tasting minty. Keep them in their own bag or tub until the box is opened.</span></p>` : ''}
       ${plan.left < -1e-9 ? `<p class="box-note pv">The quantities you set come to ${money(-plan.left)} more than your £${box.budget} budget. Lower a quantity or raise the budget.</p>` : ''}
       ${plan.pushedOut.length ? `<p class="box-note">Left out to make room for your quantities: ${plan.pushedOut.map(esc).join(', ')}.</p>` : ''}
       ${picks.some((x) => nonVegan(x.c).length) ? `<div class="nv-banner" role="note"><span class="nv-icon" aria-hidden="true">⚠</span><span><b>Not everything here is vegan.</b> ${picks.filter((x) => nonVegan(x.c).length).map((x) => `${esc(x.c.name)}: ${esc(nonVeganText(x.c))}`).join('; ')}. Take those out before the rest go in the selection box.</span></div>` : ''}
@@ -2064,7 +2111,11 @@
     });
     const dlg = $('#detail');
     $('#detail-close').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) return dlg.close();
+      const show = e.target.closest('[data-embed]');
+      if (show) toggleEmbed(show);
+    });
     dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
     addEventListener('hashchange', () => { if (location.hash.length > 1 && !isBoxHash()) openDetail(decodeURIComponent(location.hash.slice(1))); });
 

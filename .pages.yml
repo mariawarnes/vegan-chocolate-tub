@@ -42,6 +42,26 @@ content:
         description: Links to #VeganSelectionBox posts that shouldn't show on the page (spam, wrong product, jokes). Paste the post's link.
         type: string
         list: true
+      - name: picked_posts
+        label: Picked posts
+        description: Posts you've found anywhere (Reddit, Facebook, TikTok, Instagram, YouTube). Each shows in the popup of the chocolates you list. The post itself only loads when someone taps "Show the post here".
+        type: object
+        list: true
+        fields:
+          - { name: url, label: Link to the post, type: string }
+          - { name: author, label: Who posted it (optional), type: string }
+          - { name: date, label: When (optional; YYYY-MM-DD, YYYY-MM or YYYY), type: string }
+          - { name: says, label: What it shows, in your own words, type: text }
+          - name: chocolates
+            label: Chocolates it mentions
+            description: The chocolate's file name, without .yml (e.g. vegolino).
+            type: string
+            list: true
+          - name: embed
+            label: Show the post on the page
+            description: Turn off for a post that won't show (its owner doesn't allow embedding); it's then just a link.
+            type: boolean
+            default: true
   - name: chocolates
     label: Chocolates
     type: collection
@@ -145,6 +165,7 @@ content:
                 - "Boots"
                 - "Card Factory"
                 - "Grape Tree"
+                - "B&M"
                 - "One Beyond"
           - { name: url, label: Product link (optional), type: string }
           - name: auto_check
