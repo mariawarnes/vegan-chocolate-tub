@@ -34,12 +34,12 @@ shops:
     url: https://www.tesco.com/groceries/en-GB/products/297061478
     auto_check: true
     price: "7.50"
-    member_price: "5.95"
-    offer_ends: 2026-12-27
-    price_seen: 2026-12-02
+    price_seen: 2026-12-04
   - shop: Morrisons
     url: https://groceries.morrisons.com/products/famous-names-signature-chocolate-liqueurs-collection-185g/109316551
     auto_check: true
+    price: "7.50"
+    price_seen: 2026-12-04
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/famous-names-signature-liqueur-collection/030034-14657-14658
     auto_check: true
@@ -50,8 +50,7 @@ shops:
     url:
     auto_check: false
     price: "5.72"
-    was_price: "7.50"
-    price_seen: 2026-12-02
+    price_seen: 2026-12-04
   - shop: B&M
     url: https://www.bmstores.co.uk/products/famous-names-signature-collection-185g-294482
     auto_check: true
