@@ -27,6 +27,13 @@ shops:
     auto_check: true
     stock: out
     stock_seen: 2026-12-04
+  - shop: Selfridges
+    url: https://www.selfridges.com/GB/en/product/anthon-berg-pack-of-five-whiskey-collection-78g_R04733492/
+    auto_check: true
+    price: "8.49"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
 last_seen: 2026-12-04
 seen_where: Card Factory website
 notes: cane sugar, cocoa mass, cocoa butter, whiskey 7%, alcohol
