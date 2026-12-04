@@ -18,6 +18,8 @@ shops:
     website: https://www.morrisons.com
   - name: Lidl
     website: https://www.lidl.co.uk
+  - name: Aldi
+    website: https://www.aldi.co.uk
   - name: Lakeland
     website: https://www.lakeland.co.uk
   - name: TK Maxx

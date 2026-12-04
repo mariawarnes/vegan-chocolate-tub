@@ -44,10 +44,16 @@ picked_posts:
     image: /images/posts/facebook-sweet-peas-1270137121814953.jpg
     image_alt: A hand taking a chocolate from a tin of foil-wrapped chocolates.
     says: >-
-      Building a vegan Christmas chocolate tin like Quality Street or Roses, with where to buy each one, including
-      Morrisons Dark Chocolate Mint Cremes.
+      Building a vegan Christmas chocolate tin like Quality Street or Roses, with where to buy each one: Morrisons
+      Dark Chocolate Mint Cremes, Raspberry Ruffles, B&M's North Pole baubles and figures, Whitakers strawberry creams
+      and Aldi's Wintertraum Classic Marzipan Bites.
     chocolates:
       - morrisons-dark-chocolate-mint-cremes
+      - raspberry-ruffles
+      - north-pole-chocolate-treats-baubles
+      - north-pole-chocolate-treats-figures
+      - whitakers-strawberry-creams
+      - wintertraum-classic-marzipan-bites
   - url: https://www.facebook.com/100044411650203/posts/2884074188506511/
     author: Vegan Food UK - News
     box: true
