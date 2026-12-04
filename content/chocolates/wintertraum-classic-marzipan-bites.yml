@@ -3,11 +3,11 @@ brand: Wintertraum
 vegan: check
 contains_alcohol: "no"
 sizes: []
-pieces_per_pack:
+pieces_per_pack: 8
 flavours:
   - flavour: Marzipan
     detail: Classic marzipan
-    qty:
+    qty: 8
 shops:
   - shop: Aldi
     url:
@@ -16,4 +16,4 @@ last_seen: 2025-11
 seen_where: Sweet Pea's vegan Christmas tin (Facebook reel, 22 Nov 2025)
 notes: >-
   Aldi's own Christmas brand, in stores in the run-up to Christmas. Not on Aldi's website in December 2026, so its
-  pack size, pieces, price and ingredients aren't recorded yet: check the pack, including for alcohol.
+  pack size, price and ingredients aren't recorded yet: check the pack, including for alcohol.
