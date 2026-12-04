@@ -1,0 +1,39 @@
+name: M&S Chocolate Liqueurs Selection
+brand: M&S
+vegan: accidentally
+contains_alcohol: "yes"
+sizes:
+  - 155g box (24 pieces)
+pieces_per_pack: 24
+flavours:
+  - flavour: Liqueur
+    detail: Elderflower
+    qty: 4
+  - flavour: Cherry
+    detail: Cherry brandy
+    qty: 4
+  - flavour: Orange
+    detail: Orange brandy
+    qty: 4
+  - flavour: Liqueur
+    detail: Amaretto
+    qty: 4
+  - flavour: Liqueur
+    detail: Crème de cassis de Dijon
+    qty: 4
+  - flavour: Coffee
+    detail: Coffee liqueur
+    qty: 4
+shops:
+  - shop: M&S
+    url: https://www.marksandspencer.com/food/chocolate-liqueurs-selection/p/fdp61231888
+    auto_check: false
+last_seen: 2026-12-04
+seen_where: M&S website
+allergens: none
+may_contain: [Milk, Tree nuts, Peanuts, Soya]
+notes: >-
+  Belgian dark chocolate (52% cocoa) liqueurs made in France, individually wrapped, 4 of each of six flavours.
+  Labelled vegetarian, but vegan by ingredients (invert sugar syrup, sugar, cocoa mass, cocoa butter, liqueurs,
+  alcohol, lecithin, vanilla extract). Not suitable for milk, nut, peanut or soya allergies. M&S's website only
+  gives the price and stock for your local store, so it isn't checked automatically.

@@ -12,6 +12,8 @@ shops:
     website: https://www.asda.com
   - name: Waitrose
     website: https://www.waitrose.com
+  - name: M&S
+    website: https://www.marksandspencer.com
   - name: Ocado
     website: https://www.ocado.com
   - name: Morrisons
