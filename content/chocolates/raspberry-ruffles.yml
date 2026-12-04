@@ -24,9 +24,11 @@ shops:
     price_seen: 2026-12-04
     stock: in
     stock_seen: 2026-12-04
-  - shop: Poundland
-    url:
+  - shop: Poundstretcher
+    url: https://poundstretcher.co.uk/products/jamesons-raspberry-ruffle-165g
     auto_check: true
+    price: "1.79"
+    price_seen: 2026-12-04
 last_seen:
 seen_where:
 notes: >-
