@@ -10,6 +10,7 @@ hidden_posts: []
 # none of its chocolates are on the site.
 picked_posts:
   - url: https://www.reddit.com/r/veganuk/comments/1gjirhe/comment/lvdfnd4/
+    date: 2024-11
     box: true
     image: /images/posts/reddit-veganuk-lvdfnd4.jpg
     image_alt: Two open tins filled with foil-wrapped vegan chocolates, including Monty Bojangles truffles and green and gold wrapped mints.
@@ -35,6 +36,7 @@ picked_posts:
       - elizabeth-shaw-dark-mint-crisp
   - url: https://www.facebook.com/reel/1270137121814953/
     author: Sweet Pea's
+    date: 2025-11-22
     box: true
     image: /images/posts/facebook-sweet-peas-1270137121814953.jpg
     image_alt: A hand taking a chocolate from a tin of foil-wrapped chocolates.
