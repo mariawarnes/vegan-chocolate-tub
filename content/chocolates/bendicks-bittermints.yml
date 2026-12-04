@@ -16,9 +16,7 @@ shops:
     size: 200g
     pieces: 11
     price: "6.75"
-    member_price: "4.50"
-    offer_ends: 2026-12-27
-    price_seen: 2026-12-03
+    price_seen: 2026-12-04
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/gol-ui/product/bendicks-bittermints-200g
     auto_check: true
