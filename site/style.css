@@ -583,6 +583,7 @@ dialog .post-img { max-width: 340px; }
 .report-new { display: grid; gap: 10px; border: 2px dashed var(--line); border-radius: 12px; padding: 10px 12px 12px; margin: 0; min-width: 0; }
 .report [hidden] { display: none !important; }
 .report-new legend { font-weight: 700; padding: 0 4px; }
+.nc-flavour { display: grid; gap: 10px; }
 .report textarea { font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; resize: vertical; }
 .report textarea:focus { border-color: var(--gold); outline: none; }
 #nc-clash { color: #8a1c1c; }

@@ -4,7 +4,7 @@
 // an issue, which .github/workflows/report.yml saves into the chocolate's file.
 // It can also add a product or a shop the site doesn't have yet.
 import { detectStock, detectPrice, readTrolley } from './stock.mjs';
-import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, slugify, squash, samePack } from './report.mjs';
+import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, checkNewFlavour, slugify, squash, samePack } from './report.mjs';
 
 const REPO = 'mariawarnes/vegan-chocolate-tub';
 const NEW = '__new';
@@ -237,11 +237,27 @@ function pageProduct(h, fallbackName) {
 }
 
 function flavourRow(flavours, i) {
-  return `<div class="report-row nc-flavour">
-      <label class="report-field"><span>Flavour ${i}</span><select class="fl-name"><option value="">Choose…</option>${flavours.map((f) => `<option>${esc(f.name)}</option>`).join('')}</select></label>
-      <label class="report-field"><span>Its own name (optional)</span><input class="fl-detail" placeholder="e.g. Caramel Haze"></label>
-      <label class="report-field"><span>How many</span><input class="fl-qty" inputmode="numeric"></label>
+  return `<div class="nc-flavour">
+      <div class="report-row">
+        <label class="report-field"><span>Flavour ${i}</span><select class="fl-name"><option value="">Choose…</option><option value="${NEW}">➕ New flavour…</option>${flavours.map((f) => `<option>${esc(f.name)}</option>`).join('')}</select></label>
+        <label class="report-field"><span>Its own name (optional)</span><input class="fl-detail" placeholder="e.g. Caramel Haze"></label>
+        <label class="report-field"><span>How many</span><input class="fl-qty" inputmode="numeric"></label>
+      </div>
+      <div class="report-row fl-new" hidden>
+        <label class="report-field"><span>New flavour</span><input class="fl-new-name" placeholder="e.g. Banana"></label>
+        <label class="report-field"><span>Its icon (one emoji, optional)</span><input class="fl-new-icon" placeholder="e.g. 🍌"></label>
+      </div>
     </div>`;
+}
+
+/** A flavour row's flavour, and the new flavour it adds (null for one on the list, or one typed that's already there). */
+function rowFlavour(r, flavours) {
+  const v = r.querySelector('.fl-name').value;
+  if (v !== NEW) return { flavour: v, fresh: null };
+  if (!r.querySelector('.fl-new-name').value.trim()) throw new Error("Type the new flavour's name, or choose one from the list.");
+  const f = checkNewFlavour({ name: r.querySelector('.fl-new-name').value, icon: r.querySelector('.fl-new-icon').value });
+  const known = flavours.find((x) => squash(x.name) === squash(f.name));
+  return known ? { flavour: known.name, fresh: null } : { flavour: f.name, fresh: f };
 }
 
 function newProductFields(prefill, flavours) {
@@ -281,6 +297,12 @@ function wireNewProduct(chocs, flavours) {
     list.insertAdjacentHTML('beforeend', flavourRow(flavours, list.children.length + 1));
     list.lastElementChild.querySelector('select').focus();
   });
+  main.querySelector('#nc-flavours').addEventListener('change', (ev) => {
+    if (!ev.target.matches('.fl-name')) return;
+    const fresh = ev.target.closest('.nc-flavour').querySelector('.fl-new');
+    fresh.hidden = ev.target.value !== NEW;
+    if (!fresh.hidden) fresh.querySelector('input').focus();
+  });
   const clash = () => {
     const name = val('#nc-name');
     const same = name && chocs.find((c) => squash(c.name) === squash(name) || c.id === slugify(name));
@@ -290,19 +312,22 @@ function wireNewProduct(chocs, flavours) {
   clash();
 }
 
-/** The new product as typed, checked; null when an existing chocolate is chosen. */
-function readNewProduct(chocs) {
-  if (val('#choc') !== NEW) return null;
+/** The new product as typed, checked, and any new flavours it adds; no product when an existing chocolate is chosen. */
+function readNewProduct(chocs, flavours) {
+  if (val('#choc') !== NEW) return { product: null, newFlavours: [] };
+  const rows = [...main.querySelectorAll('.nc-flavour')].map((r) => ({
+    ...rowFlavour(r, flavours), detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value,
+  }));
   const c = checkNewChocolate({
     name: val('#nc-name'), brand: val('#nc-brand'), size: val('#nc-size'), pieces: val('#nc-pieces'),
     vegan: val('#nc-vegan'), contains_alcohol: val('#nc-alcohol'), barcode: val('#nc-barcode'), notes: val('#nc-notes'),
-    flavours: [...main.querySelectorAll('.nc-flavour')].map((r) => ({
-      flavour: r.querySelector('.fl-name').value, detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value,
-    })),
+    flavours: rows.map(({ flavour, detail, qty }) => ({ flavour, detail, qty })),
   });
   const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(c.name));
   if (same) throw new Error(`The site already has ${same.name}: choose it in the list instead.`);
-  return c;
+  const newFlavours = [];
+  for (const { fresh } of rows) if (fresh && !newFlavours.some((f) => squash(f.name) === squash(fresh.name))) newFlavours.push(fresh);
+  return { product: c, newFlavours };
 }
 
 /** The chosen chocolate's id, or the new product's. */
@@ -382,7 +407,7 @@ async function showReading(p) {
     const showNow = () => main.querySelectorAll('[data-now]').forEach((el) => { el.textContent = currentPrice(data, chocs.find((c) => c.id === val('#choc')), el.dataset.now, packNow()); });
     wirePacks(chocs, () => product.size, showNow);
     wireNewProduct(chocs, flavours);
-    return wireSave(chocs, entries, newShops, p.u);
+    return wireSave(chocs, flavours, entries, newShops, p.u);
   }
 
   // A shop's own product page.
@@ -441,7 +466,7 @@ async function showReading(p) {
     id: chocId(), shop: shopName(), url: link, price: val('#price'), was_price: val('#was'), member_price: val('#member'),
     offer_ends: val('#ends'), stock: main.querySelector('input[name=stock]:checked')?.value || '', seen: val('#seen'), ...readPack(chocs),
   }];
-  return wireSave(chocs, entries, () => [newShop()].filter(Boolean), p.u);
+  return wireSave(chocs, flavours, entries, () => [newShop()].filter(Boolean), p.u);
 }
 
 const val = (s) => (main.querySelector(s)?.value || '').trim().replace(/^£/, '');
@@ -463,29 +488,31 @@ const describeProduct = (n) => [
   n.flavours.length && `flavours: ${n.flavours.map((f) => `${f.flavour}${f.detail ? ` (${f.detail})` : ''}${f.qty ? ` ×${f.qty}` : ''}`).join(', ')}`,
 ].filter(Boolean).join(', ');
 
-function wireSave(chocs, entries, newShops, from) {
+function wireSave(chocs, flavours, entries, newShops, from) {
   const status = main.querySelector('#status');
   const checked = () => {
     if (!val('#choc')) throw new Error('Choose the chocolate, or New product.');
-    const product = readNewProduct(chocs);
+    const { product, newFlavours } = readNewProduct(chocs, flavours);
     const c = product || chocs.find((x) => x.id === val('#choc'));
     const list = entries();
     if (!list.length) throw new Error('Tick at least one shop to save.');
     const shops = newShops();
-    return { c, product, shops, list: list.map((e) => { if (!e.shop) throw new Error('Choose the shop.'); return checkEntry(e, { today: today() }); }) };
+    return { c, product, newFlavours, shops, list: list.map((e) => { if (!e.shop) throw new Error('Choose the shop.'); return checkEntry(e, { today: today() }); }) };
   };
   main.querySelector('#form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     try {
-      const { c, product, shops, list } = checked();
+      const { c, product, newFlavours, shops, list } = checked();
       const row = (e) => `| ${e.shop} | ${e.price ? `£${e.price}` : ''} | ${e.was_price ? `£${e.was_price}` : ''} | ${e.member_price ? `£${e.member_price}` : ''} | ${{ in: 'In stock', out: 'Out of stock' }[e.stock] || ''} |`;
       const report = { v: 1, entries: list };
       if (shops.length) report.new_shops = shops;
       if (product) report.new_chocolates = [product];
+      if (newFlavours.length) report.new_flavours = newFlavours;
       const body = [
         `**${c.name}**${list[0].size ? ` (${list[0].size}${list[0].pieces ? `, ${list[0].pieces} pieces` : ''})` : ''}, seen on ${list[0].seen}`,
         `From: ${from}`,
         ...(product ? ['', `New product: **${product.name}**${describeProduct(product) ? ` (${describeProduct(product)})` : ''}`] : []),
+        ...newFlavours.map((f) => `New flavour: **${f.name}**${f.icon ? ` ${f.icon}` : ''}`),
         ...shops.map((s) => `New shop: **${s.name}**${s.website ? ` (${s.website})` : ''}`),
         '',
         '| Shop | Price | Was | Card price | Stock |',
@@ -507,8 +534,9 @@ function wireSave(chocs, entries, newShops, from) {
   });
   main.querySelector('#copy').addEventListener('click', async () => {
     try {
-      const { c, product, shops, list } = checked();
+      const { c, product, newFlavours, shops, list } = checked();
       const text = [
+        ...newFlavours.map((f) => `New flavour (add it under Flavours, and to the flavour options in .pages.yml): ${f.name}${f.icon ? ` ${f.icon}` : ''}`),
         ...shops.map((s) => `New shop (add it under Shops, and to the shop options in .pages.yml): ${s.name}${s.website ? `, ${s.website}` : ''}`),
         product ? `New chocolate: ${product.name}\n${describeProduct(product)}${product.notes ? `\nNotes: ${product.notes}` : ''}` : c.name,
         ...list.map((e) => [

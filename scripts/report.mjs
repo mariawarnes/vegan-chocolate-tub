@@ -98,6 +98,18 @@ export function checkNewShop(s) {
   return { name, website: site };
 }
 
+/** Check a new flavour: { name, icon }. The icon is optional and is one emoji. */
+export function checkNewFlavour(f) {
+  const name = String(f?.name ?? '').trim().replace(/\s+/g, ' ');
+  const icon = String(f?.icon ?? '').trim();
+  if (!/^[A-Za-z][A-Za-z0-9 &'-]{0,28}[A-Za-z0-9]$/.test(name)) throw new Error(`A flavour name needs 2 to 30 letters, digits, spaces and & ' - only: "${name}"`);
+  if (icon && (icon.length > 16 || /[\x00-\x7f]/.test(icon) || !/^\p{Extended_Pictographic}/u.test(icon) || !/^[\p{Extended_Pictographic}\p{Emoji_Component}‍️]+$/u.test(icon))) {
+    throw new Error(`A flavour's icon is one emoji: "${icon}"`);
+  }
+  // Written like the list's own: a capital first letter, the rest as typed.
+  return { name: name.charAt(0).toUpperCase() + name.slice(1), icon };
+}
+
 /** Check a new product and return it tidied, with its id. */
 export function checkNewChocolate(c) {
   if (!c || typeof c !== 'object') throw new Error('A new product is not an object');
@@ -141,7 +153,7 @@ export function checkNewChocolate(c) {
   return out;
 }
 
-/** Read the report's JSON block from an issue body: { entries, new_shops, new_chocolates }. */
+/** Read the report's JSON block from an issue body: { entries, new_shops, new_chocolates, new_flavours }. */
 export function parseReportAll(body, opts) {
   const blocks = [...String(body || '').matchAll(/```json\s*\n([\s\S]*?)\n```/g)];
   if (!blocks.length) throw new Error('No ```json block in the issue');
@@ -155,11 +167,13 @@ export function parseReportAll(body, opts) {
   if (d.entries.length > 20) throw new Error('Too many entries in one report (20 at most)');
   const shops = Array.isArray(d.new_shops) ? d.new_shops : [];
   const chocs = Array.isArray(d.new_chocolates) ? d.new_chocolates : [];
-  if (shops.length > 5 || chocs.length > 3) throw new Error('5 new shops and 3 new products at most in one report');
+  const flavours = Array.isArray(d.new_flavours) ? d.new_flavours : [];
+  if (shops.length > 5 || chocs.length > 3 || flavours.length > 5) throw new Error('5 new shops, 3 new products and 5 new flavours at most in one report');
   return {
     entries: d.entries.map((e) => checkEntry(e, opts)),
     new_shops: shops.map(checkNewShop),
     new_chocolates: chocs.map(checkNewChocolate),
+    new_flavours: flavours.map(checkNewFlavour),
   };
 }
 
@@ -174,20 +188,34 @@ export function addShopToList(text, shop) {
   return crlf ? out.replace(/\n/g, '\r\n') : out;
 }
 
-/** Add a shop to the editor's shop options in .pages.yml (the list after "label: Shop"). */
-export function addShopToEditor(text, shop) {
+/** Add a value to a select field's options in .pages.yml: the list after "label: <label>". */
+function addEditorOption(text, label, value) {
   const crlf = text.includes('\r\n');
   const lines = text.replace(/\r\n/g, '\n').split('\n');
-  const label = lines.findIndex((l) => /^\s+label: Shop\s*$/.test(l));
-  if (label < 0) throw new Error("Couldn't find the shop list in .pages.yml");
-  let i = lines.findIndex((l, k) => k > label && /^\s+values:\s*$/.test(l));
-  if (i < 0) throw new Error("Couldn't find the shop options in .pages.yml");
+  const at = lines.findIndex((l) => l.trim() === `label: ${label}`);
+  if (at < 0) throw new Error(`Couldn't find the ${label} field in .pages.yml`);
+  let i = lines.findIndex((l, k) => k > at && /^\s+values:\s*$/.test(l));
+  if (i < 0) throw new Error(`Couldn't find the ${label} options in .pages.yml`);
   const indent = lines[i + 1].match(/^(\s*)- /)?.[1];
-  if (!indent) throw new Error("Couldn't read the shop options in .pages.yml");
+  if (!indent) throw new Error(`Couldn't read the ${label} options in .pages.yml`);
   i++;
   while (lines[i]?.startsWith(`${indent}- `)) i++;
-  lines.splice(i, 0, `${indent}- "${shop.name}"`);
+  lines.splice(i, 0, `${indent}- ${JSON.stringify(value)}`);
   const out = lines.join('\n');
+  return crlf ? out.replace(/\n/g, '\r\n') : out;
+}
+
+/** Add a shop to the editor's shop options in .pages.yml. */
+export const addShopToEditor = (text, shop) => addEditorOption(text, 'Shop', shop.name);
+
+/** Add a flavour to the editor's flavour options in .pages.yml. */
+export const addFlavourToEditor = (text, flavour) => addEditorOption(text, 'Flavour', flavour.name);
+
+/** Add a flavour to flavours.yml's text, after the last one. */
+export function addFlavourToList(text, flavour) {
+  const crlf = text.includes('\r\n');
+  const t = text.replace(/\r\n/g, '\n').replace(/\n*$/, '\n');
+  const out = `${t}  - name: ${yamlText(flavour.name)}\n    icon:${flavour.icon ? ` ${flavour.icon}` : ''}\n`;
   return crlf ? out.replace(/\n/g, '\r\n') : out;
 }
 

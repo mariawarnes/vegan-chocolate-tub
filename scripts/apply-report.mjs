@@ -7,8 +7,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { ROOT, CONTENT_DIR, SHOPS_FILE, normaliseChocolate, loadChocolates, loadFlavours } from './lib.mjs';
-import { parseReportAll, applyEntry, addShopToList, addShopToEditor, squash, samePack } from './report.mjs';
+import { ROOT, CONTENT_DIR, SHOPS_FILE, FLAVOURS_FILE, normaliseChocolate, loadChocolates } from './lib.mjs';
+import { parseReportAll, applyEntry, addShopToList, addShopToEditor, addFlavourToList, addFlavourToEditor, squash, samePack } from './report.mjs';
 
 const PAGES_FILE = path.join(ROOT, '.pages.yml');
 const report = parseReportAll(process.env.REPORT_BODY || '');
@@ -36,9 +36,24 @@ for (const e of report.entries) {
   e.shop = known;
 }
 
+// New flavours. One already on the list (ignoring case and punctuation) is used as it is.
+const flavourName = new Map((yaml.load(await read(FLAVOURS_FILE)).flavours || []).map((f) => [squash(f.name), f.name]));
+for (const f of report.new_flavours) {
+  if (flavourName.has(squash(f.name))) {
+    changes.push(`${f.name}: already a flavour, as ${flavourName.get(squash(f.name))}`);
+    continue;
+  }
+  files.set(FLAVOURS_FILE, addFlavourToList(await read(FLAVOURS_FILE), f));
+  files.set(PAGES_FILE, addFlavourToEditor(await read(PAGES_FILE), f));
+  flavourName.set(squash(f.name), f.name);
+  changes.push(`New flavour: ${f.name}${f.icon ? ` ${f.icon}` : ''}`);
+}
+// A product's flavours use the list's spelling.
+for (const c of report.new_chocolates) for (const f of c.flavours) f.flavour = flavourName.get(squash(f.flavour)) || f.flavour;
+
 // New products.
 const existing = await loadChocolates();
-const flavours = (await loadFlavours()).map((f) => f.name);
+const flavours = [...flavourName.values()];
 const q = (v) => yaml.dump(v, { lineWidth: -1 }).trim();
 for (const c of report.new_chocolates) {
   const file = path.join(CONTENT_DIR, `${c.id}.yml`);
@@ -95,6 +110,14 @@ if (files.has(SHOPS_FILE)) {
   const cms = yaml.load(files.get(PAGES_FILE));
   const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
   if (JSON.stringify([...field.options.values].sort()) !== JSON.stringify([...list].sort())) throw new Error("The shop list and the editor's shop options don't match");
+}
+
+// So must the flavour list and the editor's flavour options.
+if (files.has(FLAVOURS_FILE)) {
+  const list = yaml.load(files.get(FLAVOURS_FILE)).flavours.map((f) => f.name);
+  const cms = yaml.load(await read(PAGES_FILE));
+  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields.find((f) => f.name === 'flavour');
+  if (JSON.stringify(field.options.values) !== JSON.stringify(list)) throw new Error("The flavour list and the editor's flavour options don't match");
 }
 
 for (const [file, text] of files) await writeFile(file, text);

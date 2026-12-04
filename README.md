@@ -309,8 +309,10 @@ shop on the site yet". The workflow then adds the shop to `content/shops.yml`
 and to the editor's shop options in `.pages.yml`, and writes the new
 `content/chocolates/<name>.yml` with its shop link, price and stock. It refuses a
 product or shop that's already on the site (names compared without case or
-punctuation), a flavour that's not in `content/flavours.yml`, and a new product
-with no shop. Add a picture, allergens and the rest in the editor afterwards. A
+punctuation) and a new product with no shop. A flavour not on the list can be
+added from the product's flavours with **➕ New flavour…** (a name and,
+optionally, one emoji as its icon): it's added to `content/flavours.yml` and to
+the editor's flavour options, unless it's already there under any spelling. Add a picture, allergens and the rest in the editor afterwards. A
 shop added from Trolley has no website, so add one in the editor for its icon.
 
 The bookmarklet only reads the page you're on and opens the reader page with

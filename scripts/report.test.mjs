@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import yaml from 'js-yaml';
 import { readTrolley } from './stock.mjs';
-import { checkEntry, parseReport, parseReportAll, applyEntry, sameUrl, slugify, checkNewShop, checkNewChocolate, addShopToList, addShopToEditor, samePack } from './report.mjs';
+import { checkEntry, parseReport, parseReportAll, applyEntry, sameUrl, slugify, checkNewShop, checkNewChocolate, addShopToList, addShopToEditor, samePack, checkNewFlavour, addFlavourToList, addFlavourToEditor } from './report.mjs';
 import { readFileSync } from 'node:fs';
 import { normaliseChocolate } from './lib.mjs';
 
@@ -286,4 +286,34 @@ last_seen:
   assert.deepEqual([tl.shop, tl.size, tl.price], ['Tesco', '400g carton', 8]);
   assert.match(t.change, /link updated, for the 400g carton pack/);
   assert.deepEqual(normaliseChocolate(yaml.load(t.text), 'x').sizes, ['200g carton (11 pieces)', '400g carton']);
+});
+
+test('checks a new flavour', () => {
+  assert.deepEqual(checkNewFlavour({ name: ' salted  caramel ', icon: '🧂' }), { name: 'Salted caramel', icon: '🧂' });
+  assert.deepEqual(checkNewFlavour({ name: 'Banana' }), { name: 'Banana', icon: '' });
+  assert.deepEqual(checkNewFlavour({ name: 'Pride', icon: '🏳️‍🌈' }).icon, '🏳️‍🌈');
+  assert.throws(() => checkNewFlavour({ name: 'Mint"' }), /flavour name/);
+  assert.throws(() => checkNewFlavour({ name: 'x' }), /flavour name/);
+  assert.throws(() => checkNewFlavour({ name: 'Mint', icon: 'M' }), /one emoji/);
+  assert.throws(() => checkNewFlavour({ name: 'Mint', icon: '1️⃣' }), /one emoji/);
+});
+
+test('adds a flavour to the flavour list and to the editor, which still match', () => {
+  const list = readFileSync(new URL('../content/flavours.yml', import.meta.url), 'utf8');
+  const pages = readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8');
+  const f = { name: 'Banana', icon: '🍌' };
+  const names = yaml.load(addFlavourToList(list, f)).flavours;
+  assert.deepEqual(names.at(-1), f);
+  const cms = yaml.load(addFlavourToEditor(pages, f));
+  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((x) => x.name === 'flavours').fields.find((x) => x.name === 'flavour');
+  assert.deepEqual(field.options.values, names.map((x) => x.name));
+  // The shop options are left alone.
+  const shopField = (y) => y.content.find((x) => x.name === 'chocolates').fields.find((x) => x.name === 'shops').fields.find((x) => x.name === 'shop').options.values;
+  assert.deepEqual(shopField(cms), shopField(yaml.load(pages)));
+  assert.equal(yaml.load(addFlavourToList(list, { name: 'True' })).flavours.at(-1).name, 'True');
+});
+
+test('reads new flavours from a report', () => {
+  const body = '```json\n' + JSON.stringify({ v: 1, entries: [{ id: 'a-b', shop: 'Tesco', price: '1', seen: '2026-12-04' }], new_flavours: [{ name: 'banana', icon: '🍌' }] }) + '\n```';
+  assert.deepEqual(parseReportAll(body, TODAY).new_flavours, [{ name: 'Banana', icon: '🍌' }]);
 });
