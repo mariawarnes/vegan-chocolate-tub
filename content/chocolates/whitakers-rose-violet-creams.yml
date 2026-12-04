@@ -14,7 +14,9 @@ shops:
     auto_check: true
     price: "5.59"
     was_price: "6.99"
-    price_seen: 2026-12-02
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
   - shop: Grape Tree
     url: https://www.grapetree.co.uk/whitakers-dark-chocolate-violet-fondant-creams-150g
     auto_check: false
