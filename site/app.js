@@ -834,7 +834,7 @@
         const r = st.r || data.stock[s.url];
         const L = LINK[st.kind];
         const share = inStockShare(r);
-        const name = `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)}${NEW_TAB}</a>` : esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}`;
+        const name = `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)}${NEW_TAB}</a>` : esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}${s.unwrapped ? '<br><span class="muted small">Not individually wrapped</span>' : ''}`;
         return `<tr>
           <th scope="row"><span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${name}</span></span></th>
           <td><span class="glyph-inline tone-${L.tone}" aria-hidden="true">${L.glyph}</span>${esc(L.label)}${r?.detail && st.kind !== 'in_stock' ? `<br><span class="muted small">${esc(r.detail)}</span>` : ''}${r?.method ? `<br><span class="muted small">read from ${esc(METHOD[r.method] || r.method)}</span>` : ''}</td>
@@ -1058,7 +1058,7 @@
       if (box.veganOnly && c.vegan !== 'certified') continue;
       if (box.allVegan && nonVegan(c).length) continue;
       if (box.free.length && !box.free.every((k) => freeFrom(c, k, box.traces))) continue;
-      const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !['out_of_stock', 'gone'].includes(l.st.kind));
+      const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !l.s.unwrapped && !['out_of_stock', 'gone'].includes(l.st.kind));
       if (!links.length) continue;
       // Every priced link, cheapest first: "Fewest shops" may use a dearer one
       // at a shop that's already in the box.
@@ -1092,6 +1092,7 @@
     const shops = new Set(box.shops || boxShops());
     const links = c._ev.links.filter((l) => shops.has(l.s.shop));
     if (!links.length) return box.shops ? "it isn't sold at your shops" : 'no shop link yet';
+    if (links.every((l) => l.s.unwrapped)) return "its pieces aren't individually wrapped";
     if (links.every((l) => ['out_of_stock', 'gone'].includes(l.st.kind))) return 'out of stock';
     return 'no price yet';
   }

@@ -360,3 +360,11 @@ test('reads whether a chocolate is online only', () => {
   assert.equal(normaliseChocolate({ name: 'A', online_only: true }, 'a').online_only, true);
   assert.equal(normaliseChocolate({ name: 'A' }, 'a').online_only, false);
 });
+
+test('reads whether a pack is individually wrapped', () => {
+  const s = (wrapped) => normaliseChocolate({ name: 'A', shops: [{ shop: 'X', wrapped }] }, 'a').shops[0].unwrapped;
+  assert.equal(s(false), true);
+  assert.equal(s('no'), true);
+  assert.equal(s(undefined), false);
+  assert.equal(s(true), false);
+});

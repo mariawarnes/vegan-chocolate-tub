@@ -386,7 +386,10 @@ by the piece count of a different pack.
   box link swaps the same way. A chocolate that isn't made any more stays on the site
   with *Discontinued* ticked (`discontinued: true`): it's marked discontinued, listed
   last, never put in a box, and swapped for the nearest match when a post or a box link
-  includes it. One only sold online, not in high street shops, has *Online only*
+  includes it. A pack whose pieces aren't individually wrapped (like Whitakers' 100g
+  boxes) has *Pieces individually wrapped* unticked on its shop link (`wrapped: false`):
+  the popup says so and the box builder leaves that pack out.
+  One only sold online, not in high street shops, has *Online only*
   ticked (`online_only: true`) and is treated the same way. Tick *Shows a whole box or tin* (`box: true`) for a
   post showing a finished box: it also shows under *Boxes people built* at the end of
   the box builder, even when none of its chocolates are on the site. The build warns

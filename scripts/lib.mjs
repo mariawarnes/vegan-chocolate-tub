@@ -102,6 +102,9 @@ export function normaliseChocolate(raw, id) {
         // Stock you saw yourself ("in" or "out"), and the day you saw it.
         stock: oneOf(s.stock, ['in', 'out'], ''),
         stock_seen: fullDate(s.stock_seen),
+        // The pieces in this pack aren't individually wrapped (e.g. a loose box of
+        // creams), so they can't go loose in a selection box.
+        unwrapped: s.wrapped === false || /^(no|false)$/i.test(text(s.wrapped)),
       }))
       .filter((s) => s.shop || s.url)
       // Prices are stored by link; an entry without a link gets its own key.

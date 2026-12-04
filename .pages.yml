@@ -200,6 +200,7 @@ content:
             options:
               values: ["in", "out"]
           - { name: stock_seen, label: Date you saw the stock, description: Needed for the stock to be used. It counts for about a week in season., type: date }
+          - { name: wrapped, label: Pieces individually wrapped, description: "Untick for a pack whose pieces aren't wrapped one by one (e.g. a loose box of creams). The box builder leaves it out, as the pieces can't go loose in a selection box.", type: boolean, default: true }
       - name: online_only
         label: Online only
         description: Tick when it's only sold online (the brand's own shop, specialist sites), not in high street shops. It's marked online only and listed last, and the box builder swaps it for the nearest match.
