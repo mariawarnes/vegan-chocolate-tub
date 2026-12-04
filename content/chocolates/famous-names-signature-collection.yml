@@ -63,6 +63,8 @@ shops:
     auto_check: true
     price: "5.49"
     price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
 last_seen: 2026-12-02
 seen_where: Asda, Ocado, Waitrose and Tesco websites
 barcode: "5055037002737"
