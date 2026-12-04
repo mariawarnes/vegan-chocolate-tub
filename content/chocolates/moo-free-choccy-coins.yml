@@ -19,7 +19,9 @@ shops:
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/moo-free-choccy-coins-49g/9401340
     auto_check: true
     price: "2.75"
-    price_seen: 2026-12-03
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
   - shop: Tesco
     url:
     auto_check: false
