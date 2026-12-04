@@ -28,12 +28,19 @@ shops:
   - shop: M&S
     url: https://www.marksandspencer.com/food/chocolate-liqueurs-selection/p/fdp61231888
     auto_check: false
+  - shop: Ocado
+    url: https://www.ocado.com/products/m-s-chocolate-liqueurs-selection/697319011
+    auto_check: true
+    price: "12.00"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
 last_seen: 2026-12-04
-seen_where: M&S website
+seen_where: M&S and Ocado websites
 allergens: none
 may_contain: [Milk, Tree nuts, Peanuts, Soya]
 notes: >-
   Belgian dark chocolate (52% cocoa) liqueurs made in France, individually wrapped, 4 of each of six flavours.
   Labelled vegetarian, but vegan by ingredients (invert sugar syrup, sugar, cocoa mass, cocoa butter, liqueurs,
-  alcohol, lecithin, vanilla extract). Not suitable for milk, nut, peanut or soya allergies. M&S's website only
-  gives the price and stock for your local store, so it isn't checked automatically.
+  alcohol, lecithin, vanilla extract). Not suitable for milk, nut, peanut or soya allergies. M&S's own website only
+  gives the price and stock for your local store, so that link isn't checked automatically; Ocado's is.
