@@ -87,6 +87,7 @@ content:
     fields:
       - name: name
         label: Name
+        description: The product's name without its weight (e.g. "NOMO Mini Bars Sharing Box", not "… 140g"). Put the weight under Sizes.
         type: string
         required: true
       - name: brand

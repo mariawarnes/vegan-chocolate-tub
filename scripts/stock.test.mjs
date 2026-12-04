@@ -368,3 +368,8 @@ test('reads whether a pack is individually wrapped', () => {
   assert.equal(s(undefined), false);
   assert.equal(s(true), false);
 });
+
+test('no chocolate has its weight in its name (that goes under Sizes)', async () => {
+  const { loadChocolates } = await import('./lib.mjs');
+  for (const c of await loadChocolates()) assert.doesNotMatch(c.name, /\d\s*(g|kg|grams?)\b/i, `${c.id}: "${c.name}"`);
+});
