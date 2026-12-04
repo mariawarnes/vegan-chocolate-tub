@@ -74,6 +74,12 @@
   let data = { chocolates: [], stock: {}, shops: {}, posts: [], social: {} };
   const postsFor = (c) => (data.posts || []).filter((p) => p.product === c.id);
   const pickedFor = (c) => (data.picked_posts || []).filter((p) => p.chocolates.includes(c.id));
+  // Posts newest first, whichever kind: picked posts have a date (a day, a month
+  // or a year), hashtag posts a time. A post with no date goes last.
+  const postWhen = (p) => String(p.created_at || p.date || '');
+  const newestFirst = (xs) => [...xs].sort((a, b) => postWhen(b[0]).localeCompare(postWhen(a[0])));
+  // Set up by the box builder: opens a picked post's chocolates as a box.
+  let buildFromPost = () => {};
   const hashtag = () => `#${data.social?.hashtag || 'VeganSelectionBox'}`;
 
   // State of one shop entry, straight from the latest check results.
@@ -908,7 +914,8 @@
     const ps = postsFor(c);
     const invite = `Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.`;
     if (!picked.length && !ps.length) return `<p class="muted small">No posts yet. ${invite}</p>`;
-    return `<ul class="posts">${picked.map((p) => pickedItem(p, c)).join('')}${ps.slice(0, 8).map((p) => postItem(p)).join('')}</ul>
+    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p, c)]), ...ps.slice(0, 8).map((p) => [p, () => postItem(p)])]);
+    return `<ul class="posts">${items.map(([, html]) => html()).join('')}</ul>
       ${ps.length ? '' : `<p class="muted small">${invite}</p>`}`;
   }
   // A post picked by hand: who, where and when, a note on what's in it, the other
@@ -924,6 +931,7 @@
         <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[sub ? `r/${sub}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
         ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
         ${others.length ? `<p class="muted small">${c ? 'Also on this list' : 'On this site'}: ${others.map((x) => `<a href="#${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}.</p>` : ''}
+        ${p.chocolates.length ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
         <div class="post-actions">
           ${p.embed ? `<button type="button" class="linkish" data-embed="${i}" aria-expanded="false" aria-controls="${id}">Show the post here</button>` : ''}
           <a href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
@@ -971,7 +979,7 @@
         ${facts && (p.shop || p.price) ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
         <p class="post-text">${esc(p.text)}</p>
         ${c ? `<p class="muted small">About <a href="#${esc(c.id)}">${esc(c.name)}</a>.</p>` : ''}
-        ${open && isBoxHash(open) ? `<a class="post-open" href="${esc(open)}" data-box-open="${esc(open)}">Open this box</a>` : ''}
+        ${open && isBoxHash(open) ? `<a class="build-box" href="${esc(open)}" data-box-open="${esc(open)}">Build this box</a>` : ''}
       </li>`;
   }
 
@@ -980,16 +988,19 @@
   function renderSocial() {
     const el = $('#social');
     if (!el) return;
-    const picked = [...(data.picked_posts || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const picked = data.picked_posts || [];
     const tagged = [...(data.posts || [])].sort((a, b) => ms(b.created_at) - ms(a.created_at)).slice(0, 6);
+    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p, null, 'page')]), ...tagged.map((p) => [p, () => postItem(p, true, null, true)])]);
     if (!picked.length && !tagged.length) return;
     el.innerHTML = `<h2 id="social-title">Spotted on social media</h2>
       <p class="social-intro">Posts about the chocolates on this list. Seen one in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>
-      <ul class="posts">${picked.map((p) => pickedItem(p, null, 'page')).join('')}${tagged.map((p) => postItem(p, true, null, true)).join('')}</ul>`;
+      <ul class="posts">${items.map(([, html]) => html()).join('')}</ul>`;
     el.hidden = false;
     el.addEventListener('click', (e) => {
       const show = e.target.closest('[data-embed]');
-      if (show) toggleEmbed(show);
+      if (show) return toggleEmbed(show);
+      const build = e.target.closest('[data-build-box]');
+      if (build) buildFromPost(data.picked_posts[Number(build.dataset.buildBox)]);
     });
   }
 
@@ -1058,8 +1069,8 @@
   // variety, fewestShops, onlyFlavours: the "Fill the box for" options on the last step.
   const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, free: [], traces: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
-  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
-  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, hidePrices: false })); } catch { /* no storage */ } };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, source: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, source: null, hidePrices: false })); } catch { /* no storage */ } };
   let lastPlan = null;
   let lastTotals = null;
   const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
@@ -1095,6 +1106,45 @@
     return { priced, unpriced };
   }
 
+  // Why a chocolate can't go in the box right now, in a few words.
+  function whyNotInBox(c) {
+    if (!c) return 'no longer on the site';
+    if (box.noAlcohol && c.contains_alcohol !== 'no') return 'it has alcohol, which you left out';
+    if (box.veganOnly && c.vegan !== 'certified') return "it isn't labelled vegan";
+    if (box.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
+    const has = box.free.filter((k) => !freeFrom(c, k, box.traces));
+    if (has.length) return `it has ${box.traces ? 'or may have ' : ''}${allergenText(has).toLowerCase()}`;
+    const shops = new Set(box.shops || boxShops());
+    const links = c._ev.links.filter((l) => shops.has(l.s.shop));
+    if (!links.length) return box.shops ? "it isn't sold at your shops" : 'no shop link yet';
+    if (links.every((l) => ['out_of_stock', 'gone'].includes(l.st.kind))) return 'out of stock';
+    return 'no price yet';
+  }
+  // The available chocolate most like this one: the same flavours most of all,
+  // then the same brand, alcohol or not, and a similar pack size and price.
+  function nearestMatch(c, pool) {
+    const mine = new Set(flavourStack(c).keys());
+    const pieces = piecesOf(c);
+    const prices = c.shops.map((s) => linkPrice(s, c)?.amount).filter((n) => n > 0);
+    const price = prices.length ? Math.min(...prices) : null;
+    const near = (a, b) => (a && b ? -Math.abs(Math.log(a / b)) : -0.7);
+    let best = null;
+    let bestScore = -Infinity;
+    for (const x of pool) {
+      const theirs = new Set(x.tags.keys());
+      const shared = [...mine].filter((k) => theirs.has(k)).length;
+      // A match must share a flavour, unless this one has none recorded.
+      if (mine.size && !shared) continue;
+      const score = (shared / (new Set([...mine, ...theirs]).size || 1)) * 10
+        + (x.c.brand && x.c.brand === c.brand ? 2 : 0)
+        + ((x.c.contains_alcohol === 'no') === (c.contains_alcohol === 'no') ? 1.5 : 0)
+        + (x.c.vegan === c.vegan ? 0.5 : 0)
+        + near(x.pieces, pieces) + near(x.price, price);
+      if (score > bestScore) { bestScore = score; best = x; }
+    }
+    return best;
+  }
+
   // The "Fill the box for" options that apply right now. One goal (most for the money,
   // or most variety), plus fewest shops and only selected flavours. An option that
   // can't do anything is off: only selected flavours needs flavours picked, fewest
@@ -1117,16 +1167,30 @@
   function planBox(qty = box.qty, bare = false) {
     const { priced, unpriced } = boxCandidates();
     // A saved or shared box: exactly those chocolates, at today's prices.
+    // One that isn't available is swapped for the nearest match that is.
     if (box.fixed) {
       const picks = [];
       const missing = [];
+      const swaps = [];
+      const out = [];
       for (const [id, count] of Object.entries(box.fixed)) {
         const x = priced.find((p) => p.c.id === id);
-        if (x) picks.push({ ...x, count });
-        else missing.push(data.chocolates.find((c) => c.id === id)?.name || 'A chocolate no longer on the site');
+        if (x) picks.push({ ...x, count, fixedId: id });
+        else out.push([id, count]);
+      }
+      for (const [id, count] of out) {
+        const c = data.chocolates.find((y) => y.id === id);
+        const why = whyNotInBox(c);
+        const taken = new Set([...Object.keys(box.fixed), ...picks.map((x) => x.c.id)]);
+        const alt = c && nearestMatch(c, priced.filter((x) => !taken.has(x.c.id)));
+        if (alt) {
+          const swap = { from: c, to: alt.c, why };
+          picks.push({ ...alt, count, fixedId: id, swap });
+          swaps.push(swap);
+        } else missing.push({ name: c?.name || 'A chocolate no longer on the site', why });
       }
       const left = box.budget - picks.reduce((n, x) => n + x.price * x.count, 0);
-      return (lastPlan = { picks, left, extras: [], pushedOut: [], missing, fixed: true, pricedCount: priced.length });
+      return (lastPlan = { picks, left, extras: [], pushedOut: [], missing, swaps, fixed: true, pricedCount: priced.length });
     }
     const o = boxModes();
     const wanted = new Set(box.flavours);
@@ -1522,10 +1586,13 @@
     const byShop = new Map();
     for (const x of picks) { if (!byShop.has(x.s.shop)) byShop.set(x.s.shop, []); byShop.get(x.s.shop).push(x); }
 
-    const missingNote = plan.missing.length ? `<p class="box-note">Not available at these shops right now, so left out: ${plan.missing.map(esc).join(', ')}.</p>` : '';
+    const missingNote = plan.missing.length ? `<p class="box-note">Not available right now, with nothing close enough to swap in, so left out: ${plan.missing.map((m) => `${esc(m.name)} (${esc(m.why)})`).join(', ')}.</p>` : '';
+    const swapNote = plan.swaps?.length ? `<div class="box-swaps" role="note"><b>${plan.swaps.length === 1 ? "One chocolate isn't" : `${plan.swaps.length} chocolates aren't`} available right now, so ${plan.swaps.length === 1 ? "it's" : "they're"} swapped for the nearest match:</b>
+        <ul>${plan.swaps.map((s) => `<li><s>${esc(s.from.name)}</s> <span class="muted">(${esc(s.why)})</span> <span aria-hidden="true">→</span><span class="sr-only">swapped for</span> <b>${esc(s.to.name)}</b></li>`).join('')}</ul></div>` : '';
+    const fromPost = box.source ? `<p class="box-saved-note">The box from ${esc(box.source.author ? `${box.source.author}'s ` : 'a ')}${esc(box.source.network)} post, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : '';
     if (!picks.length && plan.fixed) {
       return `<h3>None of this box is available right now</h3>
-        <p>None of its chocolates has a price at the shops it was built with, or they're out of stock there. Start again to build a new one.</p>${missingNote}`;
+        <p>None of its chocolates, or anything close to them, has a price at these shops, or they're out of stock there. Start again to build a new one.</p>${missingNote}`;
     }
     if (!picks.length) {
       return `<h3>Nothing fits yet</h3>
@@ -1535,7 +1602,8 @@
     }
     const tile = (label, value, sub, cls = '') => `<div class="tile ${cls}"><span class="tile-label">${label}</span><span class="tile-value">${value}</span><span class="tile-sub">${sub}</span></div>`;
     lastTotals = { total, pieces: unknownPieces ? 0 : pieces, flavours: flavours.map((g) => ({ name: g, pieces: stacked.get(g).pieces })) };
-    return `${box.hidePrices ? `<p class="box-saved-note">A box shared with you, with prices hidden. <button type="button" class="linkish" data-box-show-prices="1">Show prices</button></p>` : plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : ''}
+    return `${box.hidePrices ? `<p class="box-saved-note">A box shared with you, with prices hidden. <button type="button" class="linkish" data-box-show-prices="1">Show prices</button></p>` : fromPost || (plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : '')}
+      ${swapNote}
       ${missingNote}
       ${boxModePanel()}
       <div class="tiles box-tiles">
@@ -1555,9 +1623,10 @@
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
           <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted pv">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
-          <ul>${xs.map((x) => `<li>
+          <ul>${xs.map((x) => `<li${x.swap ? ' class="swapped"' : ''}>
             <div class="box-item">
               <span><button type="button" class="linkish" data-open="${esc(x.c.id)}" aria-haspopup="dialog">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
+              ${x.swap ? `<span class="swap-tag">Swapped in for ${esc(x.swap.from.name)} (${esc(x.swap.why)})</span>` : ''}
               <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}</span>
               ${nonVegan(x.c).length ? `<span class="nv-text">${WARN}Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : `<span class="pv"> · price from ${esc(ago(x.lp.at))}</span>`}</span>
             </div>
@@ -1833,9 +1902,10 @@
   function boxGallery() {
     const boxes = data.boxes || [];
     const picked = (data.picked_posts || []).filter((p) => p.box);
+    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p, null, 'box')]), ...boxes.map((p) => [p, () => postItem(p, false, p.box_hash)])]);
     return `<section class="box-gallery" aria-labelledby="box-gallery-title">
         <h3 id="box-gallery-title">Boxes people built</h3>
-        ${boxes.length || picked.length ? `<ul class="posts">${picked.map((p) => pickedItem(p, null, 'box')).join('')}${boxes.map((p) => postItem(p, false, p.box_hash)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
+        ${items.length ? `<ul class="posts">${items.map(([, html]) => html()).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
       </section>`;
   }
 
@@ -1894,12 +1964,26 @@
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
     box.free = (box.free || []).filter((k) => ALLERGEN_KEYS().includes(k));
-    const open = () => { box.step = 0; box.qty = {}; box.fixed = null; box.hidePrices = false; renderBox(); if (!dlg.open) dlg.showModal(); };
+    const open = () => { box.step = 0; box.qty = {}; box.fixed = null; box.source = null; box.hidePrices = false; renderBox(); if (!dlg.open) dlg.showModal(); };
+    // A post's chocolates as a box, one of each, at any shop. Your allergy and
+    // alcohol choices still apply, so anything they rule out is swapped too. The
+    // budget goes up to fit the box if it has to.
+    buildFromPost = (p) => {
+      if (!p?.chocolates?.length) return;
+      Object.assign(box, { fixed: Object.fromEntries(p.chocolates.map((id) => [id, 1])), source: { network: p.network, author: p.author }, shops: null, step: 3, qty: {}, hidePrices: false });
+      const total = planBox().picks.reduce((n, x) => n + x.price * x.count, 0);
+      if (total > box.budget) box.budget = Math.ceil(total / 5) * 5;
+      shownStep = null;
+      shareOpen = false;
+      if (!dlg.open) dlg.showModal();
+      renderBox();
+      dlg.scrollTop = 0;
+    };
     // A box link (shared, saved or bookmarked) opens straight on that box.
     const openLink = (hash) => {
       const saved = readBoxHash(hash);
       if (!saved) return open();
-      Object.assign(box, saved, { step: 3, qty: {} });
+      Object.assign(box, saved, { step: 3, qty: {}, source: null });
       shownStep = null;
       if (!dlg.open) dlg.showModal();
       renderBox();
@@ -1915,6 +1999,7 @@
       const t = e.target.closest('button');
       if (!t) return;
       if (t.dataset.embed != null) return toggleEmbed(t);
+      if (t.dataset.buildBox != null) return buildFromPost(data.picked_posts[Number(t.dataset.buildBox)]);
       const d = t.dataset;
       if (d.boxShop) {
         const set = new Set(box.shops || boxShops());
@@ -1924,9 +2009,9 @@
       else if (d.boxBudget) box.budget = Number(d.boxBudget);
       else if (d.boxInc || d.boxDec) {
         const id = d.boxInc || d.boxDec;
-        const cur = lastPlan?.picks.find((x) => x.c.id === id)?.count || 1;
-        const n = Math.max(1, cur + (d.boxInc ? 1 : -1));
-        if (box.fixed) box.fixed[id] = n;
+        const pick = lastPlan?.picks.find((x) => x.c.id === id);
+        const n = Math.max(1, (pick?.count || 1) + (d.boxInc ? 1 : -1));
+        if (box.fixed) box.fixed[pick?.fixedId || id] = n;
         else box.qty[id] = n; // kept even at 1, so the box doesn't top it up again
       }
       else if (d.boxFlavour) {
@@ -1954,6 +2039,7 @@
       if (box.fixed && box.step < 3) {
         box.qty = box.step === 0 ? {} : Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
         box.fixed = null;
+        box.source = null;
         box.hidePrices = false;
       }
       saveBox();
@@ -1983,6 +2069,7 @@
         if (box.fixed) {
           box.qty = Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
           box.fixed = null;
+          box.source = null;
           box.hidePrices = false;
         }
       } else if (id === 'box-share-prices') {
@@ -2148,7 +2235,9 @@
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) return dlg.close();
       const show = e.target.closest('[data-embed]');
-      if (show) toggleEmbed(show);
+      if (show) return toggleEmbed(show);
+      const build = e.target.closest('[data-build-box]');
+      if (build) { dlg.close(); buildFromPost(data.picked_posts[Number(build.dataset.buildBox)]); }
     });
     dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
     addEventListener('hashchange', () => { if (location.hash.length > 1 && !isBoxHash()) openDetail(decodeURIComponent(location.hash.slice(1))); });

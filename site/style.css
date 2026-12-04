@@ -541,3 +541,13 @@ dialog .post-img { max-width: 340px; }
 .post-img-none.net-mastodon { --net: #563acc; }
 .post-img-none.net-instagram { --net: #b02a6b; }
 .post-img-none.net-youtube { --net: #c00; }
+
+/* "Build this box" on a post, and the swaps it can make */
+.build-box { display: inline-block; margin: 2px 0 8px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--gold, #e3b04b); color: #2a1a08; font: inherit; font-weight: 800; font-size: .92rem; text-decoration: none; cursor: pointer; }
+.build-box:hover { filter: brightness(1.06); }
+.posts a.build-box, .panel a.build-box { color: #2a1a08; }
+.box-swaps { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
+.box-swaps ul { margin: 6px 0 0; padding-left: 18px; }
+.box-swaps li { margin: 2px 0; }
+.box-shop li.swapped { background: var(--warn-bg); border-radius: 8px; box-shadow: inset 3px 0 0 var(--warn-ink); }
+.swap-tag { display: block; font-size: .82rem; font-weight: 700; color: var(--warn-ink); }
