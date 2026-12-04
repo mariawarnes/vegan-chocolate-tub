@@ -645,7 +645,7 @@
       c.vegan === 'check' ? `<span class="flag" title="${VEGAN.check.label}" role="img" aria-label="${VEGAN.check.label}">❓</span>` : '',
     ].join('');
     const price = p.best
-      ? `<span class="mini-price">${p.varies ? '<small>from</small> ' : ''}<b>${money(p.best.amount, p.best.currency)}</b>${p.best.was && p.best.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(p.best.was)}</s>` : ''}</span>`
+      ? `<span class="mini-price"${c.discontinued ? ` title="Its last price, ${esc(fmtDate(p.best.at))}"` : ''}>${c.discontinued ? '<small>was</small> ' : p.varies ? '<small>from</small> ' : ''}<b>${money(p.best.amount, p.best.currency)}</b>${p.best.was && p.best.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(p.best.was)}</s>` : ''}</span>`
       : '';
     const stack = [...flavourStack(c).values()];
     const flav = stack.length

@@ -14,6 +14,8 @@ shops:
   - shop: Holland & Barrett
     url:
     auto_check: true
+    price: "5.50"
+    price_seen: 2021-12-07
   - shop: Asda
     url: https://www.asda.com/groceries/product/dark-chocolate/truffles-dark-chocolate/7243377
     auto_check: true
@@ -21,6 +23,6 @@ last_seen:
 seen_where:
 barcode: "5060507100547"
 notes: >-
-  Discontinued. Was £5.50 for a 144g box at Holland & Barrett, alongside Doisy & Dam Salted Caramel Truffles at the
-  same price. Boots have also stocked these. Asda listed them as "Doisy & Dam Truffles Dark Chocolate" at £5, but
-  unavailable, on 3 Dec 2026 (the price isn't entered as a sighting for that reason).
+  Discontinued. Sold at Holland & Barrett alongside Doisy & Dam Salted Caramel Truffles, both £5.50 for a 144g box
+  in December 2021. Boots have also stocked these. Asda listed them as "Doisy & Dam Truffles Dark Chocolate" at £5,
+  but unavailable, on 3 Dec 2026 (the price isn't entered as a sighting for that reason).

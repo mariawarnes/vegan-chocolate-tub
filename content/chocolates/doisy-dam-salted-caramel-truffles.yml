@@ -14,8 +14,10 @@ shops:
   - shop: Holland & Barrett
     url:
     auto_check: false
+    price: "5.50"
+    price_seen: 2021-12-07
 last_seen:
 seen_where:
 notes: >-
-  Discontinued. Was £5.50 for a 144g box at Holland & Barrett, alongside Doisy & Dam Dark Chocolate Truffles at the
-  same price.
+  Discontinued. Sold at Holland & Barrett alongside Doisy & Dam Dark Chocolate Truffles, both £5.50 for a 144g box
+  in December 2021.
