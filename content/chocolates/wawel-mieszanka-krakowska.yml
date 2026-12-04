@@ -4,6 +4,7 @@ vegan: accidentally
 contains_alcohol: "no"
 sizes:
   - 245g bag
+  - 280g
 pieces_per_pack: 16
 flavours:
   - flavour: Pineapple
@@ -18,8 +19,18 @@ shops:
   - shop: Asda
     url: https://www.asda.com/groceries/product/eastern-european-snacks-drinks/wawel-michalki-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g/7527916
     auto_check: true
+    size: 245g bag
+    pieces: 16
     price: "2.74"
     price_seen: 2026-12-02
+  - shop: Tesco
+    url: https://www.tesco.com/shop/en-GB/products/262288033?srsltid=AY6E962jY3-LMzHFx6KIrrLaShOumIw7y2MwoVS713H5Mql0lm5XqJND
+    auto_check: true
+    size: 280g
+    price: "2.20"
+    price_seen: 2026-12-04
+    stock: out
+    stock_seen: 2026-12-04
 last_seen: 2026-12-02
 seen_where: Asda website
 notes: Check the label. Some versions are coated in milk chocolate, so make sure you get one coated in dark chocolate.
