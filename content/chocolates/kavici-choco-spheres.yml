@@ -1,0 +1,32 @@
+name: Kavici Choco Spheres
+brand: Kavici
+vegan: accidentally
+contains_alcohol: "no"
+discontinued: true
+sizes:
+  - 6-piece pack
+  - 16-piece pack
+pieces_per_pack:
+flavours:
+  - flavour: Nut
+    detail: Chocolate nut sphere, like Ferrero Rocher
+    qty:
+shops:
+  - shop: Poundstretcher
+    url:
+    auto_check: false
+    size: 6-piece pack
+    pieces: 6
+  - shop: Poundstretcher
+    url:
+    auto_check: false
+    size: 16-piece pack
+    pieces: 16
+last_seen: 2018-03
+seen_where: Poundstretcher
+allergens: [Tree nuts, Peanuts, Soya, Gluten]
+notes: >-
+  A Ferrero Rocher-style chocolate, no longer sold. Poundstretcher had it at £1 for 6 pieces and £2.99 for 16
+  pieces, last seen in March 2018 (the month only, so the prices aren't entered as sightings). Not labelled vegan,
+  but vegan by ingredients: sugar, cocoa powder, cocoa mass, cocoa butter substitute, nut, wheat flour, salt,
+  peanuts, soya, wheat and gluten.
