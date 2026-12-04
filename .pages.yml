@@ -198,6 +198,11 @@ content:
             options:
               values: ["in", "out"]
           - { name: stock_seen, label: Date you saw the stock, description: Needed for the stock to be used. It counts for about a week in season., type: date }
+      - name: online_only
+        label: Online only
+        description: Tick when it's only sold online (the brand's own shop, specialist sites), not in high street shops. It's marked online only and listed last, and the box builder swaps it for the nearest match.
+        type: boolean
+        default: false
       - name: discontinued
         label: Discontinued
         description: Tick when it's no longer made. It stays on the site, marked discontinued and listed last, and the box builder swaps it for the nearest match.

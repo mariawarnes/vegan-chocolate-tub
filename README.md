@@ -378,12 +378,16 @@ by the piece count of a different pack.
   **Build this box** opens the box builder on the post's chocolates, one of each, at
   any shop, raising the budget to fit if needed. Any that aren't available right now
   (out of stock, no price, or ruled out by the allergy or alcohol choices) are
-  highlighted and swapped for the nearest match: one sharing the most flavours, then
-  the same brand, alcohol or not, and a similar pack size and price. A saved or shared
+  highlighted and swapped for the nearest match: one with its flavours (best of all a
+  mixed box with that very flavour in it, like Monty Bojangles' Vegan Truffle Selection
+  for Cocoberry Blush), then the same brand, the same kind (truffles for truffles),
+  alcohol or not, and a similar pack size and price. Two from one brand can share one
+  swap. A saved or shared
   box link swaps the same way. A chocolate that isn't made any more stays on the site
   with *Discontinued* ticked (`discontinued: true`): it's marked discontinued, listed
   last, never put in a box, and swapped for the nearest match when a post or a box link
-  includes it. Tick *Shows a whole box or tin* (`box: true`) for a
+  includes it. One only sold online, not in high street shops, has *Online only*
+  ticked (`online_only: true`) and is treated the same way. Tick *Shows a whole box or tin* (`box: true`) for a
   post showing a finished box: it also shows under *Boxes people built* at the end of
   the box builder, even when none of its chocolates are on the site. The build warns
   about a chocolate name that doesn't exist and a post linked to no chocolate and not

@@ -355,3 +355,8 @@ test('reads whether a chocolate is discontinued', () => {
   assert.equal(normaliseChocolate({ name: 'A', discontinued: 'yes' }, 'a').discontinued, true);
   assert.equal(normaliseChocolate({ name: 'A' }, 'a').discontinued, false);
 });
+
+test('reads whether a chocolate is online only', () => {
+  assert.equal(normaliseChocolate({ name: 'A', online_only: true }, 'a').online_only, true);
+  assert.equal(normaliseChocolate({ name: 'A' }, 'a').online_only, false);
+});

@@ -108,6 +108,9 @@ export function normaliseChocolate(raw, id) {
       .map((s, i) => ({ ...s, key: s.url || `${id}#${i}` })),
     // No longer made: shown as discontinued, never put in a box.
     discontinued: raw.discontinued === true || /^(yes|true)$/i.test(text(raw.discontinued)),
+    // Only sold online (a brand's own shop, specialist sites), not in high street
+    // shops: shown as online only, never put in a box.
+    online_only: raw.online_only === true || /^(yes|true)$/i.test(text(raw.online_only)),
     last_seen: seenDate(raw.last_seen),
     seen_where: text(raw.seen_where),
     notes: text(raw.notes),

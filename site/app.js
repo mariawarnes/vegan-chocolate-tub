@@ -116,7 +116,8 @@
     seen:     { label: 'Seen in a shop',  short: 'Seen',     rank: 1, tone: 'seen' },
     out:      { label: 'Out of stock online', short: 'Out of stock', rank: 2, tone: 'bad' },
     no_data:  { label: 'No current data', short: 'No data',  rank: 3, tone: 'none' },
-    discontinued: { label: 'Discontinued: no longer made', short: 'Discontinued', rank: 4, tone: 'gone' },
+    online: { label: 'Online only: not sold in high street shops', short: 'Online only', rank: 4, tone: 'gone' },
+    discontinued: { label: 'Discontinued: no longer made', short: 'Discontinued', rank: 5, tone: 'gone' },
   };
 
   // The latest dated sighting: the "last seen" date typed in the editor, or a price
@@ -164,10 +165,11 @@
     const seen = sighting(c);
     const seenRecent = !!seen && /^\d{4}-\d{2}-\d{2}$/.test(seen.at) && now - ms(seen.at) < SEEN_FOR;
 
-    const status = c.discontinued ? 'discontinued' : inStock.length ? 'in_stock' : seenRecent ? 'seen' : out.length ? 'out' : 'no_data';
+    const status = c.discontinued ? 'discontinued' : c.online_only ? 'online' : inStock.length ? 'in_stock' : seenRecent ? 'seen' : out.length ? 'out' : 'no_data';
     const names = (ls) => unique(ls.map((l) => l.s.shop)).join(', ');
     let detail;
     if (status === 'discontinued') detail = `No longer made${seen ? ` · last seen ${seenText(seen.at)}` : ''}`;
+    else if (status === 'online') detail = 'Sold online, not in high street shops';
     else if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
     else if (status === 'seen') detail = `${seen.how} ${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
     else if (status === 'out') detail = `${out.length} of ${plural(tracked.length, 'tracked link')} · ${lastInStock ? `last in stock ${fmtDate(lastInStock)}` : `not in stock since checks began${firstTracked ? ` ${fmtDate(firstTracked)}` : ''}`}`;
@@ -1051,7 +1053,7 @@
     const priced = [];
     const unpriced = [];
     for (const c of data.chocolates) {
-      if (c.discontinued) continue;
+      if (c.discontinued || c.online_only) continue;
       if (box.noAlcohol && c.contains_alcohol !== 'no') continue;
       if (box.veganOnly && c.vegan !== 'certified') continue;
       if (box.allVegan && nonVegan(c).length) continue;
@@ -1081,6 +1083,7 @@
   function whyNotInBox(c) {
     if (!c) return 'no longer on the site';
     if (c.discontinued) return 'discontinued';
+    if (c.online_only) return 'online only, not in high street shops';
     if (box.noAlcohol && c.contains_alcohol !== 'no') return 'it has alcohol, which you left out';
     if (box.veganOnly && c.vegan !== 'certified') return "it isn't labelled vegan";
     if (box.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
@@ -1092,10 +1095,18 @@
     if (links.every((l) => ['out_of_stock', 'gone'].includes(l.st.kind))) return 'out of stock';
     return 'no price yet';
   }
-  // The available chocolate most like this one: the same flavours most of all,
-  // then the same brand, alcohol or not, and a similar pack size and price.
+  // The available chocolate most like this one. Most of all, one that has its
+  // flavours (a selection that includes it counts, with a little off for each
+  // other flavour), and better still the very same one inside a mixed box (a
+  // flavour named like it, e.g. "Cocoberry Blush"). Then the same brand, the same
+  // kind of chocolate (truffles for truffles), alcohol or not, and a similar pack
+  // size and price.
+  const KINDS = ['truffle', 'cream', 'coin', 'praline', 'liqueur', 'gianduiott', 'thin', 'crisp', 'bar', 'bauble', 'caramel'];
+  const kindsOf = (c) => new Set(KINDS.filter((w) => c.name.toLowerCase().includes(w)));
   function nearestMatch(c, pool) {
     const mine = new Set(flavourStack(c).keys());
+    const myKinds = kindsOf(c);
+    const myWords = [c.name, ...c.flavours.map((f) => f.detail)].join(' ').toLowerCase();
     const pieces = piecesOf(c);
     const prices = c.shops.map((s) => linkPrice(s, c)?.amount).filter((n) => n > 0);
     const price = prices.length ? Math.min(...prices) : null;
@@ -1107,8 +1118,12 @@
       const shared = [...mine].filter((k) => theirs.has(k)).length;
       // A match must share a flavour, unless this one has none recorded.
       if (mine.size && !shared) continue;
-      const score = (shared / (new Set([...mine, ...theirs]).size || 1)) * 10
-        + (x.c.brand && x.c.brand === c.brand ? 2 : 0)
+      const same = x.c.flavours.some((f) => f.detail && f.detail.length > 3 && myWords.includes(f.detail.toLowerCase()));
+      const score = (mine.size ? (shared / mine.size) * 8 : 0)
+        - (theirs.size - shared) * 0.5
+        + (same ? 5 : 0)
+        + (x.c.brand && x.c.brand === c.brand ? 3 : 0)
+        + ([...kindsOf(x.c)].some((k) => myKinds.has(k)) ? 2 : 0)
         + ((x.c.contains_alcohol === 'no') === (c.contains_alcohol === 'no') ? 1.5 : 0)
         + (x.c.vegan === c.vegan ? 0.5 : 0)
         + near(x.pieces, pieces) + near(x.price, price);
@@ -1153,12 +1168,19 @@
       for (const [id, count] of out) {
         const c = data.chocolates.find((y) => y.id === id);
         const why = whyNotInBox(c);
-        const taken = new Set([...Object.keys(box.fixed), ...picks.map((x) => x.c.id)]);
-        const alt = c && nearestMatch(c, priced.filter((x) => !taken.has(x.c.id)));
+        // Not one the box already has as itself. One already swapped in for
+        // another chocolate of the same brand can stand in for this one too.
+        const own = new Set([...Object.keys(box.fixed), ...picks.filter((x) => !x.swaps).map((x) => x.c.id)]);
+        const shared = (x) => picks.find((y) => y.swaps && y.c.id === x.c.id);
+        let alt = c && nearestMatch(c, priced.filter((x) => !own.has(x.c.id)));
+        if (alt && shared(alt) && !shared(alt).swaps.every((s) => s.from.brand && s.from.brand === c.brand)) {
+          alt = nearestMatch(c, priced.filter((x) => !own.has(x.c.id) && !shared(x)));
+        }
         if (alt) {
           const swap = { from: c, to: alt.c, why };
-          picks.push({ ...alt, count, fixedId: id, swap });
           swaps.push(swap);
+          if (shared(alt)) shared(alt).swaps.push(swap);
+          else picks.push({ ...alt, count, fixedId: id, swaps: [swap] });
         } else missing.push({ name: c?.name || 'A chocolate no longer on the site', why });
       }
       const left = box.budget - picks.reduce((n, x) => n + x.price * x.count, 0);
@@ -1595,10 +1617,10 @@
       <h3>Shopping list</h3>
       ${[...byShop.entries()].map(([shop, xs]) => `<section class="box-shop">
           <header>${shopIcon(shop, null, 'small')}<b>${esc(shop)}</b><span class="muted pv">${money(xs.reduce((n, x) => n + x.price * x.count, 0))}</span></header>
-          <ul>${xs.map((x) => `<li${x.swap ? ' class="swapped"' : ''}>
+          <ul>${xs.map((x) => `<li${x.swaps ? ' class="swapped"' : ''}>
             <div class="box-item">
               <span><button type="button" class="linkish" data-open="${esc(x.c.id)}" aria-haspopup="dialog">${esc(x.c.name)}</button>${x.s.size ? ` <span class="muted">${esc(x.s.size)}</span>` : ''}</span>
-              ${x.swap ? `<span class="swap-tag">Swapped in for ${esc(x.swap.from.name)} (${esc(x.swap.why)})</span>` : ''}
+              ${x.swaps ? `<span class="swap-tag">Swapped in for ${x.swaps.map((s) => `${esc(s.from.name)} (${esc(s.why)})`).join(' and ')}</span>` : ''}
               <span class="small muted">${x.pieces ? `${x.pieces} pieces a pack` : 'pieces unknown'}${x.c.flavours.length ? ` · ${esc(stackText(x.c))}` : ''}</span>
               ${nonVegan(x.c).length ? `<span class="nv-text">${WARN}Not vegan: ${esc(nonVeganText(x.c))}</span>` : ''}<span class="small muted">${['warn', 'bad'].includes(LINK[x.kind].tone) ? ` · ${esc(LINK[x.kind].label.toLowerCase())}` : ''}${x.lp.fresh ? '' : `<span class="pv"> · price from ${esc(ago(x.lp.at))}</span>`}</span>
             </div>
@@ -2075,10 +2097,11 @@
     history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`);
   }
 
+  const lastRank = (c) => (c.discontinued ? 2 : c.online_only ? 1 : 0);
   function render() {
     const key = focusKey(document.activeElement);
     const { textMatch, fuzzyUsed } = runSearch();
-    const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort((a, b) => (a.discontinued ? 1 : 0) - (b.discontinued ? 1 : 0) || SORTS[state.sort](a, b));
+    const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort((a, b) => lastRank(a) - lastRank(b) || SORTS[state.sort](a, b));
 
     renderFacets(textMatch);
 
