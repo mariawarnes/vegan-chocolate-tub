@@ -444,10 +444,9 @@ tr.nv-row td { background: #fde8e4; }
 .post-facts { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .post-text { margin: 6px 0 0; font-size: .9rem; color: var(--ink-soft); overflow-wrap: anywhere; white-space: pre-line; }
 
-/* Sharing a box, at the end of the box builder: one button that opens the options */
+/* Sharing a box, at the end of the box builder: always open */
 .box-share { margin-top: 18px; display: grid; gap: 10px; justify-items: start; }
 .box-share-menu { justify-self: stretch; display: grid; grid-template-columns: minmax(140px, 190px) 1fr; gap: 16px; align-items: start; padding: 14px; border-radius: 12px; background: #fff; border: 2px solid var(--gold); }
-.box-share-menu[hidden] { display: none; }
 .box-share-options { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .box-share-options p { margin: 0; }
 .box-share-option { display: grid; gap: 4px; justify-items: start; padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px dashed var(--line); }

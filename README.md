@@ -339,8 +339,8 @@ by the piece count of a different pack.
   prices are shown with the post but not used as the product's price. Posts that don't
   match a chocolate are listed in the run's summary page, so you can add the product.
   A finished box has its own short link (`/#box=wutoiyqp2-b20`, also shown in the address bar) that opens
-  the same chocolates again with the latest prices. Under the box, one **Share this box**
-  button opens the options, beside a preview of the image (1080 × 1350):
+  the same chocolates again with the latest prices. Under the box, the **Share this box**
+  section is always open, with a preview of the image (1080 × 1350) beside the options:
   **Share image and post** hands the image plus a ready-made post (what's in the box,
   the total, the hashtag and the link) to the device's share sheet; where there isn't
   one that takes images, it downloads the image and copies the post. Then **Copy link**,

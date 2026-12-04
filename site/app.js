@@ -1662,7 +1662,7 @@
     return text(n);
   }
 
-  // The image they would share, drawn after each render while the share menu is open.
+  // The image they would share, drawn after each render of a finished box.
   const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   let preview = { key: '', url: '', blob: null };
   let previewJob = 0;
@@ -1685,14 +1685,13 @@
     if (img) { img.src = preview.url; img.closest('.box-preview')?.classList.remove('loading'); }
   }
 
-  // One "Share this box" button that opens the ways to share it: the image with a
-  // ready-made post (words, hashtag and link), the link, or the shopping list.
-  let shareOpen = false;
+  // The ways to share a box, always shown under it: the image with a ready-made
+  // post (words, hashtag and link), the link, or the shopping list.
   function boxShareMenu(plan) {
     const ready = preview.key === previewKey(plan);
-    return `<section class="box-share" aria-label="Share this box">
-        <button type="button" class="btn box-share-toggle" data-box-share-open="1" aria-expanded="${shareOpen}" aria-controls="box-share-menu">Share this box <span aria-hidden="true">${shareOpen ? '▴' : '▾'}</span></button>
-        <div id="box-share-menu" class="box-share-menu" ${shareOpen ? '' : 'hidden'}>${shareOpen ? `
+    return `<section class="box-share" aria-labelledby="box-share-title">
+        <h3 id="box-share-title">Share this box</h3>
+        <div id="box-share-menu" class="box-share-menu">
           <figure class="box-preview ${ready ? '' : 'loading'}">
             <img id="box-preview" width="1080" height="1350" src="${ready ? preview.url : BLANK_IMG}" alt="${esc(previewAlt(plan, lastTotals))}">
           </figure>
@@ -1706,7 +1705,7 @@
             <button type="button" class="btn ghost" data-box-share="copy-list">Copy shopping list</button>
             <button type="button" class="btn ghost" data-box-share="download-list">Download shopping list</button>
             <p class="small" id="box-share-status" role="status"></p>
-          </div>` : ''}
+          </div>
         </div>
       </section>`;
   }
@@ -1908,7 +1907,6 @@
   function renderBox() {
     const key = focusKey(document.activeElement);
     const moved = shownStep !== box.step;
-    if (moved) shareOpen = false;
     shownStep = box.step;
     $('#box-content').innerHTML = `
       <div class="detail-foil" style="--foil:var(--gold)"></div>
@@ -1969,7 +1967,6 @@
       const total = planBox().picks.reduce((n, x) => n + x.price * x.count, 0);
       if (total > box.budget) box.budget = Math.ceil(total / 5) * 5;
       shownStep = null;
-      shareOpen = false;
       if (!dlg.open) dlg.showModal();
       renderBox();
       dlg.scrollTop = 0;
@@ -2020,12 +2017,6 @@
       else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
       else if (d.open) return openDetail(d.open);
       else if (d.boxShare) return shareBox(d.boxShare);
-      else if (d.boxShareOpen) {
-        shareOpen = !shareOpen;
-        renderBox();
-        if (shareOpen) $('#box-share-menu')?.scrollIntoView?.({ block: 'nearest' });
-        return;
-      }
       else if (d.boxShowPrices) box.hidePrices = false;
       else if (d.boxForget) storeSaved(savedBoxes().filter((_, i) => i !== Number(d.boxForget)));
       else return;
