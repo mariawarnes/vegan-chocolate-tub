@@ -1,0 +1,93 @@
+name: Save a price report
+
+# The reader bookmarklet (veganselectionbox.co.uk/report.html) opens a GitHub
+# issue with a price and stock you read from a shop page in your own browser.
+# This saves it into the chocolate's file, closes the issue, and republishes
+# the site. Only issues opened by the repository's owner are used; anyone
+# else's are left alone.
+#
+# SECURITY: the issue text is untrusted input. It only reaches the script
+# through an environment variable, never inside a run: line, and
+# scripts/report.mjs checks every value before anything is written.
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write   # to commit the chocolate file
+  issues: write     # to comment on and close the issue
+  actions: write    # to start "Publish site"
+
+concurrency:
+  group: report
+  cancel-in-progress: false
+
+jobs:
+  save:
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      startsWith(github.event.issue.title, 'Price report:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Write the report into the chocolate files
+        id: apply
+        env:
+          REPORT_BODY: ${{ github.event.issue.body }}
+        run: |
+          if ! node scripts/apply-report.mjs > changes.txt 2> error.txt; then
+            grep -m1 -E "Error" error.txt | sed -E 's/^[A-Za-z]*Error: //' > reason.txt || true
+            cat error.txt; exit 1
+          fi
+          cat changes.txt
+
+      - name: Commit and push
+        id: push
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/chocolates
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          { echo "Price report from issue #$ISSUE"; echo; cat changes.txt; } > message.txt
+          git commit -q -F message.txt
+          for i in 1 2 3; do
+            if git pull -q --rebase && git push -q; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+      - name: Republish the site
+        # A push made with this workflow's token doesn't start other workflows.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --repo "${{ github.repository }}"
+
+      - name: Close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          { echo "Saved. The site republishes in a minute or two."; echo; cat changes.txt; } > comment.txt
+          gh issue comment "$ISSUE" --repo "${{ github.repository }}" --body-file comment.txt
+          gh issue close "$ISSUE" --repo "${{ github.repository }}"
+
+      - name: Say why it wasn't saved
+        if: failure() && (steps.apply.outcome == 'failure' || steps.push.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "Not saved, nothing was changed."; echo; if [ -s reason.txt ]; then echo "Reason: $(head -c 500 reason.txt)"; echo; fi; echo "The run's log: $RUN"; } > comment.txt
+          gh issue comment "$ISSUE" --repo "${{ github.repository }}" --body-file comment.txt

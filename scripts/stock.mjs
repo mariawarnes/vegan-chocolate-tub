@@ -356,3 +356,40 @@ export function recordPrice(rec, price, at) {
 export function isDue(rec, now = new Date()) {
   return !rec || !rec.next_check_at || Date.parse(rec.next_check_at) <= now.getTime();
 }
+
+// ---------------------------------------------------------------------------
+// Trolley.co.uk price comparison pages
+// ---------------------------------------------------------------------------
+
+/**
+ * The shop prices on a Trolley.co.uk product page ("Where To Buy"), as seen in
+ * your own browser through the reader bookmarklet. Trolley's terms don't allow
+ * automated access, so the stock checker never fetches it.
+ * Returns [{ shop, price, was?, member? }], in the page's order.
+ */
+export function readTrolley(html) {
+  html = String(html || '');
+  const start = html.indexOf('class="comparison-table"');
+  if (start < 0) return [];
+  let part = html.slice(start);
+  const end = part.search(/class="disclaimer price"|<section\b/);
+  if (end > 0) part = part.slice(0, end);
+  const money = (s) => Number(s.replace(/,/g, ''));
+  const out = [];
+  for (const row of part.split(/<div class="_item[" ]/).slice(1)) {
+    const shop = decode((row.match(/<title>([^<]+)<\/title>/) || row.match(/<svg[^>]*\btitle="([^"]+)"/) || [])[1] || '').trim();
+    const text = decode(row.replace(/&pound;/g, '£'));
+    // The price is in bold; "£5.10 per 100g" is a unit price.
+    const price = money((text.match(/<b[^>]*>\s*£\s*(\d{1,3}(?:\.\d{1,2})?)\s*<\/b>/) || [])[1] || '');
+    if (!shop || !okAmount(price) || out.some((x) => x.shop === shop)) continue;
+    const r = { shop, price: round2(price) };
+    const was = money((text.match(/<(?:del|s|strike)\b[^>]*>[^£<]*£\s*(\d{1,3}(?:\.\d{1,2})?)/) || text.match(/class="[^"]*(?:was|old|strike)[^"]*"[^>]*>[^£<]*£\s*(\d{1,3}(?:\.\d{1,2})?)/) || [])[1] || '');
+    if (okAmount(was) && was > price) r.was = round2(was);
+    // Without unit prices ("£5.10 per 100g"), which sit beside the others.
+    const plain = text.replace(/<[^>]+>/g, ' ').replace(/£\s*\d+(?:\.\d+)?\s*(?:per|\/)\s*\S+/gi, ' ').replace(/\s+/g, ' ');
+    const member = money((plain.match(/(?:clubcard|nectar|my waitrose|more card|asda rewards|member|card price)[^£]{0,30}£\s*(\d{1,3}(?:\.\d{1,2})?)/i) || plain.match(/£\s*(\d{1,3}(?:\.\d{1,2})?)\s*(?:with\s+)?(?:clubcard|nectar|my waitrose|more card|member)/i) || [])[1] || '');
+    if (okAmount(member) && member < price) r.member = round2(member);
+    out.push(r);
+  }
+  return out;
+}

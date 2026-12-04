@@ -266,6 +266,39 @@ Price per piece uses the link's own `pieces` if given, otherwise the product's
 pieces per pack when the product only comes in one size. A price is never divided
 by the piece count of a different pack.
 
+### The price reader, for shops that block the checker
+
+Tesco, Asda, Boots and Lakeland show the checker a bot check. Nothing here tries
+to get past one. Instead, the **price reader** reads a page you're looking at
+yourself, in your own browser:
+
+1. Open `/report.html` on the site once and drag **🍫 Read price** to your
+   bookmarks bar. (On a phone: copy the bookmark's address from the same page.)
+2. On a chocolate's page at a shop, click **Read price**. The reader page opens
+   with the chocolate, the shop, the price, any was or card price and the stock,
+   read with the stock checker's own code (`scripts/stock.mjs`). Check them; the
+   card price in particular isn't always in a shop's data.
+3. Press **Save to the site**. GitHub opens a new issue with the report filled in;
+   press **Create**. The *Save a price report* workflow
+   (`.github/workflows/report.yml`) writes it into the chocolate's file as a
+   typed price and stock (the same fields as above), commits it, republishes
+   the site and closes the issue with what changed. If something is wrong, it
+   changes nothing and says why on the issue.
+
+It also works on a **Trolley.co.uk** product page, which lists several shops'
+online prices at once: tick the shops to save. Stock isn't taken from Trolley.
+Trolley's terms don't allow automated access, so the stock checker never reads it.
+
+The bookmarklet only reads the page you're on and opens the reader page with
+what it read (in the part of the address after `#`, which isn't sent to any
+server). Only issues opened by the repository's owner are saved, and every value
+is checked first (`scripts/report.mjs`): a known chocolate and shop, amounts in
+pounds, a was price above the price and a card price below it, and a date in the
+last 90 days. A new price replaces the link's whole typed price. The link is the
+one with the same address, or the only one at that shop; with none, a link is
+added. **Copy for the editor** copies the same values to type into Pages CMS
+instead.
+
 ## The page
 
 - **Liveness indicator:** a floating pill in the bottom-left corner. Green and pulsing

@@ -549,3 +549,34 @@ dialog .post-img { max-width: 340px; }
 .swap-tag { display: block; font-size: .82rem; font-weight: 700; color: var(--warn-ink); }
 .post-link { display: inline-block; padding: 6px 13px; border: 1px solid currentColor; border-radius: 999px; font-weight: 700; font-size: .92rem; text-decoration: none; }
 .post-link:hover { background: rgba(138, 58, 16, .08); }
+
+/* ---------- Price reader (report.html) ---------- */
+.report { color-scheme: light; max-width: 760px; margin: 32px auto; padding: 22px 24px 26px; background: var(--cream); color: var(--ink); border-radius: 16px; border-top: 6px solid var(--gold); }
+.report h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); text-shadow: none; }
+.report .eyebrow { color: #8a5a10; }
+.report h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; margin: 22px 0 6px; }
+.report a:not(.btn) { color: #8a3a10; font-weight: 700; }
+.report .muted { color: var(--ink-soft); }
+.report ol { padding-left: 22px; }
+.report ol li { margin-bottom: 6px; }
+.report .btn { display: inline-block; text-decoration: none; }
+.report .bookmarklet { font-size: 1.05rem; cursor: grab; }
+.report-more summary { cursor: pointer; font-weight: 700; }
+.report-form { display: grid; gap: 12px; margin-top: 12px; }
+.report-field { display: grid; gap: 4px; font-weight: 700; font-size: .92rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.report-field legend { padding: 0; margin-bottom: 4px; }
+.report-field .check { font-weight: 400; }
+.report input:not([type=checkbox]):not([type=radio]), .report select {
+  font: inherit; font-weight: 400; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; width: 100%;
+}
+.report input:focus, .report select:focus { border-color: var(--gold); outline: none; }
+.report-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.report-form p { margin: -4px 0 0; }
+.report-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.report-table th, .report-table td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.report-table td input { max-width: 110px; }
+.report-table input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--berry); margin-top: 8px; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.report-warn { background: #fde7c4; border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 8px; }
+.report #status:empty { display: none; }
+.report-source { margin: 0; }

@@ -118,6 +118,8 @@ async function build() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await cp(path.join(ROOT, 'site'), OUT, { recursive: true });
+  // The price reader (report.html) reads pages with the stock checker's own code.
+  for (const f of ['stock.mjs', 'report.mjs']) await cp(path.join(ROOT, 'scripts', f), path.join(OUT, f));
 
   const shopInfo = await loadShops(chocolates);
   const icons = process.argv.includes('--no-icons')
@@ -191,7 +193,7 @@ async function build() {
 await build();
 
 if (process.argv.includes('--serve')) {
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
   const port = Number(process.env.PORT) || 8080;
   createServer(async (req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
