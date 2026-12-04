@@ -22,6 +22,8 @@ shops:
     auto_check: true
     size: 140g
     price: "6.50"
+    member_price: "5.00"
+    offer_ends: 2026-12-28
     price_seen: 2026-12-04
   - shop: Asda
     url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654

@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { CONTENT_DIR, SHOPS_FILE, normaliseChocolate } from './lib.mjs';
-import { parseReport, applyEntry, sameUrl } from './report.mjs';
+import { parseReport, applyEntry } from './report.mjs';
 
 const entries = parseReport(process.env.REPORT_BODY || '');
 const shops = (yaml.load(await readFile(SHOPS_FILE, 'utf8')).shops || []).map((s) => s.name);
@@ -18,11 +18,11 @@ for (const e of entries) {
   const file = path.join(CONTENT_DIR, `${e.id}.yml`);
   if (!existsSync(file)) throw new Error(`No chocolate called ${e.id}`);
   const before = files.get(file) ?? (await readFile(file, 'utf8'));
-  const { text, change } = applyEntry(before, e);
+  const { text, index, change } = applyEntry(before, e);
   // The file must still read, and the link must now have what was reported.
   const c = normaliseChocolate(yaml.load(text), e.id);
-  const link = c.shops.find((s) => s.shop === e.shop && (!e.url || !s.url || sameUrl(s.url, e.url)));
-  if (!link) throw new Error(`${e.id}: the ${e.shop} link went missing`);
+  const link = c.shops[index];
+  if (!link || link.shop !== e.shop) throw new Error(`${e.id}: the ${e.shop} link went missing`);
   if (e.price && (link.price !== Number(e.price) || link.price_seen !== e.seen)) throw new Error(`${e.id}: the price didn't save`);
   if (e.stock && (link.stock !== e.stock || link.stock_seen !== e.seen)) throw new Error(`${e.id}: the stock didn't save`);
   files.set(file, text);

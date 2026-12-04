@@ -45,7 +45,7 @@ jobs:
           REPORT_BODY: ${{ github.event.issue.body }}
         run: |
           if ! node scripts/apply-report.mjs > changes.txt 2> error.txt; then
-            grep -m1 -E "Error" error.txt | sed -E 's/^[A-Za-z]*Error: //' > reason.txt || true
+            grep -m1 -E "^[A-Za-z]*Error: " error.txt | sed -E 's/^[A-Za-z]*Error: //' > reason.txt || true
             cat error.txt; exit 1
           fi
           cat changes.txt

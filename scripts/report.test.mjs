@@ -118,3 +118,46 @@ test("won't guess between two links at one shop, or put one shop's link under an
   assert.equal(link(applyEntry(two, entry({ shop: "Sainsbury's", url: 'https://www.sainsburys.co.uk/other', price: '1.00' })).text, "Sainsbury's").price, 2.95);
   assert.throws(() => applyEntry(FILE, entry({ shop: 'Tesco', url: 'https://www.asda.com/groceries/product/test/123', price: '1.00' })), /at Asda, not Tesco/);
 });
+
+test('the same price without a card price keeps the card price and offer; a new price or an ended offer drops them', () => {
+  const tesco = `name: X
+shops:
+  - shop: Tesco
+    url: https://www.tesco.com/groceries/en-GB/products/1
+    auto_check: true
+    price: "6.75"
+    member_price: "4.50"
+    offer_ends: 2026-12-27
+    price_seen: 2026-12-03
+last_seen:
+`;
+  const same = applyEntry(tesco, entry({ shop: 'Tesco', price: '6.75' }));
+  const t = link(same.text, 'Tesco');
+  assert.equal(t.member_price, 4.5);
+  assert.equal(t.offer_ends, '2026-12-27');
+  assert.equal(t.price_seen, '2026-12-04');
+  assert.match(same.change, /kept card price £4.50, offer ends 2026-12-27/);
+  assert.equal(link(applyEntry(tesco, entry({ shop: 'Tesco', price: '7.00' })).text, 'Tesco').member_price, null);
+  assert.equal(link(applyEntry(tesco, entry({ shop: 'Tesco', price: '6.75', member_price: '5.00' })).text, 'Tesco').member_price, 5);
+  const ended = tesco.replace('2026-12-27', '2026-12-01');
+  assert.equal(link(applyEntry(ended, entry({ shop: 'Tesco', price: '6.75' })).text, 'Tesco').member_price, null);
+});
+
+test("says which link it changed, even when the shop's address has moved", () => {
+  // Tesco's pages moved from /groceries/en-GB/ to /shop/en-GB/.
+  const r = applyEntry(FILE.replace('  - shop: Asda', '  - shop: Tesco\n    url: https://www.tesco.com/groceries/en-GB/products/9\n  - shop: Asda'),
+    entry({ shop: 'Tesco', url: 'https://www.tesco.com/shop/en-GB/products/9', price: '1.85', stock: 'out' }));
+  const c = normaliseChocolate(yaml.load(r.text), 'test-coins');
+  assert.equal(c.shops[r.index].shop, 'Tesco');
+  assert.equal(c.shops[r.index].price, 1.85);
+  assert.equal(c.shops[r.index].url, 'https://www.tesco.com/groceries/en-GB/products/9');
+});
+
+test('the same card price without its end date keeps the end date; a different card price starts a new offer', () => {
+  const tesco = 'name: X\nshops:\n  - shop: Tesco\n    price: "5.00"\n    member_price: "3.50"\n    offer_ends: 2026-12-27\n    price_seen: 2026-12-03\nlast_seen:\n';
+  const t = link(applyEntry(tesco, entry({ shop: 'Tesco', price: '5.00', member_price: '3.50' })).text, 'Tesco');
+  assert.equal(t.offer_ends, '2026-12-27');
+  const n = link(applyEntry(tesco, entry({ shop: 'Tesco', price: '5.00', member_price: '3.00' })).text, 'Tesco');
+  assert.equal(n.member_price, 3);
+  assert.equal(n.offer_ends, '');
+});

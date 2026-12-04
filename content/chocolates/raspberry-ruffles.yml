@@ -13,6 +13,10 @@ shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/302379222
     auto_check: true
+    price: "1.85"
+    price_seen: 2026-12-04
+    stock: out
+    stock_seen: 2026-12-04
   - shop: One Beyond
     url:
     auto_check: true

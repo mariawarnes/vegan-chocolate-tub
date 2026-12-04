@@ -20,6 +20,10 @@ shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/311668949
     auto_check: true
+    price: "4.50"
+    price_seen: 2026-12-04
+    stock: out
+    stock_seen: 2026-12-04
   - shop: Sainsbury's
     url:
     auto_check: true

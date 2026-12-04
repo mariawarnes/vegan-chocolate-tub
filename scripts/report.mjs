@@ -79,8 +79,10 @@ const yamlValue = (k, v) => (['price', 'was_price', 'member_price'].includes(k) 
  * Write one entry into a chocolate file's text, changing only the lines it
  * needs. The shop link is the one with the same address, or else the only
  * link at that shop; with none, a link is added. A new price replaces the
- * whole typed price (was price, card price, offer end and date with it).
- * Returns { text, change } where change says what was done.
+ * whole typed price (was price, card price, offer end and date with it),
+ * except that the same price reported without them keeps them.
+ * Returns { text, index, change }: index is the link's place in the shops
+ * list, and change says what was done.
  */
 export function applyEntry(text, e) {
   const crlf = text.includes('\r\n');
@@ -140,8 +142,24 @@ export function applyEntry(text, e) {
   if (e.url && !read(b, 'url')) set('url', e.url);
   const did = [];
   if (e.price) {
-    for (const k of PRICE_KEYS) set(k, k === 'price_seen' ? e.seen : e[k]);
-    did.push(`£${e.price}${e.was_price ? ` (was £${e.was_price})` : ''}${e.member_price ? ` (card price £${e.member_price})` : ''}`);
+    // The same price as before and no different offer reported: anything the
+    // report left blank (Trolley never shows card prices or offer ends) keeps
+    // what's already recorded, as long as that offer hasn't ended.
+    const kept = [];
+    const ends = read(b, 'offer_ends');
+    const v = { ...e };
+    const OFFER = [['was_price', 'was'], ['member_price', 'card price'], ['offer_ends', 'offer ends']];
+    const amount = (k, x) => (k === 'offer_ends' ? x : Number(x));
+    const newOffer = OFFER.some(([k]) => e[k] && amount(k, e[k]) !== amount(k, read(b, k)));
+    if (Number(read(b, 'price')) === Number(e.price) && !(ends && ends < e.seen) && !newOffer) {
+      for (const [k, label] of OFFER) {
+        if (e[k] || !read(b, k)) continue;
+        v[k] = read(b, k);
+        kept.push(`${label} ${k === 'offer_ends' ? v[k] : `£${v[k]}`}`);
+      }
+    }
+    for (const k of PRICE_KEYS) set(k, k === 'price_seen' ? e.seen : v[k]);
+    did.push(`£${e.price}${e.was_price ? ` (was £${e.was_price})` : ''}${e.member_price ? ` (card price £${e.member_price})` : ''}${kept.length ? ` (kept ${kept.join(', ')})` : ''}`);
   }
   if (e.stock) {
     set('stock', e.stock);
@@ -149,5 +167,5 @@ export function applyEntry(text, e) {
     did.push(e.stock === 'in' ? 'in stock' : 'out of stock');
   }
   const out = lines.join('\n');
-  return { text: crlf ? out.replace(/\n/g, '\r\n') : out, change: `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` };
+  return { text: crlf ? out.replace(/\n/g, '\r\n') : out, index: blocks.includes(b) ? blocks.indexOf(b) : blocks.length, change: `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` };
 }
