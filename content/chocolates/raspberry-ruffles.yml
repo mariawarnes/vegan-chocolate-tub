@@ -18,8 +18,12 @@ shops:
     stock: out
     stock_seen: 2026-12-04
   - shop: One Beyond
-    url:
+    url: https://onebeyond.co.uk/products/jamesons-rasperry-ruffles-135g?_pos=1&_psq=raspberry+riffles&_psid=43430a2a5&_ss=e
     auto_check: true
+    price: "1.50"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
   - shop: Poundland
     url:
     auto_check: true
