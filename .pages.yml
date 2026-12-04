@@ -187,6 +187,7 @@ content:
                 - "B&M"
                 - "One Beyond"
                 - "Selfridges"
+                - "Co-op"
           - { name: url, label: Product link (optional), type: string }
           - name: auto_check
             label: Check this link for stock automatically

@@ -40,3 +40,5 @@ shops:
     website:
   - name: Selfridges
     website: https://www.selfridges.com
+  - name: Co-op
+    website: https://shop.coop.co.uk

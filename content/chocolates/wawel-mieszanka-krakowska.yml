@@ -31,6 +31,14 @@ shops:
     price_seen: 2026-12-04
     stock: out
     stock_seen: 2026-12-04
+  - shop: Co-op
+    url: https://shop.coop.co.uk/product/wawel-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g--5900102025602
+    auto_check: true
+    size: 245g bag
+    price: "2.40"
+    price_seen: 2026-12-04
+    stock: out
+    stock_seen: 2026-12-04
 last_seen: 2026-12-02
 seen_where: Asda website
 notes: Check the label. Some versions are coated in milk chocolate, so make sure you get one coated in dark chocolate.
