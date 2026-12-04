@@ -78,6 +78,18 @@
   // or a year), hashtag posts a time. A post with no date goes last.
   const postWhen = (p) => String(p.created_at || p.date || '');
   const newestFirst = (xs) => [...xs].sort((a, b) => postWhen(b[0]).localeCompare(postWhen(a[0])));
+  // A chocolate a post shows that isn't made any more: enough of one for the box
+  // builder to say so and find the nearest match.
+  const retired = new Map();
+  function retiredChocolate(id) {
+    if (!retired.size) {
+      for (const p of data.picked_posts || []) for (const d of p.discontinued || []) {
+        retired.set(d.id, { id: d.id, name: d.name, brand: d.brand, retired: true, vegan: 'accidentally', contains_alcohol: 'no', pieces_per_pack: null, shops: [], flavours: d.flavours.map((f) => ({ flavour: f, detail: '', qty: null })) });
+      }
+    }
+    return retired.get(id);
+  }
+  const buildable = (p) => p.chocolates.length > 0 || (p.discontinued || []).length > 0;
   // Set up by the box builder: opens a picked post's chocolates as a box.
   let buildFromPost = () => {};
   const hashtag = () => `#${data.social?.hashtag || 'VeganSelectionBox'}`;
@@ -929,7 +941,7 @@
         <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[sub ? `r/${sub}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
         ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
         <div class="post-actions">
-          ${p.chocolates.length ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
+          ${buildable(p) ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
           <a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
         </div>
       </li>`;
@@ -1076,6 +1088,7 @@
   // Why a chocolate can't go in the box right now, in a few words.
   function whyNotInBox(c) {
     if (!c) return 'no longer on the site';
+    if (c.retired) return 'discontinued';
     if (box.noAlcohol && c.contains_alcohol !== 'no') return 'it has alcohol, which you left out';
     if (box.veganOnly && c.vegan !== 'certified') return "it isn't labelled vegan";
     if (box.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
@@ -1146,7 +1159,7 @@
         else out.push([id, count]);
       }
       for (const [id, count] of out) {
-        const c = data.chocolates.find((y) => y.id === id);
+        const c = data.chocolates.find((y) => y.id === id) || retiredChocolate(id);
         const why = whyNotInBox(c);
         const taken = new Set([...Object.keys(box.fixed), ...picks.map((x) => x.c.id)]);
         const alt = c && nearestMatch(c, priced.filter((x) => !taken.has(x.c.id)));
@@ -1316,7 +1329,9 @@
     const codes = data.codes;
     // A saved box keeps every chocolate in its link, even one that isn't
     // available right now, so it comes back when it's in stock again.
-    const items = box.fixed ? Object.entries(box.fixed) : plan.picks.map((x) => [x.c.id, x.count]);
+    const items = box.fixed
+      ? Object.entries(box.fixed).map(([id, n]) => [id.startsWith('retired-') ? plan.picks.find((x) => x.fixedId === id)?.c.id : id, n]).filter(([id]) => id)
+      : plan.picks.map((x) => [x.c.id, x.count]);
     const code = (id) => codes.chocolates[id] || (id.startsWith('gone-') ? id.slice(5) : '');
     const parts = [items.map(([id, n]) => `${code(id)}${n > 1 ? n : ''}`).join('')];
     parts.push(prices ? `b${box.budget}` : 'n');
@@ -1556,7 +1571,7 @@
     const missingNote = plan.missing.length ? `<p class="box-note">Not available right now, with nothing close enough to swap in, so left out: ${plan.missing.map((m) => `${esc(m.name)} (${esc(m.why)})`).join(', ')}.</p>` : '';
     const swapNote = plan.swaps?.length ? `<div class="box-swaps" role="note"><b>${plan.swaps.length === 1 ? "One chocolate isn't" : `${plan.swaps.length} chocolates aren't`} available right now, so ${plan.swaps.length === 1 ? "it's" : "they're"} swapped for the nearest match:</b>
         <ul>${plan.swaps.map((s) => `<li><s>${esc(s.from.name)}</s> <span class="muted">(${esc(s.why)})</span> <span aria-hidden="true">→</span><span class="sr-only">swapped for</span> <b>${esc(s.to.name)}</b></li>`).join('')}</ul></div>` : '';
-    const fromPost = box.source ? `<p class="box-saved-note">The box from ${esc(box.source.author ? `${box.source.author}'s ` : 'a ')}${esc(box.source.network)} post, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : '';
+    const fromPost = box.source ? `<p class="box-saved-note">The box from the ${esc(box.source.network)} post${box.source.author ? ` by ${esc(box.source.author)}` : ''}, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : '';
     if (!picks.length && plan.fixed) {
       return `<h3>None of this box is available right now</h3>
         <p>None of its chocolates, or anything close to them, has a price at these shops, or they're out of stock there. Start again to build a new one.</p>${missingNote}`;
@@ -1936,8 +1951,8 @@
     // alcohol choices still apply, so anything they rule out is swapped too. The
     // budget goes up to fit the box if it has to.
     buildFromPost = (p) => {
-      if (!p?.chocolates?.length) return;
-      Object.assign(box, { fixed: Object.fromEntries(p.chocolates.map((id) => [id, 1])), source: { network: p.network, author: p.author }, shops: null, step: 3, qty: {}, hidePrices: false });
+      if (!p || !buildable(p)) return;
+      Object.assign(box, { fixed: Object.fromEntries([...p.chocolates, ...(p.discontinued || []).map((d) => d.id)].map((id) => [id, 1])), source: { network: p.network, author: p.author }, shops: null, step: 3, qty: {}, hidePrices: false });
       const total = planBox().picks.reduce((n, x) => n + x.price * x.count, 0);
       if (total > box.budget) box.budget = Math.ceil(total / 5) * 5;
       shownStep = null;

@@ -50,6 +50,16 @@ picked_posts:
     image_alt: A round tin full of brightly foil-wrapped chocolates, with the Quality Street logo.
     date: 2020-11-18
     says: >-
-      A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan, filled with foil-wrapped vegan chocolates
-      including Morrisons The Best bars.
-    chocolates: []
+      A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan: Morrisons Gianduiotto and NOMO caramels (both
+      since discontinued), with Whitakers strawberry, orange and rose creams.
+    chocolates:
+      - whitakers-strawberry-creams
+      - whitakers-orange-creams
+      - whitakers-rose-violet-creams
+    discontinued:
+      - name: Morrisons Gianduiotto
+        brand: Morrisons
+        flavours: [Nut]
+      - name: NOMO Caramels
+        brand: NOMO
+        flavours: [Caramel]

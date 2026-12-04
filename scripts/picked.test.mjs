@@ -22,6 +22,15 @@ test('tidies a picked post', () => {
   assert.equal(p.box, false);
 });
 
+test('lists chocolates that are no longer made', () => {
+  const p = pickedPost({ url: 'https://www.facebook.com/a/posts/1/', discontinued: [{ name: ' NOMO  Caramels ', brand: 'NOMO', flavours: ['Caramel'] }, 'Old Bar', {}] }, []);
+  assert.deepEqual(p.discontinued, [
+    { id: 'retired-nomo-caramels', name: 'NOMO Caramels', brand: 'NOMO', flavours: ['Caramel'] },
+    { id: 'retired-old-bar', name: 'Old Bar', brand: null, flavours: [] },
+  ]);
+  assert.deepEqual(pickedPost({ url: 'https://x.org/1' }, []).discontinued, []);
+});
+
 test('keeps a picture saved on the site, not one from elsewhere', () => {
   const at = (image, image_alt) => pickedPost({ url: 'https://www.facebook.com/reel/1/', image, image_alt }, []);
   assert.deepEqual(at('/images/posts/a.jpg', ' A tin ').image, { src: 'images/posts/a.jpg', alt: 'A tin' });

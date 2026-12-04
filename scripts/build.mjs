@@ -141,7 +141,11 @@ async function build() {
       console.warn(`Picked post ${p.url}: no picture at site/${p.image.src}.`);
       p.image = null;
     }
-    if (!p.chocolates.length && !p.box) console.warn(`Picked post ${p.url} isn't linked to any chocolate or marked as a whole box, so it doesn't show.`);
+    for (const d of p.discontinued) {
+      if (!d.flavours.length) console.warn(`Picked post ${p.url}: give "${d.name}" its flavours, so Build this box can swap in the nearest match.`);
+      for (const f of d.flavours) if (!flavourNames.has(f)) console.warn(`Picked post ${p.url}: "${d.name}" has flavour "${f}", which isn't in content/flavours.yml.`);
+    }
+    if (!p.chocolates.length && !p.discontinued.length && !p.box) console.warn(`Picked post ${p.url} isn't linked to any chocolate or marked as a whole box, so it doesn't show.`);
   }
   const matched = matchPosts(social.posts || [], chocolates, Object.keys(shopInfo), hidden);
   const posts = matched.filter((p) => p.product);
@@ -171,7 +175,7 @@ async function build() {
         source: 'Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).',
       },
       chocolates, stock, shops, flavours, posts, boxes,
-      picked_posts: picked.filter((p) => p.chocolates.length || p.box).map(({ unknown, bad_image, ...p }) => p),
+      picked_posts: picked.filter((p) => p.chocolates.length || p.discontinued.length || p.box).map(({ unknown, bad_image, ...p }) => p),
       // Short codes for box links (scripts/codes.mjs).
       codes: {
         chocolates: assignCodes(chocolates.map((c) => c.id), 4),

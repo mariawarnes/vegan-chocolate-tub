@@ -61,6 +61,15 @@ content:
             description: The chocolate's file name, without .yml (e.g. vegolino).
             type: string
             list: true
+          - name: discontinued
+            label: Chocolates in it that aren't made any more
+            description: Not on the site, so "Build this box" swaps each for the nearest match. Give its brand and flavours (names from the Flavours list).
+            type: object
+            list: true
+            fields:
+              - { name: name, label: Name, type: string }
+              - { name: brand, label: Brand, type: string }
+              - { name: flavours, label: Flavours, type: string, list: true }
           - name: image
             label: Picture
             description: A picture from the post (its photo, or a screenshot), shown on the card. It's saved on this site, so showing it doesn't contact the network.

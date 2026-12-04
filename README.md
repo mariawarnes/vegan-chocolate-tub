@@ -380,7 +380,10 @@ by the piece count of a different pack.
   (out of stock, no price, or ruled out by the allergy or alcohol choices) are
   highlighted and swapped for the nearest match: one sharing the most flavours, then
   the same brand, alcohol or not, and a similar pack size and price. A saved or shared
-  box link swaps the same way. Tick *Shows a whole box or tin* (`box: true`) for a
+  box link swaps the same way. A chocolate in a post that isn't made any more goes under
+  *Chocolates in it that aren't made any more* (`discontinued`), with its brand and
+  flavours: it isn't added to the site, but Build this box marks it discontinued and
+  swaps in the nearest match. Tick *Shows a whole box or tin* (`box: true`) for a
   post showing a finished box: it also shows under *Boxes people built* at the end of
   the box builder, even when none of its chocolates are on the site. The build warns
   about a chocolate name that doesn't exist and a post linked to no chocolate and not
