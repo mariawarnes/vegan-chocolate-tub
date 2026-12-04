@@ -1447,8 +1447,354 @@
       "last_in_stock_at": "2026-12-03T11:53:21.060Z",
       "changed_at": "2026-12-03T11:53:21.060Z",
       "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.selfridges.com/GB/en/product/anthon-berg-dark-chocolate-cocktail-liqueurs-set-of-16-250g_R04075913/": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:24:42.871Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.lakeland.co.uk/products/12-dark-chocolate-bottles-liqueur-crate-155g": {
+      "throttled_runs": 1
+    },
+    "https://www.lakeland.co.uk/products/zaini-boero-cherry-liqueur-chocolates": {
+      "throttled_runs": 1
+    },
+    "https://www.bmstores.co.uk/products/anthon-berg-chocolate-liqueurs-8pk-404665": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:24:42.929Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-04T18:24:42.929Z"
+        }
+      ],
+      "price": {
+        "amount": 5.25,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-04T18:24:42.929Z"
+      },
+      "price_history": [
+        {
+          "amount": 5.25,
+          "at": "2026-12-04T18:24:42.929Z"
+        }
+      ],
+      "price_low": {
+        "amount": 5.25,
+        "at": "2026-12-04T18:24:42.929Z"
+      },
+      "price_high": {
+        "amount": 5.25,
+        "at": "2026-12-04T18:24:42.929Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-04T18:24:42.929Z"
+      },
+      "last_in_stock_at": "2026-12-04T18:24:42.929Z",
+      "changed_at": "2026-12-04T18:24:42.929Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform": {
+      "throttled_runs": 1
+    },
+    "https://onebeyond.co.uk/products/jamesons-rasperry-ruffles-135g?_pos=1&_psq=raspberry+riffles&_psid=43430a2a5&_ss=e": {
+      "throttled_runs": 1
+    },
+    "https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html": {
+      "status": "out_of_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:24:43.099Z",
+      "history": [
+        {
+          "status": "out_of_stock",
+          "at": "2026-12-04T18:24:43.099Z"
+        }
+      ],
+      "fails": 0,
+      "last_known": {
+        "status": "out_of_stock",
+        "at": "2026-12-04T18:24:43.099Z"
+      },
+      "changed_at": "2026-12-04T18:24:43.099Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.tesco.com/shop/en-GB/products/330771564": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:24:43.186Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.ocado.com/products/m-s-chocolate-liqueurs-selection/697319011": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:24:43.487Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-04T18:24:43.487Z"
+        }
+      ],
+      "price": {
+        "amount": 12,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-04T18:24:43.487Z"
+      },
+      "price_history": [
+        {
+          "amount": 12,
+          "at": "2026-12-04T18:24:43.487Z"
+        }
+      ],
+      "price_low": {
+        "amount": 12,
+        "at": "2026-12-04T18:24:43.487Z"
+      },
+      "price_high": {
+        "amount": 12,
+        "at": "2026-12-04T18:24:43.487Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-04T18:24:43.487Z"
+      },
+      "last_in_stock_at": "2026-12-04T18:24:43.487Z",
+      "changed_at": "2026-12-04T18:24:43.487Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://groceries.morrisons.com/products/morrisons-dark-chocolate-mint-cremes-155g/105420888": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:24:43.806Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-04T18:24:43.806Z"
+        }
+      ],
+      "price": {
+        "amount": 1.5,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-04T18:24:43.806Z"
+      },
+      "price_history": [
+        {
+          "amount": 1.5,
+          "at": "2026-12-04T18:24:43.806Z"
+        }
+      ],
+      "price_low": {
+        "amount": 1.5,
+        "at": "2026-12-04T18:24:43.806Z"
+      },
+      "price_high": {
+        "amount": 1.5,
+        "at": "2026-12-04T18:24:43.806Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-04T18:24:43.806Z"
+      },
+      "last_in_stock_at": "2026-12-04T18:24:43.806Z",
+      "changed_at": "2026-12-04T18:24:43.806Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.grapetree.co.uk/niederegger-vegan-nougat-chocolate-loaves-100g": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:24:43.897Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.selfridges.com/GB/en/product/anthon-berg-pack-of-five-whiskey-collection-78g_R04733492/": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:24:52.980Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.bmstores.co.uk/products/famous-names-signature-collection-185g-294482": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:24:53.094Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-04T18:24:53.094Z"
+        }
+      ],
+      "price": {
+        "amount": 5.49,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-04T18:24:53.094Z"
+      },
+      "price_history": [
+        {
+          "amount": 5.49,
+          "at": "2026-12-04T18:24:53.094Z"
+        }
+      ],
+      "price_low": {
+        "amount": 5.49,
+        "at": "2026-12-04T18:24:53.094Z"
+      },
+      "price_high": {
+        "amount": 5.49,
+        "at": "2026-12-04T18:24:53.094Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-04T18:24:53.094Z"
+      },
+      "last_in_stock_at": "2026-12-04T18:24:53.094Z",
+      "changed_at": "2026-12-04T18:24:53.094Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.tesco.com/shop/en-GB/products/262288033?srsltid=AY6E962jY3-LMzHFx6KIrrLaShOumIw7y2MwoVS713H5Mql0lm5XqJND": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:24:53.314Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://poundstretcher.co.uk/products/jamesons-raspberry-ruffle-165g": {
+      "throttled_runs": 1
+    },
+    "https://shop.coop.co.uk/product/wawel-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g--5900102025602": {
+      "status": "blocked",
+      "method": "page text",
+      "detail": "Shop showed a bot check instead of the product",
+      "checked_at": "2026-12-04T18:24:53.521Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.grapetree.co.uk/niederegger-vegan-brownie-loaves-100g": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:24:53.956Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.selfridges.com/GB/en/product/niederegger-mini-marzipan-plain-chocolate-loaves-100g_R01956856/": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-04T18:25:03.054Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.bmstores.co.uk/products/north-pole-chocolate-treats-baubles-65g-3663491": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:25:03.686Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-04T18:25:03.686Z"
+        }
+      ],
+      "price": {
+        "amount": 1,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-04T18:25:03.686Z"
+      },
+      "price_history": [
+        {
+          "amount": 1,
+          "at": "2026-12-04T18:25:03.686Z"
+        }
+      ],
+      "price_low": {
+        "amount": 1,
+        "at": "2026-12-04T18:25:03.686Z"
+      },
+      "price_high": {
+        "amount": 1,
+        "at": "2026-12-04T18:25:03.686Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-04T18:25:03.686Z"
+      },
+      "last_in_stock_at": "2026-12-04T18:25:03.686Z",
+      "changed_at": "2026-12-04T18:25:03.686Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.bmstores.co.uk/products/north-pole-chocolate-treats-figures-58g-3663492": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-04T18:25:13.834Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-04T18:25:13.834Z"
+        }
+      ],
+      "price": {
+        "amount": 1,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-04T18:25:13.834Z"
+      },
+      "price_history": [
+        {
+          "amount": 1,
+          "at": "2026-12-04T18:25:13.834Z"
+        }
+      ],
+      "price_low": {
+        "amount": 1,
+        "at": "2026-12-04T18:25:13.834Z"
+      },
+      "price_high": {
+        "amount": 1,
+        "at": "2026-12-04T18:25:13.834Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-04T18:25:13.834Z"
+      },
+      "last_in_stock_at": "2026-12-04T18:25:13.834Z",
+      "changed_at": "2026-12-04T18:25:13.834Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-03T11:53:09.964Z",
+  "generated_at": "2026-12-04T18:24:42.265Z",
   "next_check_at": "2026-12-07T06:00:00.000Z"
 }
