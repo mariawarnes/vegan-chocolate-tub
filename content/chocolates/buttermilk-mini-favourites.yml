@@ -21,6 +21,11 @@ shops:
     auto_check: true
     price: "5.00"
     price_seen: 2026-12-03
+  - shop: Tesco
+    url:
+    auto_check: false
+    price: "5.00"
+    price_seen: 2026-12-04
 last_seen: 2026-12-03
 seen_where: Ocado website
 notes: >-
