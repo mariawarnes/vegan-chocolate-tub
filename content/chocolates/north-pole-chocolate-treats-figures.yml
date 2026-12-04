@@ -4,11 +4,11 @@ vegan: check
 contains_alcohol: "no"
 sizes:
   - 58g net bag
-pieces_per_pack:
+pieces_per_pack: 8
 flavours:
   - flavour: Chocolate
     detail: Chocolate flavour
-    qty:
+    qty: 8
 shops:
   - shop: B&M
     url: https://www.bmstores.co.uk/products/north-pole-chocolate-treats-figures-58g-3663492
