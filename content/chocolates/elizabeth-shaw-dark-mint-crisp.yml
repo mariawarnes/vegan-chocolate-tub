@@ -14,21 +14,18 @@ shops:
     url: https://www.waitrose.com/ecom/products/elizabeth-shaw-dark-chocolate-mint-crisp/009826-4868-4869
     auto_check: true
     price: "3.75"
-    was_price: "5.00"
-    price_seen: 2026-12-02
+    price_seen: 2026-12-04
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/elizabeth-shaw-dark-chocolate-mint-crisp
     auto_check: true
     price: "5.00"
     member_price: "4.00"
-    price_seen: 2026-12-02
+    price_seen: 2026-12-04
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/311796549
     auto_check: true
     price: "5.00"
-    member_price: "3.50"
-    offer_ends: 2026-12-27
-    price_seen: 2026-12-03
+    price_seen: 2026-12-04
   - shop: Ocado
     url: https://www.ocado.com/products/elizabeth-shaw-dark-mint-crisp-chocolates/21474011
     auto_check: true
