@@ -4,7 +4,7 @@
 // an issue, which .github/workflows/report.yml saves into the chocolate's file.
 // It can also add a product or a shop the site doesn't have yet.
 import { detectStock, detectPrice, readTrolley } from './stock.mjs';
-import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, slugify, squash } from './report.mjs';
+import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, slugify, squash, samePack } from './report.mjs';
 
 const REPO = 'mariawarnes/vegan-chocolate-tub';
 const NEW = '__new';
@@ -110,9 +110,9 @@ function guessChocolate(chocs, title) {
   return best;
 }
 
-function currentPrice(data, c, shop) {
-  const links = c ? c.shops.filter((s) => s.shop === shop) : [];
-  if (!links.length) return 'No link at this shop yet: one will be added.';
+function currentPrice(data, c, shop, size = '') {
+  const links = c ? c.shops.filter((s) => s.shop === shop && (!size || !packOf(c, s) || samePack(packOf(c, s), size))) : [];
+  if (!links.length) return `No link${size ? ` for the ${size} pack` : ''} at this shop yet: one will be added.`;
   const bits = links.map((s) => {
     const rec = data.stock?.[s.key];
     const p = rec?.price;
@@ -127,6 +127,77 @@ function chocolateSelect(chocs, chosen) {
   return `<label class="report-field"><span>Chocolate</span>
       <select id="choc"><option value="">Choose…</option><option value="${NEW}">➕ New product…</option>${chocs.map((c) => `<option value="${esc(c.id)}" ${c.id === chosen?.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>`;
 }
+
+// ---------------------------------------------------------------------------
+// Which pack: a chocolate can come in several sizes, each with its own links
+// ---------------------------------------------------------------------------
+
+/** The pack a link sells: its own size, or the chocolate's only size. */
+const packOf = (c, s) => s.size || (c.sizes.length === 1 ? c.sizes[0] : '');
+
+/** The chocolate's sizes, and any size only its links name. */
+function packsOf(c) {
+  const out = [];
+  for (const z of [...c.sizes, ...c.shops.map((s) => s.size)]) if (z && !out.some((x) => samePack(x, z))) out.push(z);
+  return out;
+}
+
+const packFields = () => `<div id="pack-wrap" class="report-form" hidden>
+      <label class="report-field"><span>Pack size</span><select id="pack"></select></label>
+      <div class="report-row" id="pack-new" hidden>
+        <label class="report-field"><span>The new size</span><input id="pack-size" placeholder="e.g. 400g tub"></label>
+        <label class="report-field"><span>Pieces in it (optional)</span><input id="pack-pieces" inputmode="numeric"></label>
+      </div>
+      <p class="small muted" id="pack-note"></p>
+    </div>`;
+
+/** Fill the pack list for the chosen chocolate, picking the pack the page is for when it can tell. */
+function wirePacks(chocs, guess, onChange) {
+  const sel = main.querySelector('#pack');
+  const fill = () => {
+    const c = chocs.find((x) => x.id === val('#choc'));
+    main.querySelector('#pack-wrap').hidden = !c;
+    if (!c) return onChange();
+    const packs = packsOf(c);
+    const page = guess(c);
+    const match = page && packs.find((z) => samePack(z, page));
+    sel.innerHTML = (packs.length > 1 ? '<option value="">Choose…</option>' : packs.length ? '' : '<option value="">No size recorded</option>')
+      + packs.map((z) => `<option ${z === match ? 'selected' : ''}>${esc(z)}</option>`).join('')
+      + `<option value="${NEW}">➕ Another size…</option>`;
+    if (page && !match && packs.length) {
+      sel.value = NEW;
+      main.querySelector('#pack-size').value = page;
+    }
+    show();
+  };
+  const show = () => {
+    const c = chocs.find((x) => x.id === val('#choc'));
+    const fresh = sel.value === NEW;
+    main.querySelector('#pack-new').hidden = !fresh;
+    const packs = c ? packsOf(c) : [];
+    main.querySelector('#pack-note').textContent = fresh
+      ? `Added to the chocolate's sizes, with its own link at the shop${packs.length === 1 ? `. Its links so far are marked as the ${packs[0]} pack` : ''}.`
+      : packs.length > 1 ? 'Each size has its own link at a shop, so the price goes on the right one.' : '';
+    onChange();
+  };
+  main.querySelector('#choc').addEventListener('change', fill);
+  sel.addEventListener('change', show);
+  main.querySelector('#pack-size').addEventListener('input', onChange);
+  fill();
+}
+
+/** The pack size and pieces to report; blank for a new product, whose size is its own. */
+function readPack(chocs) {
+  const c = chocs.find((x) => x.id === val('#choc'));
+  if (!c) return { size: '', pieces: '' };
+  if (val('#pack') === NEW) {
+    if (!val('#pack-size')) throw new Error('Type the new pack size, e.g. 400g tub.');
+    return { size: val('#pack-size'), pieces: val('#pack-pieces') };
+  }
+  if (!val('#pack') && packsOf(c).length > 1) throw new Error('Choose the pack size.');
+  return { size: val('#pack'), pieces: '' };
+}
+const packNow = () => (main.querySelector('#pack-wrap').hidden ? '' : val('#pack') === NEW ? val('#pack-size') : val('#pack'));
 
 // ---------------------------------------------------------------------------
 // A product the site doesn't have yet
@@ -276,10 +347,12 @@ async function showReading(p) {
     if (!rows.length) return showError('No shop prices found on this Trolley page. Use it on a product page, where "Where To Buy" lists the shops.', page);
     const name = title.replace(/\s*-\s*Compare Prices.*$/i, '');
     const chosen = guessChocolate(chocs, name);
+    const product = pageProduct(p.h, name);
     main.innerHTML = `${head}${page}
       <form class="report-form" id="form">
         ${chocolateSelect(chocs, chosen)}
-        ${newProductFields(pageProduct(p.h, name), flavours)}
+        ${packFields()}
+        ${newProductFields(product, flavours)}
         <table class="report-table">
           <thead><tr><th scope="col">Save</th><th scope="col">Shop</th><th scope="col">Price (£)</th><th scope="col">Was (£)</th><th scope="col">Card price (£)</th></tr></thead>
           <tbody>${rows.map((r, i) => {
@@ -297,15 +370,17 @@ async function showReading(p) {
         ${commonFields()}
       </form>`;
     const ticked = () => [...main.querySelectorAll('tr[data-row]')].filter((tr) => tr.querySelector('input[type=checkbox]').checked);
-    const entries = () => ticked().map((tr) => ({
-      id: chocId(), shop: tr.dataset.shop || tr.dataset.name, url: '', price: tr.querySelector('.price').value, was_price: tr.querySelector('.was').value,
-      member_price: tr.querySelector('.member').value, offer_ends: '', stock: '', seen: val('#seen'),
-    }));
+    const entries = () => {
+      const pack = readPack(chocs);
+      return ticked().map((tr) => ({
+        id: chocId(), shop: tr.dataset.shop || tr.dataset.name, url: '', price: tr.querySelector('.price').value, was_price: tr.querySelector('.was').value,
+        member_price: tr.querySelector('.member').value, offer_ends: '', stock: '', seen: val('#seen'), ...pack,
+      }));
+    };
     // Trolley doesn't give the shops' websites; add one in the editor for the icon.
     const newShops = () => ticked().filter((tr) => !tr.dataset.shop).map((tr) => checkNewShop({ name: tr.dataset.name, website: '' }));
-    const showNow = () => main.querySelectorAll('[data-now]').forEach((el) => { el.textContent = currentPrice(data, chocs.find((c) => c.id === val('#choc')), el.dataset.now); });
-    main.querySelector('#choc').addEventListener('change', showNow);
-    showNow();
+    const showNow = () => main.querySelectorAll('[data-now]').forEach((el) => { el.textContent = currentPrice(data, chocs.find((c) => c.id === val('#choc')), el.dataset.now, packNow()); });
+    wirePacks(chocs, () => product.size, showNow);
     wireNewProduct(chocs, flavours);
     return wireSave(chocs, entries, newShops, p.u);
   }
@@ -317,13 +392,17 @@ async function showReading(p) {
   const byUrl = chocs.flatMap((c) => c.shops.filter((s) => sameUrl(s.url, link)).map((s) => ({ c, s })));
   const shop = byUrl[0]?.s.shop || shopNames.find((s) => data.shops[s].domain && (host === data.shops[s].domain || host.endsWith(`.${data.shops[s].domain}`))) || '';
   const chosen = byUrl[0]?.c || guessChocolate(chocs, title);
+  const product = pageProduct(p.h, title);
+  // The pack: the one this address is saved for, else the weight on the page.
+  const pagePack = (c) => byUrl.filter((x) => x.c === c).map((x) => packOf(c, x.s)).find(Boolean) || product.size;
   const stockNow = { in_stock: 'in', out_of_stock: 'out' }[stock.status] || '';
   const how = { 'structured data': "the page's product data", 'meta tags': "the page's tags", 'page data': "the page's data", 'page text': "the page's wording" };
   main.innerHTML = `${head}${page}
     ${stock.status === 'blocked' ? '<p class="report-warn">This looks like a bot check rather than the product. Pass the check in the shop\'s tab, then press Read price again.</p>' : ''}
     <form class="report-form" id="form">
       ${chocolateSelect(chocs, chosen)}
-      ${newProductFields(pageProduct(p.h, title), flavours)}
+      ${packFields()}
+      ${newProductFields(product, flavours)}
       <label class="report-field"><span>Shop</span>
         <select id="shop"><option value="">Choose…</option><option value="${NEW}" ${shop ? '' : 'selected'}>➕ New shop…</option>${shopNames.map((s) => `<option ${s === shop ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
       ${newShopFields(pageShopName(p.h, host), url.origin)}
@@ -353,15 +432,14 @@ async function showReading(p) {
   const shopName = () => (val('#shop') === NEW ? val('#ns-name') : val('#shop'));
   const showNow = () => {
     main.querySelector('#new-shop').hidden = val('#shop') !== NEW;
-    main.querySelector('#now').textContent = val('#shop') === NEW ? 'A new shop: its link will be added.' : currentPrice(data, chocs.find((c) => c.id === val('#choc')), val('#shop'));
+    main.querySelector('#now').textContent = val('#shop') === NEW ? 'A new shop: its link will be added.' : currentPrice(data, chocs.find((c) => c.id === val('#choc')), val('#shop'), packNow());
   };
-  main.querySelector('#choc').addEventListener('change', showNow);
   main.querySelector('#shop').addEventListener('change', showNow);
-  showNow();
+  wirePacks(chocs, pagePack, showNow);
   wireNewProduct(chocs, flavours);
   const entries = () => [{
     id: chocId(), shop: shopName(), url: link, price: val('#price'), was_price: val('#was'), member_price: val('#member'),
-    offer_ends: val('#ends'), stock: main.querySelector('input[name=stock]:checked')?.value || '', seen: val('#seen'),
+    offer_ends: val('#ends'), stock: main.querySelector('input[name=stock]:checked')?.value || '', seen: val('#seen'), ...readPack(chocs),
   }];
   return wireSave(chocs, entries, () => [newShop()].filter(Boolean), p.u);
 }
@@ -405,7 +483,7 @@ function wireSave(chocs, entries, newShops, from) {
       if (shops.length) report.new_shops = shops;
       if (product) report.new_chocolates = [product];
       const body = [
-        `**${c.name}**, seen on ${list[0].seen}`,
+        `**${c.name}**${list[0].size ? ` (${list[0].size}${list[0].pieces ? `, ${list[0].pieces} pieces` : ''})` : ''}, seen on ${list[0].seen}`,
         `From: ${from}`,
         ...(product ? ['', `New product: **${product.name}**${describeProduct(product) ? ` (${describeProduct(product)})` : ''}`] : []),
         ...shops.map((s) => `New shop: **${s.name}**${s.website ? ` (${s.website})` : ''}`),
@@ -435,6 +513,7 @@ function wireSave(chocs, entries, newShops, from) {
         product ? `New chocolate: ${product.name}\n${describeProduct(product)}${product.notes ? `\nNotes: ${product.notes}` : ''}` : c.name,
         ...list.map((e) => [
         `Shop: ${e.shop}`,
+        e.size && `Pack size at this shop: ${e.size}`, e.pieces && `Pieces in this pack: ${e.pieces}`,
         e.price && `Price you saw: ${e.price}`, e.was_price && `Was price: ${e.was_price}`, e.member_price && `Loyalty card price: ${e.member_price}`,
         e.offer_ends && `Offer ends: ${e.offer_ends}`, e.price && `Date you saw the price: ${e.seen}`,
         e.stock && `Stock you saw: ${e.stock}`, e.stock && `Date you saw the stock: ${e.seen}`,

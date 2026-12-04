@@ -37,6 +37,8 @@ export function checkEntry(e, { today = new Date().toISOString().slice(0, 10) } 
     offer_ends: str(e.offer_ends),
     stock: str(e.stock),
     seen: str(e.seen),
+    size: str(e.size),
+    pieces: str(e.pieces),
   };
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(out.id) || out.id.length > 100) throw new Error(`Not a chocolate id: "${out.id}"`);
   if (!out.shop || out.shop.length > 40 || /[\n\r"]/.test(out.shop)) throw new Error(`Not a shop name: "${out.shop}"`);
@@ -50,6 +52,9 @@ export function checkEntry(e, { today = new Date().toISOString().slice(0, 10) } 
   if (out.member_price && Number(out.member_price) >= Number(out.price)) throw new Error('The card price must be less than the price');
   if (out.offer_ends && !validDate(out.offer_ends)) throw new Error(`Not a date: "${out.offer_ends}"`);
   if (out.stock && !['in', 'out'].includes(out.stock)) throw new Error(`Stock must be "in" or "out": "${out.stock}"`);
+  if (out.size && (out.size.length > 60 || !PLAIN.test(out.size) || !/[A-Za-z0-9]/.test(out.size))) throw new Error(`Not a pack size: "${out.size}"`);
+  if (out.pieces && (!/^\d{1,3}$/.test(out.pieces) || Number(out.pieces) < 1)) throw new Error(`Pieces in the pack must be a whole number from 1 to 999: "${out.pieces}"`);
+  if (out.pieces && !out.size) throw new Error('Pieces in the pack need the pack size too');
   if (!out.price && !out.stock && !out.url) throw new Error('An entry needs a price, stock or a product link');
   if (!validDate(out.seen)) throw new Error(`Not a date seen: "${out.seen}"`);
   const days = (Date.parse(today) - Date.parse(out.seen)) / 86400000;
@@ -186,7 +191,39 @@ export function addShopToEditor(text, shop) {
   return crlf ? out.replace(/\n/g, '\r\n') : out;
 }
 
-const yamlValue = (k, v) => (['price', 'was_price', 'member_price'].includes(k) ? `"${v}"` : v);
+// ---------------------------------------------------------------------------
+// Pack sizes
+// ---------------------------------------------------------------------------
+
+/** Grams in a size: "200g carton" 200, "1.2kg" 1200, "5 x 53g" 265 (as the page works it out). */
+export function sizeGrams(size) {
+  const z = String(size || '');
+  const unit = (u) => (u.toLowerCase() === 'kg' ? 1000 : 1);
+  const multi = /(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|g)\b/i.exec(z);
+  if (multi) return Math.round(Number(multi[1]) * Number(multi[2]) * unit(multi[3]));
+  const m = /(\d+(?:\.\d+)?)\s*(kg|g)\b/i.exec(z);
+  return m ? Math.round(Number(m[1]) * unit(m[2])) : null;
+}
+/** Pieces named in a size: "6-piece pack" 6, "200g carton (11 pieces)" 11. */
+export function sizeCount(size) {
+  const m = /(?:^|[^\d.])(\d+)[\s-]*(?:x\b|×|pieces?\b|pcs\b|pack\b|balls?\b|bars?\b|chocolates\b|truffles\b|coins\b)/i.exec(String(size || ''));
+  return m ? Number(m[1]) : null;
+}
+/** Whether two sizes are the same pack: "400g" and "400g tub" are; "6-piece pack" and "16-piece pack" aren't. */
+export function samePack(a, b) {
+  if (!a || !b) return false;
+  const ga = sizeGrams(a);
+  const gb = sizeGrams(b);
+  if (ga && gb) return ga === gb;
+  const ca = sizeCount(a);
+  const cb = sizeCount(b);
+  if (ca && cb) return ca === cb;
+  return squash(a) === squash(b);
+}
+/** A size as a YAML value: plain when it reads back as the same text, quoted otherwise. */
+const yamlText = (v) => (/^[A-Za-z0-9][A-Za-z0-9 ().,&'\/×%-]*$/.test(v) && !/^(?:[\d.]+|true|false|null|yes|no|on|off|y|n)$/i.test(v) ? v : JSON.stringify(v));
+
+const yamlValue = (k, v) => (['price', 'was_price', 'member_price'].includes(k) ? `"${v}"` : k === 'size' ? yamlText(v) : v);
 
 /**
  * Write one entry into a chocolate file's text, changing only the lines it
@@ -221,37 +258,67 @@ export function applyEntry(text, e) {
     return i < 0 ? '' : lines[i].replace(/^ {2}- /, '    ').slice(k.length + 5).trim().replace(/^(["'])(.*)\1$/, '$2');
   };
 
+  // The chocolate's sizes, and the pack a link sells: its own size, or the
+  // chocolate's only size. A link without a size on a chocolate with several
+  // sells one of them, not known which.
+  const sizes = [];
+  const zi = lines.findIndex((l) => /^sizes:/.test(l));
+  if (zi >= 0 && /^sizes:\s*$/.test(lines[zi])) {
+    for (let i = zi + 1; /^ {2}- /.test(lines[i] || ''); i++) sizes.push(lines[i].slice(4).trim().replace(/^(["'])(.*)\1$/, '$2'));
+  } else if (zi >= 0 && !/^sizes:\s*\[\s*\]\s*$/.test(lines[zi])) throw new Error("Couldn't read the chocolate's sizes");
+  const packOf = (x) => read(x, 'size') || (sizes.length === 1 ? sizes[0] : '');
+  const newSize = e.size && !sizes.some((z) => samePack(z, e.size)) ? e.size : '';
+
   let b = blocks.find((x) => e.url && sameUrl(read(x, 'url'), e.url));
   let how = 'updated';
+  if (b && read(b, 'shop') !== e.shop) throw new Error(`The link with this address is at ${read(b, 'shop')}, not ${e.shop}`);
+  if (b && e.size && packOf(b) && !samePack(packOf(b), e.size)) throw new Error(`The ${e.shop} link with this address is for the ${packOf(b)} pack, not ${e.size}. If that's wrong, change it in the editor`);
   if (!b) {
-    const atShop = blocks.filter((x) => read(x, 'shop') === e.shop);
-    if (atShop.length > 1) throw new Error(`${e.id} has ${atShop.length} links at ${e.shop} and none with this address, so it isn't clear which one to change`);
+    let atShop = blocks.filter((x) => read(x, 'shop') === e.shop);
+    if (e.size) {
+      // The link for this pack; else one whose pack isn't known, as long as
+      // it isn't another page.
+      const same = atShop.filter((x) => samePack(packOf(x), e.size));
+      atShop = same.length ? same : atShop.filter((x) => !packOf(x) && (!e.url || !read(x, 'url')));
+    }
+    if (atShop.length > 1) throw new Error(`${e.id} has ${atShop.length} links${e.size ? ` for the ${e.size} pack` : ''} at ${e.shop} and none with this address, so it isn't clear which one to change`);
     b = atShop[0];
   }
-  if (b && read(b, 'shop') !== e.shop) throw new Error(`The link with this address is at ${read(b, 'shop')}, not ${e.shop}`);
+  // A link says its size when the chocolate comes in more than one (or will).
+  const sayPack = e.size && (sizes.length !== 1 || newSize);
   if (!b) {
     const add = [`  - shop: ${e.shop}`, `    url: ${e.url}`.trimEnd(), `    auto_check: ${e.url ? 'true' : 'false'}`];
+    if (sayPack) add.push(`    size: ${yamlText(e.size)}`);
+    if (sayPack && e.pieces) add.push(`    pieces: ${e.pieces}`);
     lines.splice(end, 0, ...add);
     b = { start: end, end: end + add.length };
     how = 'added';
   }
 
-  const set = (k, v) => {
-    const i = keyLine(b, k);
+  const setIn = (x, k, v) => {
+    const i = keyLine(x, k);
     if (!v) {
-      if (i >= 0) { lines.splice(i, 1); b.end--; }
+      if (i >= 0) { lines.splice(i, 1); x.end--; }
       return;
     }
     const line = `    ${k}: ${yamlValue(k, v)}`;
-    if (i >= 0) lines[i] = i === b.start ? line.replace(/^ {4}/, '  - ') : line;
+    if (i >= 0) lines[i] = i === x.start ? line.replace(/^ {4}/, '  - ') : line;
     else {
       // After the block's last indented line (not after blank lines).
-      let at = b.end;
-      while (at > b.start + 1 && lines[at - 1] === '') at--;
+      let at = x.end;
+      while (at > x.start + 1 && lines[at - 1] === '') at--;
+      // The pack goes with the link's address, before its price and stock.
+      if (k === 'size' || k === 'pieces') at = Math.max(...['shop', 'url', 'auto_check', 'size'].map((n) => keyLine(x, n))) + 1;
       lines.splice(at, 0, line);
-      b.end++;
+      x.end++;
     }
   };
+  const set = (k, v) => setIn(b, k, v);
+  if (how === 'updated' && sayPack && !read(b, 'size')) {
+    set('size', e.size);
+    how = `updated, for the ${e.size} pack`;
+  }
+  if (how.startsWith('updated') && sayPack && e.pieces && !read(b, 'pieces')) set('pieces', e.pieces);
   if (e.url && !read(b, 'url')) set('url', e.url);
   const did = [];
   if (e.price) {
@@ -278,6 +345,29 @@ export function applyEntry(text, e) {
     set('stock', e.stock);
     set('stock_seen', e.seen);
     did.push(e.stock === 'in' ? 'in stock' : 'out of stock');
+  }
+  if (newSize) {
+    // A second size: the links that sold the only size until now say so, so
+    // they aren't taken for the new one. Last first, so the line numbers hold.
+    if (sizes.length === 1) {
+      const ppp = (lines.find((l) => /^pieces_per_pack:\s*\d+\s*$/.test(l)) || '').replace(/\D+/g, '');
+      const others = blocks.filter((x) => x !== b && !read(x, 'size')).sort((x, y) => y.start - x.start);
+      for (const x of others) {
+        setIn(x, 'size', sizes[0]);
+        if (ppp && !read(x, 'pieces')) setIn(x, 'pieces', ppp);
+      }
+      if (others.length) did.push(`the other ${others.length === 1 ? 'link is' : `${others.length} links are`} now marked as the ${sizes[0]} pack`);
+    }
+    const zl = lines.findIndex((l) => /^sizes:/.test(l));
+    const item = `  - ${yamlText(newSize)}`;
+    if (zl < 0) lines.splice(lines.findIndex((l) => /^shops:/.test(l)), 0, 'sizes:', item);
+    else {
+      lines[zl] = 'sizes:';
+      let at = zl + 1;
+      while (/^ {2}- /.test(lines[at] || '')) at++;
+      lines.splice(at, 0, item);
+    }
+    did.push(`new size ${newSize}`);
   }
   const out = lines.join('\n');
   return { text: crlf ? out.replace(/\n/g, '\r\n') : out, index: blocks.includes(b) ? blocks.indexOf(b) : blocks.length, change: did.length ? `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` : `${e.id} at ${e.shop}: link ${how}` };

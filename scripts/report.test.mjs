@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import yaml from 'js-yaml';
 import { readTrolley } from './stock.mjs';
-import { checkEntry, parseReport, parseReportAll, applyEntry, sameUrl, slugify, checkNewShop, checkNewChocolate, addShopToList, addShopToEditor } from './report.mjs';
+import { checkEntry, parseReport, parseReportAll, applyEntry, sameUrl, slugify, checkNewShop, checkNewChocolate, addShopToList, addShopToEditor, samePack } from './report.mjs';
 import { readFileSync } from 'node:fs';
 import { normaliseChocolate } from './lib.mjs';
 
@@ -216,4 +216,74 @@ test('adds a shop to the shop list and to the editor, which still match', () => 
   // Nothing else in the editor changed.
   assert.equal(addShopToEditor(pages, shop).replace(/ {16}- "Home Bargains"\r?\n/, ''), pages);
   assert.equal(yaml.load(addShopToList(shops, { name: 'Trolley Shop', website: '' })).shops.at(-1).website, null);
+});
+
+test('tells packs apart by weight or piece count', () => {
+  assert.ok(samePack('400g', '400g tub'));
+  assert.ok(samePack('200g carton (11 pieces)', '200g'));
+  assert.ok(samePack('1kg tub', '1000g'));
+  assert.ok(samePack('6-piece pack', '6 pieces'));
+  assert.ok(!samePack('6-piece pack', '16-piece pack'));
+  assert.ok(!samePack('135g box', '165g box'));
+  assert.ok(!samePack('', '135g'));
+});
+
+test('checks a pack size in a report entry', () => {
+  const ok = { id: 'test-coins', shop: 'Tesco', price: '2.5', seen: '2026-12-04' };
+  assert.equal(checkEntry({ ...ok, size: '400g tub', pieces: '40' }, TODAY).size, '400g tub');
+  assert.throws(() => checkEntry({ ...ok, size: '400g\n  evil: 1' }, TODAY), /pack size/);
+  assert.throws(() => checkEntry({ ...ok, size: '400g', pieces: '0' }, TODAY), /whole number/);
+  assert.throws(() => checkEntry({ ...ok, pieces: '10' }, TODAY), /pack size too/);
+});
+
+test("a report for the chocolate's only size updates that link as before", () => {
+  const { text, change } = applyEntry(FILE, entry({ shop: "Sainsbury's", size: '49g', price: '2.80' }));
+  const s = link(text, "Sainsbury's");
+  assert.equal(s.price, 2.8);
+  assert.equal(s.size, '');
+  assert.match(change, /link updated\)$/);
+});
+
+test('a report for another size adds a link for it, the size, and marks the old links', () => {
+  const file = FILE.replace('last_seen:', 'pieces_per_pack: 8\nlast_seen:');
+  const { text, index, change } = applyEntry(file, entry({ shop: "Sainsbury's", url: 'https://www.sainsburys.co.uk/groceries/product/test-big', size: '120g tub', pieces: '20', price: '5.00' }));
+  const c = normaliseChocolate(yaml.load(text), 'test-coins');
+  assert.deepEqual(c.sizes, ['49g bag', '120g tub']);
+  assert.equal(c.shops[index].size, '120g tub');
+  assert.equal(c.shops[index].pieces, 20);
+  assert.equal(c.shops[index].price, 5);
+  const old = c.shops.filter((s, i) => i !== index);
+  assert.deepEqual(old.map((s) => [s.shop, s.size, s.pieces, s.price]), [["Sainsbury's", '49g bag', 8, 2.95], ['Asda', '49g bag', 8, 3]]);
+  assert.match(change, /other 2 links are now marked as the 49g bag pack, new size 120g tub/);
+  // The next report for the big tub finds its link.
+  const again = applyEntry(text, entry({ shop: "Sainsbury's", size: '120g', price: '4.50' }));
+  assert.equal(normaliseChocolate(yaml.load(again.text), 'test-coins').shops[again.index].url, 'https://www.sainsburys.co.uk/groceries/product/test-big');
+  assert.equal(normaliseChocolate(yaml.load(again.text), 'test-coins').shops[again.index].price, 4.5);
+});
+
+test('with several sizes, a report goes to the link for its pack', () => {
+  const multi = `name: Mints
+sizes:
+  - 200g carton (11 pieces)
+  - 400g carton
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/small
+    size: 200g
+  - shop: Waitrose
+    url: https://www.waitrose.com/big
+    size: 400g
+  - shop: Tesco
+last_seen:
+`;
+  const big = applyEntry(multi, entry({ shop: 'Waitrose', size: '400g carton', price: '9.00' }));
+  assert.equal(normaliseChocolate(yaml.load(big.text), 'x').shops[big.index].url, 'https://www.waitrose.com/big');
+  assert.throws(() => applyEntry(multi, entry({ shop: 'Waitrose', price: '9.00' })), /2 links/);
+  assert.throws(() => applyEntry(multi, entry({ shop: 'Waitrose', url: 'https://www.waitrose.com/small', size: '400g', price: '9.00' })), /for the 200g pack, not 400g/);
+  // A link whose pack isn't known is taken for the reported one, and says so.
+  const t = applyEntry(multi, entry({ shop: 'Tesco', size: '400g carton', price: '8.00' }));
+  const tl = normaliseChocolate(yaml.load(t.text), 'x').shops[t.index];
+  assert.deepEqual([tl.shop, tl.size, tl.price], ['Tesco', '400g carton', 8]);
+  assert.match(t.change, /link updated, for the 400g carton pack/);
+  assert.deepEqual(normaliseChocolate(yaml.load(t.text), 'x').sizes, ['200g carton (11 pieces)', '400g carton']);
 });

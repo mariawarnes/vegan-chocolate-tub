@@ -581,7 +581,7 @@ dialog .post-img { max-width: 340px; }
 .report #status:empty { display: none; }
 .report-source { margin: 0; }
 .report-new { display: grid; gap: 10px; border: 2px dashed var(--line); border-radius: 12px; padding: 10px 12px 12px; margin: 0; min-width: 0; }
-.report-new[hidden] { display: none; }
+.report [hidden] { display: none !important; }
 .report-new legend { font-weight: 700; padding: 0 4px; }
 .report textarea { font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; resize: vertical; }
 .report textarea:focus { border-color: var(--gold); outline: none; }

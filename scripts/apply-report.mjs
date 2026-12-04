@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { ROOT, CONTENT_DIR, SHOPS_FILE, normaliseChocolate, loadChocolates, loadFlavours } from './lib.mjs';
-import { parseReportAll, applyEntry, addShopToList, addShopToEditor, squash } from './report.mjs';
+import { parseReportAll, applyEntry, addShopToList, addShopToEditor, squash, samePack } from './report.mjs';
 
 const PAGES_FILE = path.join(ROOT, '.pages.yml');
 const report = parseReportAll(process.env.REPORT_BODY || '');
@@ -83,6 +83,8 @@ for (const e of report.entries) {
   if (!link || link.shop !== e.shop) throw new Error(`${e.id}: the ${e.shop} link went missing`);
   if (e.price && (link.price !== Number(e.price) || link.price_seen !== e.seen)) throw new Error(`${e.id}: the price didn't save`);
   if (e.stock && (link.stock !== e.stock || link.stock_seen !== e.seen)) throw new Error(`${e.id}: the stock didn't save`);
+  if (e.size && !samePack(link.size || (c.sizes.length === 1 ? c.sizes[0] : ''), e.size)) throw new Error(`${e.id}: the pack size didn't save`);
+  if (e.size && !c.sizes.some((z) => samePack(z, e.size))) throw new Error(`${e.id}: the size ${e.size} isn't in its sizes`);
   files.set(file, text);
   changes.push(change);
 }

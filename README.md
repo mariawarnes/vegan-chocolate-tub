@@ -289,6 +289,16 @@ It also works on a **Trolley.co.uk** product page, which lists several shops'
 online prices at once: tick the shops to save. Stock isn't taken from Trolley.
 Trolley's terms don't allow automated access, so the stock checker never reads it.
 
+**Pack sizes.** Under the chocolate, **Pack size** lists its sizes, with the one
+the page is for picked where it can tell (the size its link is saved for, or the
+weight in the page's product data); with more than one size, you choose. A report
+only changes the link for that pack at the shop: a link with its size, or one with
+no size recorded (which then gets that size). With none, a link is added for
+that pack. **➕ Another size…** adds a new size (and its pieces, if you know
+them) to the chocolate's Size(s) with its own link. When the chocolate had only
+one size until then, its existing links are marked as that size (and its pieces
+per pack), so they aren't taken for the new one.
+
 **New products and shops.** For a chocolate the site doesn't have yet, pick
 **➕ New product…** in the chocolate list and fill in its name (without the
 weight), brand, size, pieces, vegan, alcohol, barcode and flavours; the name,
