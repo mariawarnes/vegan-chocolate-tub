@@ -324,7 +324,9 @@ instead.
   you can share them.
 - **Cards** are kept minimal: name, brand, stock status, cheapest price, flavour icons
   with a count, and shop icons. Each shop icon is ringed by that link's latest result:
-  ✓ in stock, ✕ out, ! couldn't check, · no data. Everything else is in the popup.
+  ✓ in stock, ✕ out, ! couldn't check, · no data. A link with no current stock result
+  but a price from the last 7 days (typed in, or saved with the price reader) gets a ✓
+  too, as "Price up to date". Everything else is in the popup.
 - **Build your own box:** a four-step builder (button at the top). Pick the shops you
   can get to, a budget, and the flavours you like (or none for any). It fills a box at
   the cheapest of your shops, skipping links that are out of stock: one of each

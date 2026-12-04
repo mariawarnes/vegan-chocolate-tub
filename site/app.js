@@ -94,9 +94,20 @@
     unchecked:    { label: 'Not checked yet',      tone: 'none', glyph: '·' },
     nolink:       { label: 'No product link',      tone: 'none', glyph: '·' },
     manual:       { label: 'Not auto-checked',     tone: 'none', glyph: '·' },
+    // No current stock result, but a price from the last week (typed in, or read
+    // with the price reader): the link's data is up to date.
+    priced:       { label: 'Price up to date',     tone: 'good', glyph: '✓', tally: 'priced' },
   };
+  const PRICE_CURRENT_FOR = 7 * DAY;
 
   function linkState(s) {
+    const st = stockState(s);
+    if (['in_stock', 'out_of_stock', 'gone'].includes(st.kind)) return st;
+    const rec = data.stock[s.key || s.url];
+    if (rec?.price && now - ms(rec.price.at) < PRICE_CURRENT_FOR) return { kind: 'priced', r: st.r || rec, price: rec.price };
+    return st;
+  }
+  function stockState(s) {
     // Stock typed in the editor counts for any link, even one with no page to check.
     const hand = data.stock[s.key || s.url];
     if (hand?.by_hand && now - ms(hand.last_known.at) < FRESH_FOR) return { kind: hand.last_known.status, r: hand };
@@ -706,11 +717,11 @@
       .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
       .map(([shop, rows]) => {
         const tally = {};
-        for (const r of rows) tally[LINK[r.l.st.kind].tone] = (tally[LINK[r.l.st.kind].tone] || 0) + 1;
+        for (const r of rows) { const t = LINK[r.l.st.kind].tally || LINK[r.l.st.kind].tone; tally[t] = (tally[t] || 0) + 1; }
         const info = data.shops[shop] || {};
-        const summary = [['good', 'in stock'], ['bad', 'out'], ['warn', "couldn't check"], ['none', 'no data']]
+        const summary = [['good', 'in stock'], ['priced', 'with a current price', 'good'], ['bad', 'out'], ['warn', "couldn't check"], ['none', 'no data']]
           .filter(([t]) => tally[t])
-          .map(([t, w]) => `<span class="tally tone-${t}"><span class="glyph-inline tone-${t}" aria-hidden="true">${{ good: '✓', bad: '✕', warn: '!', none: '·' }[t]}</span>${tally[t]} ${w}</span>`)
+          .map(([t, w, tone = t]) => `<span class="tally tone-${tone}"><span class="glyph-inline tone-${tone}" aria-hidden="true">${{ good: '✓', bad: '✕', warn: '!', none: '·' }[tone]}</span>${tally[t]} ${w}</span>`)
           .join('');
         return `<article class="card shop-group"><div class="card-body">
           <header class="shop-head">${shopIcon(shop, null, 'large')}<div><h3>${esc(shop)}</h3>${info.website ? `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.domain)}${NEW_TAB}</a>` : '<span class="muted small">No website recorded</span>'}</div></header>
@@ -837,7 +848,7 @@
         const name = `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shop || new URL(s.url).hostname)}${NEW_TAB}</a>` : esc(s.shop)}${s.size ? `<br><span class="muted small">${esc(s.size)}</span>` : ''}${s.unwrapped ? '<br><span class="muted small">Not individually wrapped</span>' : ''}`;
         return `<tr>
           <th scope="row"><span class="cell-shop">${shopIcon(s.shop || 'Shop', null, 'small')}<span>${name}</span></span></th>
-          <td><span class="glyph-inline tone-${L.tone}" aria-hidden="true">${L.glyph}</span>${esc(L.label)}${r?.detail && st.kind !== 'in_stock' ? `<br><span class="muted small">${esc(r.detail)}</span>` : ''}${r?.method ? `<br><span class="muted small">read from ${esc(METHOD[r.method] || r.method)}</span>` : ''}</td>
+          <td><span class="glyph-inline tone-${L.tone}" aria-hidden="true">${L.glyph}</span>${esc(L.label)}${st.kind === 'priced' ? `<br><span class="muted small">price from ${esc(fmtDate(st.price.at))}${st.price.method && st.price.method !== 'entered by hand' ? `, read from ${esc(METHOD[st.price.method] || st.price.method)}` : ''}</span>` : `${r?.detail && st.kind !== 'in_stock' ? `<br><span class="muted small">${esc(r.detail)}</span>` : ''}${r?.method ? `<br><span class="muted small">read from ${esc(METHOD[r.method] || r.method)}</span>` : ''}`}</td>
           <td>${r?.checked_at ? esc(ago(r.checked_at)) : '—'}</td>
           <td>${r?.changed_at ? esc(fmtDate(r.changed_at)) : '—'}</td>
           <td>${r?.last_in_stock_at ? esc(fmtDate(r.last_in_stock_at)) : '—'}</td>
