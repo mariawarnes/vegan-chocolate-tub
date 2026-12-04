@@ -40,6 +40,13 @@ shops:
     price_seen: 2026-12-04
     stock: in
     stock_seen: 2026-12-04
+  - shop: One Beyond
+    url: https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform
+    auto_check: true
+    price: "2.99"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
 last_seen: 2026-12-03
 seen_where: Waitrose, Sainsbury's, Tesco and Ocado websites
 barcode: "5055037001150, 5055037003758"
