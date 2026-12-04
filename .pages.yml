@@ -74,11 +74,6 @@ content:
             description: Also show it under "Boxes people built" at the end of the box builder, as an idea.
             type: boolean
             default: false
-          - name: embed
-            label: Show the post on the page
-            description: Turn off for a post that won't show (its owner doesn't allow embedding); it's then just a link.
-            type: boolean
-            default: true
   - name: chocolates
     label: Chocolates
     type: collection

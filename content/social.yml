@@ -4,11 +4,10 @@ hidden_posts: []
 # Posts picked by hand from anywhere: Reddit, Facebook, TikTok, Instagram, YouTube…
 # Each one shows in the popup of every chocolate listed under "chocolates" (the
 # file names in content/chocolates, without .yml). "says" is a short note in your
-# own words about what's in it. The post itself only loads when someone taps
-# "Show the post here". "box: true" marks a post showing a whole box or tin: it
-# also shows under "Boxes people built" in the box builder, even when none of its
-# chocolates are on the site. Some posts can't be shown on the page (their owner
-# doesn't allow it): set "embed: false" and it's just a link.
+# own words about what's in it. "image" is a picture saved in site/images, with
+# "image_alt" saying what it shows. "box: true" marks a post showing a whole box
+# or tin: it also shows under "Boxes people built" in the box builder, even when
+# none of its chocolates are on the site.
 picked_posts:
   - url: https://www.reddit.com/r/veganuk/comments/1gjirhe/comment/lvdfnd4/
     box: true

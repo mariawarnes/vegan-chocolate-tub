@@ -364,19 +364,28 @@ by the piece count of a different pack.
 - **Picked posts:** posts you find anywhere (Reddit, Facebook, TikTok, Instagram,
   YouTube) go in **Social media posts → Picked posts** in the editor
   (`content/social.yml`, `picked_posts`): the link, who posted it and when (both
-  optional), a short note in your own words on what's in it, and the chocolates it
-  mentions (their file names). Each shows first under *Spotted on social media* in the
-  popup of every chocolate listed, with links to the others on the same list. All picked posts, and the latest hashtag posts, also show under *Spotted on social media* below the cards on the main page. Give each one a *Picture* (the post's photo or a screenshot, uploaded in the editor and saved in `site/images`) and a few words on what it shows; it's shown on the card from this site, never loaded from the network. Hashtag posts get their first photo the same way: the build saves a copy with the site. A post without a picture gets a tile in its network's colour. Posts are listed newest first (a post with no date goes last, so add the date when you know it). Every picked post linked to chocolates has a **Build this box** button: it opens the box builder on those chocolates, one of each, at any shop, raising the budget to fit if needed. Any that aren't available right now (out of stock, no price, or ruled out by the allergy or alcohol choices) are highlighted and swapped for the nearest match: one sharing the most flavours, then the same brand, alcohol or not, and a similar pack size and price. A saved or shared box link swaps the same way. The post
-  itself only loads when someone taps **Show the post here**, with a note that it comes
-  from that network and may set cookies, so opening a chocolate never loads anything
-  from Reddit, Facebook or TikTok. Some posts can't be shown on other sites (their owner
-  doesn't allow it, as with many Facebook posts): untick *Show the post on the page*
-  (`embed: false`) and it's just a link. Tick *Shows a whole box or tin* (`box: true`)
-  for a post showing a finished box: it also shows under *Boxes people built* at the end
-  of the box builder, as an idea, even when none of its chocolates are on the site. The
-  build warns about a chocolate name that doesn't exist and a post linked to no chocolate
-  and not marked as a box (which doesn't show). TikTok posts get their date from the
-  video's address. Picked posts don't count as sightings.
+  optional), a short note in your own words on what's in it, the chocolates it
+  mentions (their file names), and a *Picture* (the post's photo or a screenshot,
+  uploaded in the editor and saved in `site/images`) with a few words on what it
+  shows. Each shows under *Spotted on social media* in the popup of every chocolate
+  listed, and with the latest hashtag posts below the cards on the main page, newest
+  first (a post with no date goes last, so add the date when you know it). A card has
+  the picture, who posted it and when, the note, and two buttons: **Build this box**
+  and **Open on** the network, which opens the post in a new tab. Nothing is loaded
+  from the network itself: the picture is the copy saved on the site. Hashtag posts
+  get their first photo the same way (the build saves a copy), and a post without a
+  picture gets a tile in its network's colour.
+  **Build this box** opens the box builder on the post's chocolates, one of each, at
+  any shop, raising the budget to fit if needed. Any that aren't available right now
+  (out of stock, no price, or ruled out by the allergy or alcohol choices) are
+  highlighted and swapped for the nearest match: one sharing the most flavours, then
+  the same brand, alcohol or not, and a similar pack size and price. A saved or shared
+  box link swaps the same way. Tick *Shows a whole box or tin* (`box: true`) for a
+  post showing a finished box: it also shows under *Boxes people built* at the end of
+  the box builder, even when none of its chocolates are on the site. The build warns
+  about a chocolate name that doesn't exist and a post linked to no chocolate and not
+  marked as a box (which doesn't show). TikTok posts get their date from the video's
+  address. Picked posts don't count as sightings.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.

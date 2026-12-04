@@ -914,56 +914,25 @@
     const ps = postsFor(c);
     const invite = `Seen it in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.`;
     if (!picked.length && !ps.length) return `<p class="muted small">No posts yet. ${invite}</p>`;
-    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p, c)]), ...ps.slice(0, 8).map((p) => [p, () => postItem(p)])]);
+    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p)]), ...ps.slice(0, 8).map((p) => [p, () => postItem(p)])]);
     return `<ul class="posts">${items.map(([, html]) => html()).join('')}</ul>
       ${ps.length ? '' : `<p class="muted small">${invite}</p>`}`;
   }
-  // A post picked by hand: who, where and when, a note on what's in it, the other
-  // chocolates it mentions, and the post itself on request.
+  // A post picked by hand: its picture, who, where and when, a note on what's in
+  // it, and two buttons: build its box, and open the post itself in a new tab.
   const monthText = (d) => (/^\d{4}-\d{2}/.test(d || '') ? new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : d || '');
-  function pickedItem(p, c = null, where = 'detail') {
+  function pickedItem(p) {
     const i = (data.picked_posts || []).indexOf(p);
-    const id = `embed-${where}-${i}`;
     const sub = p.network === 'Reddit' ? p.url.match(/\/r\/([^/]+)/)?.[1] : null;
-    const others = p.chocolates.filter((x) => x !== c?.id).map((x) => data.chocolates.find((y) => y.id === x)).filter(Boolean);
     return `<li class="picked">
         ${postImg(p)}
         <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[sub ? `r/${sub}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
         ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
-        ${others.length ? `<p class="muted small">${c ? 'Also on this list' : 'On this site'}: ${others.map((x) => `<a href="#${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}.</p>` : ''}
-        ${p.chocolates.length ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
         <div class="post-actions">
-          ${p.embed ? `<button type="button" class="linkish" data-embed="${i}" aria-expanded="false" aria-controls="${id}">Show the post here</button>` : ''}
-          <a href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
+          ${p.chocolates.length ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
+          <a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
         </div>
-        ${p.embed ? `<div class="post-embed" id="${id}" hidden></div><p class="muted small embed-note">Showing it here loads it from ${esc(p.network)}, which may set cookies.</p>` : ''}
       </li>`;
-  }
-  // "Show the post here": load the network's embed in place, only when asked.
-  function toggleEmbed(btn) {
-    const p = (data.picked_posts || [])[Number(btn.dataset.embed)];
-    const box = document.getElementById(btn.getAttribute('aria-controls'));
-    if (!p?.embed || !box) return;
-    const open = btn.getAttribute('aria-expanded') !== 'true';
-    btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'Hide the post' : 'Show the post here';
-    box.hidden = !open;
-    // The post itself shows the picture, so the card's copy steps aside.
-    const pic = btn.closest('li')?.querySelector('.post-img');
-    if (pic) pic.hidden = open;
-    if (open && !box.firstChild) {
-      const f = document.createElement('iframe');
-      f.src = p.embed.src;
-      f.title = `${p.network} post${p.author ? ` by ${p.author}` : ''}`;
-      f.width = p.embed.width;
-      f.height = p.embed.height;
-      f.style.aspectRatio = `${p.embed.width} / ${p.embed.height}`;
-      f.loading = 'lazy';
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.allow = 'accelerometer; gyroscope; encrypted-media; fullscreen; picture-in-picture; clipboard-write; web-share';
-      f.setAttribute('allowfullscreen', '');
-      box.append(f);
-    }
   }
   // The card's picture, saved with the site. A post without one gets a tile
   // in its network's colour, so every card has a picture.
@@ -990,15 +959,13 @@
     if (!el) return;
     const picked = data.picked_posts || [];
     const tagged = [...(data.posts || [])].sort((a, b) => ms(b.created_at) - ms(a.created_at)).slice(0, 6);
-    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p, null, 'page')]), ...tagged.map((p) => [p, () => postItem(p, true, null, true)])]);
+    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p)]), ...tagged.map((p) => [p, () => postItem(p, true, null, true)])]);
     if (!picked.length && !tagged.length) return;
     el.innerHTML = `<h2 id="social-title">Spotted on social media</h2>
       <p class="social-intro">Posts about the chocolates on this list. Seen one in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>
       <ul class="posts">${items.map(([, html]) => html()).join('')}</ul>`;
     el.hidden = false;
     el.addEventListener('click', (e) => {
-      const show = e.target.closest('[data-embed]');
-      if (show) return toggleEmbed(show);
       const build = e.target.closest('[data-build-box]');
       if (build) buildFromPost(data.picked_posts[Number(build.dataset.buildBox)]);
     });
@@ -1902,7 +1869,7 @@
   function boxGallery() {
     const boxes = data.boxes || [];
     const picked = (data.picked_posts || []).filter((p) => p.box);
-    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p, null, 'box')]), ...boxes.map((p) => [p, () => postItem(p, false, p.box_hash)])]);
+    const items = newestFirst([...picked.map((p) => [p, () => pickedItem(p)]), ...boxes.map((p) => [p, () => postItem(p, false, p.box_hash)])]);
     return `<section class="box-gallery" aria-labelledby="box-gallery-title">
         <h3 id="box-gallery-title">Boxes people built</h3>
         ${items.length ? `<ul class="posts">${items.map(([, html]) => html()).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
@@ -1998,7 +1965,6 @@
       if (link) { e.preventDefault(); return openLink(link.dataset.boxOpen); }
       const t = e.target.closest('button');
       if (!t) return;
-      if (t.dataset.embed != null) return toggleEmbed(t);
       if (t.dataset.buildBox != null) return buildFromPost(data.picked_posts[Number(t.dataset.buildBox)]);
       const d = t.dataset;
       if (d.boxShop) {
@@ -2234,8 +2200,6 @@
     $('#detail-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) return dlg.close();
-      const show = e.target.closest('[data-embed]');
-      if (show) return toggleEmbed(show);
       const build = e.target.closest('[data-build-box]');
       if (build) { dlg.close(); buildFromPost(data.picked_posts[Number(build.dataset.buildBox)]); }
     });
