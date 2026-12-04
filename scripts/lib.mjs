@@ -106,6 +106,8 @@ export function normaliseChocolate(raw, id) {
       .filter((s) => s.shop || s.url)
       // Prices are stored by link; an entry without a link gets its own key.
       .map((s, i) => ({ ...s, key: s.url || `${id}#${i}` })),
+    // No longer made: shown as discontinued, never put in a box.
+    discontinued: raw.discontinued === true || /^(yes|true)$/i.test(text(raw.discontinued)),
     last_seen: seenDate(raw.last_seen),
     seen_where: text(raw.seen_where),
     notes: text(raw.notes),

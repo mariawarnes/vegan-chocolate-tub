@@ -78,18 +78,6 @@
   // or a year), hashtag posts a time. A post with no date goes last.
   const postWhen = (p) => String(p.created_at || p.date || '');
   const newestFirst = (xs) => [...xs].sort((a, b) => postWhen(b[0]).localeCompare(postWhen(a[0])));
-  // A chocolate a post shows that isn't made any more: enough of one for the box
-  // builder to say so and find the nearest match.
-  const retired = new Map();
-  function retiredChocolate(id) {
-    if (!retired.size) {
-      for (const p of data.picked_posts || []) for (const d of p.discontinued || []) {
-        retired.set(d.id, { id: d.id, name: d.name, brand: d.brand, retired: true, vegan: 'accidentally', contains_alcohol: 'no', pieces_per_pack: null, shops: [], flavours: d.flavours.map((f) => ({ flavour: f, detail: '', qty: null })) });
-      }
-    }
-    return retired.get(id);
-  }
-  const buildable = (p) => p.chocolates.length > 0 || (p.discontinued || []).length > 0;
   // Set up by the box builder: opens a picked post's chocolates as a box.
   let buildFromPost = () => {};
   const hashtag = () => `#${data.social?.hashtag || 'VeganSelectionBox'}`;
@@ -128,6 +116,7 @@
     seen:     { label: 'Seen in a shop',  short: 'Seen',     rank: 1, tone: 'seen' },
     out:      { label: 'Out of stock online', short: 'Out of stock', rank: 2, tone: 'bad' },
     no_data:  { label: 'No current data', short: 'No data',  rank: 3, tone: 'none' },
+    discontinued: { label: 'Discontinued: no longer made', short: 'Discontinued', rank: 4, tone: 'gone' },
   };
 
   // The latest dated sighting: the "last seen" date typed in the editor, or a price
@@ -150,7 +139,8 @@
     // Shops that had a price that day, unless the typed note already names them.
     const shops = unique(priced.filter((p) => p.at === at).map((p) => p.shop)).filter((sh) => !where.includes(sh));
     const postShops = unique(posted.filter((p) => p.at === at && p.shop).map((p) => p.shop)).filter((sh) => !where.includes(sh) && !shops.includes(sh));
-    const onlyPosts = !where && !shops.length;
+    // Only from hashtag posts when nothing typed in the editor or read off a shop page says so.
+    const onlyPosts = !(typed && typed.at === at) && !shops.length;
     return {
       at,
       how: onlyPosts ? 'posted' : 'added',
@@ -174,10 +164,11 @@
     const seen = sighting(c);
     const seenRecent = !!seen && /^\d{4}-\d{2}-\d{2}$/.test(seen.at) && now - ms(seen.at) < SEEN_FOR;
 
-    const status = inStock.length ? 'in_stock' : seenRecent ? 'seen' : out.length ? 'out' : 'no_data';
+    const status = c.discontinued ? 'discontinued' : inStock.length ? 'in_stock' : seenRecent ? 'seen' : out.length ? 'out' : 'no_data';
     const names = (ls) => unique(ls.map((l) => l.s.shop)).join(', ');
     let detail;
-    if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
+    if (status === 'discontinued') detail = `No longer made${seen ? ` · last seen ${seenText(seen.at)}` : ''}`;
+    else if (status === 'in_stock') detail = `${inStock.length} of ${plural(tracked.length, 'tracked link')} · ${names(inStock)} · checked ${ago(lastChecked)}`;
     else if (status === 'seen') detail = `${seen.how} ${seenText(seen.at)}${seen.where ? ` · ${seen.where}` : ''}`;
     else if (status === 'out') detail = `${out.length} of ${plural(tracked.length, 'tracked link')} · ${lastInStock ? `last in stock ${fmtDate(lastInStock)}` : `not in stock since checks began${firstTracked ? ` ${fmtDate(firstTracked)}` : ''}`}`;
     else {
@@ -941,7 +932,7 @@
         <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[sub ? `r/${sub}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
         ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
         <div class="post-actions">
-          ${buildable(p) ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
+          ${p.chocolates.length ? `<button type="button" class="build-box" data-build-box="${i}">Build this box</button>` : ''}
           <a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
         </div>
       </li>`;
@@ -1060,6 +1051,7 @@
     const priced = [];
     const unpriced = [];
     for (const c of data.chocolates) {
+      if (c.discontinued) continue;
       if (box.noAlcohol && c.contains_alcohol !== 'no') continue;
       if (box.veganOnly && c.vegan !== 'certified') continue;
       if (box.allVegan && nonVegan(c).length) continue;
@@ -1088,7 +1080,7 @@
   // Why a chocolate can't go in the box right now, in a few words.
   function whyNotInBox(c) {
     if (!c) return 'no longer on the site';
-    if (c.retired) return 'discontinued';
+    if (c.discontinued) return 'discontinued';
     if (box.noAlcohol && c.contains_alcohol !== 'no') return 'it has alcohol, which you left out';
     if (box.veganOnly && c.vegan !== 'certified') return "it isn't labelled vegan";
     if (box.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
@@ -1159,7 +1151,7 @@
         else out.push([id, count]);
       }
       for (const [id, count] of out) {
-        const c = data.chocolates.find((y) => y.id === id) || retiredChocolate(id);
+        const c = data.chocolates.find((y) => y.id === id);
         const why = whyNotInBox(c);
         const taken = new Set([...Object.keys(box.fixed), ...picks.map((x) => x.c.id)]);
         const alt = c && nearestMatch(c, priced.filter((x) => !taken.has(x.c.id)));
@@ -1329,9 +1321,7 @@
     const codes = data.codes;
     // A saved box keeps every chocolate in its link, even one that isn't
     // available right now, so it comes back when it's in stock again.
-    const items = box.fixed
-      ? Object.entries(box.fixed).map(([id, n]) => [id.startsWith('retired-') ? plan.picks.find((x) => x.fixedId === id)?.c.id : id, n]).filter(([id]) => id)
-      : plan.picks.map((x) => [x.c.id, x.count]);
+    const items = box.fixed ? Object.entries(box.fixed) : plan.picks.map((x) => [x.c.id, x.count]);
     const code = (id) => codes.chocolates[id] || (id.startsWith('gone-') ? id.slice(5) : '');
     const parts = [items.map(([id, n]) => `${code(id)}${n > 1 ? n : ''}`).join('')];
     parts.push(prices ? `b${box.budget}` : 'n');
@@ -1951,8 +1941,8 @@
     // alcohol choices still apply, so anything they rule out is swapped too. The
     // budget goes up to fit the box if it has to.
     buildFromPost = (p) => {
-      if (!p || !buildable(p)) return;
-      Object.assign(box, { fixed: Object.fromEntries([...p.chocolates, ...(p.discontinued || []).map((d) => d.id)].map((id) => [id, 1])), source: { network: p.network, author: p.author }, shops: null, step: 3, qty: {}, hidePrices: false });
+      if (!p?.chocolates?.length) return;
+      Object.assign(box, { fixed: Object.fromEntries(p.chocolates.map((id) => [id, 1])), source: { network: p.network, author: p.author }, shops: null, step: 3, qty: {}, hidePrices: false });
       const total = planBox().picks.reduce((n, x) => n + x.price * x.count, 0);
       if (total > box.budget) box.budget = Math.ceil(total / 5) * 5;
       shownStep = null;
@@ -2088,7 +2078,7 @@
   function render() {
     const key = focusKey(document.activeElement);
     const { textMatch, fuzzyUsed } = runSearch();
-    const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort(SORTS[state.sort]);
+    const list = data.chocolates.filter((c) => textMatch(c) && passesFacets(c)).sort((a, b) => (a.discontinued ? 1 : 0) - (b.discontinued ? 1 : 0) || SORTS[state.sort](a, b));
 
     renderFacets(textMatch);
 

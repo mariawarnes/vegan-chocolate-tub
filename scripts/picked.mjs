@@ -38,21 +38,6 @@ function imageOf(raw) {
   return { image: { src, alt: String(raw.image_alt || '').replace(/\s+/g, ' ').trim() }, bad_image: null };
 }
 
-// Chocolates in a post that aren't made any more, so aren't on the site. Each has
-// a name and, so "Build this box" can find the nearest match, a brand and flavours.
-const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-function discontinuedOf(raw) {
-  const items = Array.isArray(raw.discontinued) ? raw.discontinued : [];
-  return items.map((d) => (typeof d === 'string' ? { name: d } : d || {}))
-    .map((d) => ({
-      id: `retired-${slug(String(d.name || ''))}`,
-      name: String(d.name || '').replace(/\s+/g, ' ').trim(),
-      brand: String(d.brand || '').trim() || null,
-      flavours: (Array.isArray(d.flavours) ? d.flavours : String(d.flavours || '').split(',')).map((f) => String(f || '').trim()).filter(Boolean),
-    }))
-    .filter((d) => d.name);
-}
-
 const dateText = (v) => {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   const s = String(v ?? '').trim();
@@ -74,7 +59,6 @@ export function pickedPost(raw, chocolateIds) {
     date: dateText(raw.date) || dateFromUrl(url),
     says: String(raw.says || '').replace(/\s+/g, ' ').trim() || null,
     chocolates: listed.filter((id) => ids.has(id)),
-    discontinued: discontinuedOf(raw),
     unknown: listed.filter((id) => !ids.has(id)),
     // A post showing a whole box or tin also shows under "Boxes people built".
     box: raw.box === true,

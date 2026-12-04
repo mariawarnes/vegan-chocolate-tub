@@ -53,13 +53,8 @@ picked_posts:
       A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan: Morrisons Gianduiotto and NOMO caramels (both
       since discontinued), with Whitakers strawberry, orange and rose creams.
     chocolates:
+      - morrisons-gianduiotto
+      - nomo-caramels
       - whitakers-strawberry-creams
       - whitakers-orange-creams
       - whitakers-rose-violet-creams
-    discontinued:
-      - name: Morrisons Gianduiotto
-        brand: Morrisons
-        flavours: [Nut]
-      - name: NOMO Caramels
-        brand: NOMO
-        flavours: [Caramel]

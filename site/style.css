@@ -55,6 +55,7 @@ code { font-size: .85em; background: rgba(0, 0, 0, .25); padding: 1px 5px; borde
 .tone-bad  { --tone: var(--bad);  --tone-ink: var(--bad-ink);  --tone-bg: var(--bad-bg); }
 .tone-warn { --tone: var(--warn); --tone-ink: var(--warn-ink); --tone-bg: var(--warn-bg); }
 .tone-none { --tone: var(--none); --tone-ink: var(--none-ink); --tone-bg: var(--none-bg); }
+.tone-gone { --tone: #7a6a5a; --tone-ink: #4a3c30; --tone-bg: #ece4d8; }
 /* "seen" uses the good colour with diagonal stripes, so it never relies on colour alone */
 .seg.tone-seen, .swatch.tone-seen, .tile.tone-seen .swatch, .status.tone-seen .dot {
   background: repeating-linear-gradient(135deg, var(--good) 0 3px, #8fd99a 3px 6px);

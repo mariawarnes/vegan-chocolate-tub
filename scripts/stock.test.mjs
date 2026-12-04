@@ -349,3 +349,9 @@ test('uses stock typed in the editor when it is newer than the checker', () => {
   // the editor's "in"/"out" are read case-insensitively
   assert.equal(normaliseChocolate({ shops: [{ shop: 'Tesco', stock: 'Out', stock_seen: '2026-12-03' }] }, 'x').shops[0].stock, 'out');
 });
+
+test('reads whether a chocolate is discontinued', () => {
+  assert.equal(normaliseChocolate({ name: 'A', discontinued: true }, 'a').discontinued, true);
+  assert.equal(normaliseChocolate({ name: 'A', discontinued: 'yes' }, 'a').discontinued, true);
+  assert.equal(normaliseChocolate({ name: 'A' }, 'a').discontinued, false);
+});
