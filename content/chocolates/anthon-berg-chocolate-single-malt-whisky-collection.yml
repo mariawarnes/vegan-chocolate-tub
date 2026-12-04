@@ -1,0 +1,32 @@
+name: Anthon Berg Chocolate Single Malt Whisky Collection
+brand: Anthon Berg
+vegan: accidentally
+contains_alcohol: "yes"
+sizes:
+  - 78g
+pieces_per_pack: 10
+flavours:
+  - flavour: Liqueur
+    detail: The Singleton
+    qty: 2
+  - flavour: Liqueur
+    detail: Dalwhinnie
+    qty: 2
+  - flavour: Liqueur
+    detail: Oban
+    qty: 2
+  - flavour: Liqueur
+    detail: Talisker
+    qty: 2
+  - flavour: Liqueur
+    detail: Lagavulin
+    qty: 2
+shops:
+  - shop: Card Factory
+    url: https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html
+    auto_check: true
+    stock: out
+    stock_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: Card Factory website
+notes: cane sugar, cocoa mass, cocoa butter, whiskey 7%, alcohol
