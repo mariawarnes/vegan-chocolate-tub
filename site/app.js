@@ -136,8 +136,10 @@
   // Posts tagged with the hashtag count too: "posted" rather than "added".
   function sighting(c) {
     const typed = c.last_seen ? { at: c.last_seen, where: c.seen_where || '' } : null;
-    // A price read off a page that said out of stock that day (or since) isn't a sighting.
+    // A price read off a page that said out of stock that day (or since) isn't a
+    // sighting: out of stock as reported with the price, or as the checker found.
     const outSince = (s) => {
+      if (s.stock === 'out' && s.stock_seen && s.stock_seen >= s.price_seen) return true;
       const k = data.stock[s.key || s.url]?.last_known;
       return !!k && ['out_of_stock', 'gone'].includes(k.status) && k.at.slice(0, 10) >= s.price_seen;
     };

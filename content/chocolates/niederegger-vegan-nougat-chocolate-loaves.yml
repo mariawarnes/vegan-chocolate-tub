@@ -16,5 +16,5 @@ shops:
     price_seen: 2026-12-04
     stock: out
     stock_seen: 2026-12-04
-last_seen: 2026-12-04
-seen_where: Grape Tree website
+last_seen:
+seen_where:

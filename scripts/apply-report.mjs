@@ -62,8 +62,10 @@ for (const c of report.new_chocolates) {
   for (const f of c.flavours) if (!flavours.includes(f.flavour)) throw new Error(`"${f.flavour}" isn't in the flavour list (content/flavours.yml)`);
   const mine = report.entries.filter((e) => e.id === c.id);
   if (!mine.length) throw new Error(`The new product ${c.name} has no shop in the report`);
-  const seen = mine.map((e) => e.seen).sort().pop();
-  const where = [...new Set(mine.map((e) => e.shop))];
+  // Seen where it was listed and not out of stock; an out-of-stock report isn't a sighting.
+  const listed = mine.filter((e) => e.stock !== 'out');
+  const seen = listed.map((e) => e.seen).sort().pop() || '';
+  const where = [...new Set(listed.map((e) => e.shop))];
   const text = [
     `name: ${q(c.name)}`,
     `brand: ${c.brand ? q(c.brand) : ''}`.trimEnd(),
@@ -75,8 +77,8 @@ for (const c of report.new_chocolates) {
       ? `flavours:\n${c.flavours.map((f) => `  - flavour: ${q(f.flavour)}\n${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}`).join('\n')}`
       : 'flavours: []',
     'shops: []',
-    `last_seen: ${seen}`,
-    `seen_where: ${q(`${where.join(' and ')} website${where.length > 1 ? 's' : ''}`)}`,
+    `last_seen:${seen ? ` ${seen}` : ''}`,
+    `seen_where:${where.length ? ` ${q(`${where.join(' and ')} website${where.length > 1 ? 's' : ''}`)}` : ''}`,
     ...(c.barcode ? [`barcode: "${c.barcode}"`] : []),
     ...(c.notes ? [`notes: ${q(c.notes)}`] : []),
     '',
