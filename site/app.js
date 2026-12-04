@@ -953,13 +953,33 @@
       box.append(f);
     }
   }
-  function postItem(p, facts = true, open = null) {
+  function postItem(p, facts = true, open = null, about = false) {
+    const c = about && p.product ? data.chocolates.find((x) => x.id === p.product) : null;
     return `<li>
         <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}${NEW_TAB}</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
         ${facts && (p.shop || p.price) ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
         <p class="post-text">${esc(p.text)}</p>
+        ${c ? `<p class="muted small">About <a href="#${esc(c.id)}">${esc(c.name)}</a>.</p>` : ''}
         ${open && isBoxHash(open) ? `<a class="post-open" href="${esc(open)}" data-box-open="${esc(open)}">Open this box</a>` : ''}
       </li>`;
+  }
+
+  // Under the cards: every picked post, newest first, then the latest hashtag
+  // posts. Each post itself only loads when asked for.
+  function renderSocial() {
+    const el = $('#social');
+    if (!el) return;
+    const picked = [...(data.picked_posts || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const tagged = [...(data.posts || [])].sort((a, b) => ms(b.created_at) - ms(a.created_at)).slice(0, 6);
+    if (!picked.length && !tagged.length) return;
+    el.innerHTML = `<h2 id="social-title">Spotted on social media</h2>
+      <p class="social-intro">Posts about the chocolates on this list. Seen one in a shop? Post it on Bluesky or Mastodon with <b>${esc(hashtag())}</b>, with the shop and price, and it shows up here.</p>
+      <ul class="posts">${picked.map((p) => pickedItem(p, null, 'page')).join('')}${tagged.map((p) => postItem(p, true, null, true)).join('')}</ul>`;
+    el.hidden = false;
+    el.addEventListener('click', (e) => {
+      const show = e.target.closest('[data-embed]');
+      if (show) toggleEmbed(show);
+    });
   }
 
   // Floating "liveness" indicator: how fresh the data is, with details on tap.
@@ -2129,6 +2149,7 @@
     initWhyTips();
     initBox();
     renderLive();
+    renderSocial();
     render();
     if (location.hash.length > 1 && !isBoxHash()) openDetail(decodeURIComponent(location.hash.slice(1)));
   }

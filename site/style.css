@@ -520,3 +520,11 @@ tr.nv-row td { background: #fde8e4; }
 .post-embed { margin-top: 10px; }
 .post-embed iframe { display: block; border: 0; border-radius: 10px; background: #fff; max-width: 100%; height: auto; }
 .embed-note { margin: 4px 0 0; }
+
+/* Spotted on social media, under the cards */
+.social-section { margin-top: 28px; }
+.social-section h2 { margin: 0 0 4px; color: var(--gold-soft); font-size: 1.25rem; }
+.social-intro { color: #e9dcc4; margin: 0 0 12px; font-size: .95rem; }
+.social-intro b { color: #fff; }
+.social-section .posts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 12px; color: var(--ink); }
+.social-section .posts a { color: #8a3a10; }
