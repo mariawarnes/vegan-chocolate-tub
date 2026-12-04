@@ -23,8 +23,8 @@ shops:
     stock: in
     stock_seen: 2026-12-04
   - shop: Tesco
-    url:
-    auto_check: false
+    url: https://www.tesco.com/shop/en-GB/products/330771564
+    auto_check: true
     price: "2.50"
     price_seen: 2026-12-04
 last_seen: 2026-12-03
