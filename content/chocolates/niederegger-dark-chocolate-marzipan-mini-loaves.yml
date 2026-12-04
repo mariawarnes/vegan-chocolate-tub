@@ -27,6 +27,14 @@ shops:
     price_seen: 2026-12-04
     stock: in
     stock_seen: 2026-12-04
+  - shop: Grape Tree
+    url: https://www.grapetree.co.uk/niederegger-vegan-nougat-chocolate-loaves-100g
+    auto_check: true
+    size: 100g
+    price: "4.99"
+    price_seen: 2026-12-04
+    stock: out
+    stock_seen: 2026-12-04
 last_seen: 2026-12-03
 seen_where: Waitrose website
 notes: >-
