@@ -214,6 +214,6 @@ test('adds a shop to the shop list and to the editor, which still match', () => 
   const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
   assert.deepEqual(field.options.values, list.map((s) => s.name));
   // Nothing else in the editor changed.
-  assert.equal(addShopToEditor(pages, shop).replace(`                - "Home Bargains"\n`, ''), pages);
+  assert.equal(addShopToEditor(pages, shop).replace(/ {16}- "Home Bargains"\r?\n/, ''), pages);
   assert.equal(yaml.load(addShopToList(shops, { name: 'Trolley Shop', website: '' })).shops.at(-1).website, null);
 });
