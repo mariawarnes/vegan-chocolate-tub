@@ -1,0 +1,23 @@
+name: Zaini Boero Cherry Liqueur Chocolates
+brand: Zaini
+vegan: accidentally
+contains_alcohol: "yes"
+sizes:
+  - 187g
+pieces_per_pack:
+flavours:
+  - flavour: Cherry
+    qty:
+shops:
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/products/zaini-boero-cherry-liqueur-chocolates
+    auto_check: true
+    price: "4.79"
+    was_price: "5.99"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: Lakeland website
+barcode: "8004735124415"
+notes: Contains soya. May contain Tree nuts and Milk
