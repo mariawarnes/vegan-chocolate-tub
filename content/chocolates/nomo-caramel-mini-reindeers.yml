@@ -20,7 +20,17 @@ shops:
     url: https://www.sainsburys.co.uk/groceries/product/nomo-5-x-10-6g-caramel-chocolate-bars
     auto_check: true
     price: "2.85"
-    price_seen: 2026-12-03
+    price_seen: 2026-12-04
+  - shop: Morrisons
+    url:
+    auto_check: false
+    price: "2.75"
+    price_seen: 2026-12-04
+  - shop: Tesco
+    url:
+    auto_check: false
+    price: "2.75"
+    price_seen: 2026-12-04
 last_seen: 2026-12-03
 seen_where: Asda and Sainsbury's websites
 notes: >-
