@@ -1,0 +1,23 @@
+name: 12 Dark Chocolate Bottles Liqueur Crate
+brand: Abtey
+vegan: accidentally
+contains_alcohol: "yes"
+sizes:
+  - 155g
+pieces_per_pack: 12
+flavours:
+  - flavour: Liqueur
+    qty:
+shops:
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/products/12-dark-chocolate-bottles-liqueur-crate-155g
+    auto_check: true
+    price: "11.19"
+    was_price: "13.99"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: Lakeland website
+barcode: "3120470128497"
+notes: Contains soya. May contain nuts and milk.
