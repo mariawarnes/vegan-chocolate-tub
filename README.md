@@ -269,7 +269,8 @@ by the piece count of a different pack.
 ## The page
 
 - **Liveness indicator:** a floating pill in the bottom-left corner. Green and pulsing
-  when a check ran in the last 6 hours, amber when it's older, grey before any check.
+  for 6 hours after a check, then plain green; amber once the last check is over a week
+  old, grey before any check.
   Tap it for when the list was last updated, when stock and prices were last checked,
   and when posts were last collected (and from which networks). The page never says
   how something got in, only when it was added, posted or checked.

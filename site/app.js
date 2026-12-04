@@ -972,7 +972,7 @@
     const lastCheck = checks.at(-1) || null;
     const updated = [...added, ...postTimes, ...checks].filter(Boolean).sort().pop();
     const age = lastCheck ? now - ms(lastCheck) : Infinity;
-    const tone = age < 6 * HOUR ? 'live' : age < 2 * DAY ? 'late' : 'idle';
+    const tone = !lastCheck ? 'idle' : age < 6 * HOUR ? 'live' : age < 7 * DAY ? 'ok' : 'late';
     const label = tone === 'live' ? `Live · checked ${ago(lastCheck)}` : lastCheck ? `Checked ${ago(lastCheck)}` : `Updated ${updated ? seenText(updated.slice(0, 10)) : '—'}`;
     const src = Object.entries(data.social?.sources || {});
     el.innerHTML = `<summary><span class="live-dot is-${tone}" aria-hidden="true"></span><span>${esc(label)}</span></summary>
