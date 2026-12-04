@@ -4,6 +4,7 @@ vegan: accidentally
 contains_alcohol: "yes"
 sizes:
   - 200g box
+  - 100g
 pieces_per_pack: 16
 flavours:
   - flavour: Marzipan
@@ -13,8 +14,19 @@ shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/niederegger-dark-chocolate-marzipan-mini-loaves/324108-1-2
     auto_check: true
+    size: 200g box
+    pieces: 16
     price: "12.00"
     price_seen: 2026-12-04
+  - shop: Selfridges
+    url: https://www.selfridges.com/GB/en/product/niederegger-mini-marzipan-plain-chocolate-loaves-100g_R01956856/
+    auto_check: true
+    size: 100g
+    pieces: 8
+    price: "7.49"
+    price_seen: 2026-12-04
+    stock: in
+    stock_seen: 2026-12-04
 last_seen: 2026-12-03
 seen_where: Waitrose website
 notes: >-
