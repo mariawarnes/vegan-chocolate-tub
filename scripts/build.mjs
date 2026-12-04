@@ -112,7 +112,7 @@ async function build() {
   const picked = (socialFile.picked_posts || []).map((p) => pickedPost(p, chocolates.map((c) => c.id))).filter(Boolean);
   for (const p of picked) {
     if (p.unknown.length) console.warn(`Picked post ${p.url}: no chocolate called ${p.unknown.join(', ')}.`);
-    if (!p.chocolates.length) console.warn(`Picked post ${p.url} isn't linked to any chocolate, so it doesn't show.`);
+    if (!p.chocolates.length && !p.box) console.warn(`Picked post ${p.url} isn't linked to any chocolate or marked as a whole box, so it doesn't show.`);
   }
   const matched = matchPosts(social.posts || [], chocolates, Object.keys(shopInfo), hidden);
   const posts = matched.filter((p) => p.product);
@@ -140,7 +140,7 @@ async function build() {
         source: 'Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).',
       },
       chocolates, stock, shops, flavours, posts, boxes,
-      picked_posts: picked.filter((p) => p.chocolates.length).map(({ unknown, ...p }) => p),
+      picked_posts: picked.filter((p) => p.chocolates.length || p.box).map(({ unknown, ...p }) => p),
       // Short codes for box links (scripts/codes.mjs).
       codes: {
         chocolates: assignCodes(chocolates.map((c) => c.id), 4),

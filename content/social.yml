@@ -5,10 +5,13 @@ hidden_posts: []
 # Each one shows in the popup of every chocolate listed under "chocolates" (the
 # file names in content/chocolates, without .yml). "says" is a short note in your
 # own words about what's in it. The post itself only loads when someone taps
-# "Show the post here". Some posts can't be shown that way (their owner doesn't
-# allow it): set "embed: false" and it's just a link.
+# "Show the post here". "box: true" marks a post showing a whole box or tin: it
+# also shows under "Boxes people built" in the box builder, even when none of its
+# chocolates are on the site. Some posts can't be shown on the page (their owner
+# doesn't allow it): set "embed: false" and it's just a link.
 picked_posts:
   - url: https://www.reddit.com/r/veganuk/comments/1gjirhe/comment/lvdfnd4/
+    box: true
     says: >-
       A selection box of Whitakers mint creams, Vergani limoncello dark chocolates, Vegolino, Monty Bojangles
       vegan truffles, Elizabeth Shaw mints, mini NOMO bars and chocolate cherry liqueurs.
@@ -28,12 +31,17 @@ picked_posts:
       - elizabeth-shaw-dark-mint-crisp
   - url: https://www.facebook.com/reel/1270137121814953/
     author: Sweet Pea's
+    box: true
     says: >-
       Building a vegan Christmas chocolate tin like Quality Street or Roses, with where to buy each one, including
       Morrisons Dark Chocolate Mint Cremes.
     chocolates:
       - morrisons-dark-chocolate-mint-cremes
-  - url: https://www.facebook.com/story.php?story_fbid=2884074188506511&id=100044411650203
-    embed: false
-    says:
+  - url: https://www.facebook.com/100044411650203/posts/2884074188506511/
+    author: Vegan Food UK - News
+    box: true
+    date: 2020-11-18
+    says: >-
+      A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan, filled with foil-wrapped vegan chocolates
+      including Morrisons The Best bars.
     chocolates: []

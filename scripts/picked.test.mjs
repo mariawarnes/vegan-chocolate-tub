@@ -33,4 +33,6 @@ test('tidies a picked post', () => {
   assert.deepEqual(p.unknown, ['nope']);
   assert.equal(pickedPost({ url: 'https://www.facebook.com/reel/1/', embed: false }, []).embed, null);
   assert.equal(pickedPost({ url: 'not a link' }, []), null);
+  assert.equal(pickedPost({ url: 'https://www.facebook.com/reel/1/', box: true }, []).box, true);
+  assert.equal(p.box, false);
 });

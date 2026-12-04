@@ -92,6 +92,8 @@ export function pickedPost(raw, chocolateIds) {
     says: String(raw.says || '').replace(/\s+/g, ' ').trim() || null,
     chocolates: listed.filter((id) => ids.has(id)),
     unknown: listed.filter((id) => !ids.has(id)),
+    // A post showing a whole box or tin also shows under "Boxes people built".
+    box: raw.box === true,
     embed: raw.embed === false ? null : embedOf(url),
   };
 }

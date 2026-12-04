@@ -371,9 +371,12 @@ by the piece count of a different pack.
   from that network and may set cookies, so opening a chocolate never loads anything
   from Reddit, Facebook or TikTok. Some posts can't be shown on other sites (their owner
   doesn't allow it, as with many Facebook posts): untick *Show the post on the page*
-  (`embed: false`) and it's just a link. The build warns about a chocolate name that
-  doesn't exist and a post linked to no chocolate (which doesn't show). TikTok posts get
-  their date from the video's address. Picked posts don't count as sightings.
+  (`embed: false`) and it's just a link. Tick *Shows a whole box or tin* (`box: true`)
+  for a post showing a finished box: it also shows under *Boxes people built* at the end
+  of the box builder, as an idea, even when none of its chocolates are on the site. The
+  build warns about a chocolate name that doesn't exist and a post linked to no chocolate
+  and not marked as a box (which doesn't show). TikTok posts get their date from the
+  video's address. Picked posts don't count as sightings.
 - **Popup:** click a card for everything known: a per-shop table with the current
   result, how it was read, when it was checked, how long it's been that way, when it
   was last in stock, the % of the last 30 days it was in stock, and a 30-day timeline.

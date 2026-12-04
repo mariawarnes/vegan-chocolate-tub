@@ -914,19 +914,20 @@
   // A post picked by hand: who, where and when, a note on what's in it, the other
   // chocolates it mentions, and the post itself on request.
   const monthText = (d) => (/^\d{4}-\d{2}/.test(d || '') ? new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : d || '');
-  function pickedItem(p, c) {
+  function pickedItem(p, c = null, where = 'detail') {
     const i = (data.picked_posts || []).indexOf(p);
-    const where = p.network === 'Reddit' ? p.url.match(/\/r\/([^/]+)/)?.[1] : null;
-    const others = p.chocolates.filter((id) => id !== c.id).map((id) => data.chocolates.find((x) => x.id === id)).filter(Boolean);
+    const id = `embed-${where}-${i}`;
+    const sub = p.network === 'Reddit' ? p.url.match(/\/r\/([^/]+)/)?.[1] : null;
+    const others = p.chocolates.filter((x) => x !== c?.id).map((x) => data.chocolates.find((y) => y.id === x)).filter(Boolean);
     return `<li class="picked">
-        <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[where ? `r/${where}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
+        <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[sub ? `r/${sub}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
         ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
-        ${others.length ? `<p class="muted small">Also on this list: ${others.map((x) => `<a href="#${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}.</p>` : ''}
+        ${others.length ? `<p class="muted small">${c ? 'Also on this list' : 'On this site'}: ${others.map((x) => `<a href="#${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}.</p>` : ''}
         <div class="post-actions">
-          ${p.embed ? `<button type="button" class="linkish" data-embed="${i}" aria-expanded="false" aria-controls="embed-${i}">Show the post here</button>` : ''}
+          ${p.embed ? `<button type="button" class="linkish" data-embed="${i}" aria-expanded="false" aria-controls="${id}">Show the post here</button>` : ''}
           <a href="${esc(p.url)}" target="_blank" rel="noopener">Open on ${esc(p.network)}${NEW_TAB}</a>
         </div>
-        ${p.embed ? `<div class="post-embed" id="embed-${i}" hidden></div><p class="muted small embed-note">Showing it here loads it from ${esc(p.network)}, which may set cookies.</p>` : ''}
+        ${p.embed ? `<div class="post-embed" id="${id}" hidden></div><p class="muted small embed-note">Showing it here loads it from ${esc(p.network)}, which may set cookies.</p>` : ''}
       </li>`;
   }
   // "Show the post here": load the network's embed in place, only when asked.
@@ -1800,9 +1801,10 @@
 
   function boxGallery() {
     const boxes = data.boxes || [];
+    const picked = (data.picked_posts || []).filter((p) => p.box);
     return `<section class="box-gallery" aria-labelledby="box-gallery-title">
         <h3 id="box-gallery-title">Boxes people built</h3>
-        ${boxes.length ? `<ul class="posts">${boxes.map((p) => postItem(p, false, p.box_hash)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
+        ${boxes.length || picked.length ? `<ul class="posts">${picked.map((p) => pickedItem(p, null, 'box')).join('')}${boxes.map((p) => postItem(p, false, p.box_hash)).join('')}</ul>` : '<p class="muted small">None yet. Yours could be the first.</p>'}
       </section>`;
   }
 
@@ -1881,6 +1883,7 @@
       if (link) { e.preventDefault(); return openLink(link.dataset.boxOpen); }
       const t = e.target.closest('button');
       if (!t) return;
+      if (t.dataset.embed != null) return toggleEmbed(t);
       const d = t.dataset;
       if (d.boxShop) {
         const set = new Set(box.shops || boxShops());
