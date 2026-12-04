@@ -1,0 +1,20 @@
+name: Niederegger Vegan Nougat Chocolate Loaves
+brand: Niederegger
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 100g
+pieces_per_pack: 8
+flavours:
+  - flavour: Nougat
+    qty:
+shops:
+  - shop: Grape Tree
+    url: https://www.grapetree.co.uk/niederegger-vegan-nougat-chocolate-loaves-100g
+    auto_check: true
+    price: "4.99"
+    price_seen: 2026-12-04
+    stock: out
+    stock_seen: 2026-12-04
+last_seen: 2026-12-04
+seen_where: Grape Tree website

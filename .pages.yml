@@ -151,6 +151,7 @@ content:
                 - "Rose & violet"
                 - "Cookie"
                 - "Liqueur"
+                - "Nougat"
           - { name: detail, label: "Detail (the product's own name, e.g. Caramel Haze)", type: string }
           - { name: qty, label: Quantity per pack, type: number }
           - { name: not_vegan, label: "Not vegan? Say why, e.g. Contains milk (leave blank if this flavour is vegan)", type: string }
