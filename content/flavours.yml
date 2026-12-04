@@ -4,6 +4,10 @@
 flavours:
   - name: Chocolate
     icon: 🍫
+  - name: White chocolate
+    icon: 🤍
+  - name: Vanilla
+    icon: 🍦
   - name: Mint
     icon: 🌿
   - name: Orange

@@ -131,6 +131,8 @@ content:
             options:
               values:
                 - "Chocolate"
+                - "White chocolate"
+                - "Vanilla"
                 - "Mint"
                 - "Orange"
                 - "Lemon"

@@ -1,0 +1,31 @@
+name: Asda Free From Truffle Selection
+brand: Asda
+vegan: accidentally
+contains_alcohol: "no"
+sizes: []
+pieces_per_pack: 16
+flavours:
+  - flavour: Chocolate
+    detail: Plain
+    qty:
+  - flavour: Vanilla
+    detail: Vanilla
+    qty:
+  - flavour: Orange
+    detail: Orange
+    qty:
+  - flavour: Caramel
+    detail: Salted caramel
+    qty:
+  - flavour: Strawberry
+    detail: Strawberry
+    qty:
+shops:
+  - shop: Asda
+    url:
+    auto_check: false
+last_seen: 2021-12
+seen_where: Asda
+notes: >-
+  From Asda's Free From range, £4.50 for 16 truffles in December 2021: plain, vanilla, orange, salted caramel and
+  strawberry. Not seen since; check the shelf and the pack's vegan label.
