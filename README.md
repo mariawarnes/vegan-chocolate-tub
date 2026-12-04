@@ -366,7 +366,7 @@ by the piece count of a different pack.
   (`content/social.yml`, `picked_posts`): the link, who posted it and when (both
   optional), a short note in your own words on what's in it, and the chocolates it
   mentions (their file names). Each shows first under *Spotted on social media* in the
-  popup of every chocolate listed, with links to the others on the same list. All picked posts, and the latest hashtag posts, also show under *Spotted on social media* below the cards on the main page. The post
+  popup of every chocolate listed, with links to the others on the same list. All picked posts, and the latest hashtag posts, also show under *Spotted on social media* below the cards on the main page. Give each one a *Picture* (the post's photo or a screenshot, uploaded in the editor and saved in `site/images`) and a few words on what it shows; it's shown on the card from this site, never loaded from the network. Hashtag posts get their first photo the same way: the build saves a copy with the site. A post without a picture gets a tile in its network's colour. The post
   itself only loads when someone taps **Show the post here**, with a note that it comes
   from that network and may set cookies, so opening a chocolate never loads anything
   from Reddit, Facebook or TikTok. Some posts can't be shown on other sites (their owner

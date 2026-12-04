@@ -920,6 +920,7 @@
     const sub = p.network === 'Reddit' ? p.url.match(/\/r\/([^/]+)/)?.[1] : null;
     const others = p.chocolates.filter((x) => x !== c?.id).map((x) => data.chocolates.find((y) => y.id === x)).filter(Boolean);
     return `<li class="picked">
+        ${postImg(p)}
         <div class="post-head"><span class="post-net">${esc(p.network)}</span><span class="muted small">${[sub ? `r/${sub}` : '', p.author, monthText(p.date)].filter(Boolean).map(esc).join(' · ')}</span></div>
         ${p.says ? `<p class="post-text">${esc(p.says)}</p>` : ''}
         ${others.length ? `<p class="muted small">${c ? 'Also on this list' : 'On this site'}: ${others.map((x) => `<a href="#${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}.</p>` : ''}
@@ -939,6 +940,9 @@
     btn.setAttribute('aria-expanded', String(open));
     btn.textContent = open ? 'Hide the post' : 'Show the post here';
     box.hidden = !open;
+    // The post itself shows the picture, so the card's copy steps aside.
+    const pic = btn.closest('li')?.querySelector('.post-img');
+    if (pic) pic.hidden = open;
     if (open && !box.firstChild) {
       const f = document.createElement('iframe');
       f.src = p.embed.src;
@@ -953,9 +957,16 @@
       box.append(f);
     }
   }
+  // The card's picture, saved with the site. A post without one gets a tile
+  // in its network's colour, so every card has a picture.
+  function postImg(p) {
+    if (p.image?.src) return `<img class="post-img" src="${esc(p.image.src)}" alt="${esc(p.image.alt || '')}" loading="lazy" decoding="async">`;
+    return `<div class="post-img post-img-none net-${esc(String(p.network).toLowerCase().replace(/[^a-z]/g, ''))}" aria-hidden="true"><span>${esc(p.network)}</span></div>`;
+  }
   function postItem(p, facts = true, open = null, about = false) {
     const c = about && p.product ? data.chocolates.find((x) => x.id === p.product) : null;
     return `<li>
+        ${postImg(p)}
         <div class="post-head"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}${NEW_TAB}</a><span class="muted small">${esc(p.network)} · ${esc(ago(p.created_at))}</span></div>
         ${facts && (p.shop || p.price) ? `<div class="post-facts">${p.shop ? `${shopIcon(p.shop, null, 'tiny')}<b>${esc(p.shop)}</b>` : ''}${p.price ? ` <b>£${esc(p.price)}</b>` : ''}</div>` : ''}
         <p class="post-text">${esc(p.text)}</p>

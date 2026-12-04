@@ -2,6 +2,10 @@
 # Sign in at https://app.pagescms.org with GitHub, pick this repo, and you get
 # a simple form for every chocolate. Each one is saved as a small, readable
 # YAML file in content/chocolates/.
+# Pictures uploaded in the editor are saved in site/images and published with the site.
+media:
+  input: site/images
+  output: /images
 content:
   - name: shops
     label: Shops
@@ -57,6 +61,14 @@ content:
             description: The chocolate's file name, without .yml (e.g. vegolino).
             type: string
             list: true
+          - name: image
+            label: Picture
+            description: A picture from the post (its photo, or a screenshot), shown on the card. It's saved on this site, so showing it doesn't contact the network.
+            type: image
+          - name: image_alt
+            label: What the picture shows
+            description: A few words for people using screen readers, e.g. "A tin of foil-wrapped chocolates". Leave empty if the note above already says it.
+            type: string
           - name: box
             label: Shows a whole box or tin
             description: Also show it under "Boxes people built" at the end of the box builder, as an idea.

@@ -70,6 +70,16 @@ function dateFromUrl(url) {
   return d.getFullYear() > 2015 && d <= new Date() ? d.toISOString().slice(0, 10) : null;
 }
 
+// The picture shown on the card: a file saved on this site (uploaded in the
+// editor to site/images), never one loaded from the network itself.
+function imageOf(raw) {
+  const s = String(raw.image || '').trim();
+  if (!s) return { image: null, bad_image: null };
+  if (/^[a-z]+:/i.test(s)) return { image: null, bad_image: s };
+  const src = s.replace(/^\/+/, '').replace(/^site\//, '');
+  return { image: { src, alt: String(raw.image_alt || '').replace(/\s+/g, ' ').trim() }, bad_image: null };
+}
+
 const dateText = (v) => {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   const s = String(v ?? '').trim();
@@ -94,6 +104,7 @@ export function pickedPost(raw, chocolateIds) {
     unknown: listed.filter((id) => !ids.has(id)),
     // A post showing a whole box or tin also shows under "Boxes people built".
     box: raw.box === true,
+    ...imageOf(raw),
     embed: raw.embed === false ? null : embedOf(url),
   };
 }

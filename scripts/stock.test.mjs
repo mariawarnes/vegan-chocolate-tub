@@ -260,7 +260,8 @@ test('tells a shared box from a sighting', () => {
   assert.equal(isBoxPost('Bendicks bittermints £5 at Tesco #VeganSelectionBox'), false);
   assert.equal(isBoxPost('look', ['https://veganselectionbox.co.uk/#bendicks-bittermints']), false);
   // a shared box names chocolates, but isn't a sighting of any of them
-  const [m] = matchPosts([{ network: 'Bluesky', url: 'u', author: '@a', created_at: '2026-12-01T00:00:00Z', text: "I built a box: Bendick's Bittermints from Tesco £5 #VeganSelectionBox" }], CHOCS, SHOPS);
+  const [m] = matchPosts([{ network: 'Bluesky', url: 'u', author: '@a', created_at: '2026-12-01T00:00:00Z', text: "I built a box: Bendick's Bittermints from Tesco £5 #VeganSelectionBox", image: { url: 'https://cdn/x.jpg', alt: 'A box' } }], CHOCS, SHOPS);
+  assert.deepEqual(m.image, { url: 'https://cdn/x.jpg', alt: 'A box' });
   assert.deepEqual([m.box, m.product], [true, null]);
 });
 

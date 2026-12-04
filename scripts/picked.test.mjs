@@ -36,3 +36,12 @@ test('tidies a picked post', () => {
   assert.equal(pickedPost({ url: 'https://www.facebook.com/reel/1/', box: true }, []).box, true);
   assert.equal(p.box, false);
 });
+
+test('keeps a picture saved on the site, not one from elsewhere', () => {
+  const at = (image, image_alt) => pickedPost({ url: 'https://www.facebook.com/reel/1/', image, image_alt }, []);
+  assert.deepEqual(at('/images/posts/a.jpg', ' A tin ').image, { src: 'images/posts/a.jpg', alt: 'A tin' });
+  assert.equal(at('site/images/a.jpg').image.src, 'images/a.jpg');
+  assert.equal(at('https://cdn.example/a.jpg').image, null);
+  assert.equal(at('https://cdn.example/a.jpg').bad_image, 'https://cdn.example/a.jpg');
+  assert.equal(at('').image, null);
+});

@@ -122,6 +122,7 @@ export function matchPosts(posts, chocolates, shopNames, hidden = []) {
       author: p.author,
       created_at: p.created_at,
       text: p.text.slice(0, 280),
+      image: p.image || null,
       box,
       // The box's own link, so the page can open it: "#box?p=…".
       box_hash: box ? boxHashOf(p) : undefined,
@@ -155,6 +156,13 @@ export async function fetchBluesky(env = process.env) {
   }
   if (!res.ok) throw new Error(`Bluesky search refused (HTTP ${res.status})${env.BSKY_HANDLE ? '' : '; add BSKY_HANDLE and BSKY_APP_PASSWORD secrets'}`);
   const { posts = [] } = await res.json();
+  // The post's first picture, or a linked page's preview picture.
+  const picture = (e) => {
+    const img = e?.images?.[0] || e?.media?.images?.[0];
+    if (img?.thumb) return { url: img.thumb, alt: img.alt || '' };
+    const ext = e?.external || e?.media?.external;
+    return ext?.thumb ? { url: ext.thumb, alt: '' } : null;
+  };
   return posts.map((p) => {
     const links = [
       ...(p.record?.facets || []).flatMap((f) => (f.features || []).map((x) => x.uri).filter(Boolean)),
@@ -167,6 +175,7 @@ export async function fetchBluesky(env = process.env) {
       author: `@${p.author.handle}`,
       text: p.record?.text || '',
       links,
+      image: picture(p.embed),
       created_at: p.record?.createdAt || p.indexedAt,
     };
   });
@@ -183,6 +192,8 @@ export async function fetchMastodon(instance) {
     .filter((s) => !s.reblog)
     .map((s) => {
       const { text, links } = fromHtml(s.content);
+      const media = (s.media_attachments || []).find((m) => m.preview_url && m.type !== 'audio');
+      const card = s.card?.image;
       return {
         id: `mastodon:${s.uri}`,
         network: 'Mastodon',
@@ -190,6 +201,7 @@ export async function fetchMastodon(instance) {
         author: `@${s.account?.acct?.includes('@') ? s.account.acct : `${s.account?.acct}@${instance}`}`,
         text,
         links,
+        image: media ? { url: media.preview_url, alt: media.description || '' } : card ? { url: card, alt: '' } : null,
         created_at: s.created_at,
       };
     });

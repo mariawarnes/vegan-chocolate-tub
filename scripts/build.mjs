@@ -4,6 +4,8 @@
 //   npm run build      build once
 //   npm run preview    build, then serve on http://localhost:8080
 import { cp, mkdir, rm, writeFile, readFile, appendFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import yaml from 'js-yaml';
@@ -16,6 +18,28 @@ import { ALLERGENS, mergeAllergens } from './allergens.mjs';
 export const SITE_URL = 'https://veganselectionbox.co.uk/';
 
 const OUT = path.join(ROOT, '_site');
+
+// Save a copy of each hashtag post's picture with the site, so the page shows it
+// without contacting Bluesky or Mastodon. A picture that won't download is left out.
+async function savePostImages(posts) {
+  const dir = path.join(OUT, 'images', 'tagged');
+  await mkdir(dir, { recursive: true });
+  const exts = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+  await Promise.all(posts.map(async (p) => {
+    const img = p.image;
+    p.image = null;
+    if (!/^https:\/\//.test(img?.url || '')) return;
+    try {
+      const res = await fetch(img.url, { signal: AbortSignal.timeout(15000) });
+      const ext = exts[(res.headers.get('content-type') || '').split(';')[0].trim()];
+      const buf = res.ok && ext ? Buffer.from(await res.arrayBuffer()) : null;
+      if (!buf || buf.length < 200 || buf.length > 3e6) return;
+      const file = `${createHash('sha1').update(img.url).digest('hex').slice(0, 16)}.${ext}`;
+      await writeFile(path.join(dir, file), buf);
+      p.image = { src: `images/tagged/${file}`, alt: String(img.alt || '').slice(0, 400) };
+    } catch { /* offline or gone: no picture */ }
+  }));
+}
 
 // Download each shop's own site icon so the page can show it without
 // contacting anyone else. Any failure just means the page shows initials.
@@ -112,12 +136,19 @@ async function build() {
   const picked = (socialFile.picked_posts || []).map((p) => pickedPost(p, chocolates.map((c) => c.id))).filter(Boolean);
   for (const p of picked) {
     if (p.unknown.length) console.warn(`Picked post ${p.url}: no chocolate called ${p.unknown.join(', ')}.`);
+    if (p.bad_image) console.warn(`Picked post ${p.url}: its picture must be uploaded to the site (site/images), not linked from ${p.bad_image}.`);
+    else if (p.image && !existsSync(path.join(ROOT, 'site', p.image.src))) {
+      console.warn(`Picked post ${p.url}: no picture at site/${p.image.src}.`);
+      p.image = null;
+    }
     if (!p.chocolates.length && !p.box) console.warn(`Picked post ${p.url} isn't linked to any chocolate or marked as a whole box, so it doesn't show.`);
   }
   const matched = matchPosts(social.posts || [], chocolates, Object.keys(shopInfo), hidden);
   const posts = matched.filter((p) => p.product);
   // Posts sharing a box built on the site: the newest few, for the box builder.
   const boxes = matched.filter((p) => p.box).slice(0, 12);
+  if (!process.argv.includes('--no-icons')) await savePostImages([...posts.slice(0, 200), ...boxes]);
+  else for (const p of matched) p.image = null;
   const unmatched = matched.filter((p) => !p.product && !p.box);
   if (process.env.GITHUB_STEP_SUMMARY && unmatched.length) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, [
@@ -140,7 +171,7 @@ async function build() {
         source: 'Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).',
       },
       chocolates, stock, shops, flavours, posts, boxes,
-      picked_posts: picked.filter((p) => p.chocolates.length || p.box).map(({ unknown, ...p }) => p),
+      picked_posts: picked.filter((p) => p.chocolates.length || p.box).map(({ unknown, bad_image, ...p }) => p),
       // Short codes for box links (scripts/codes.mjs).
       codes: {
         chocolates: assignCodes(chocolates.map((c) => c.id), 4),

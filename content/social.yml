@@ -23,6 +23,9 @@ picked_posts:
       - nomo-mini-bars-140g
   - url: https://www.tiktok.com/@rachelsdiary87/video/7316808455640075553
     author: "@rachelsdiary87"
+    box: true
+    image: /images/posts/tiktok-rachelsdiary87-7316808455640075553.jpg
+    image_alt: An open tin of Lindor and Monty Bojangles chocolates, captioned "vegan eQuality Street tin".
     says: >-
       Monty Bojangles Cocoberry Blush and Cocoa Nib truffles, Lindor oat milk and dark, and Elizabeth Shaw Mint
       Crisp.
@@ -32,6 +35,8 @@ picked_posts:
   - url: https://www.facebook.com/reel/1270137121814953/
     author: Sweet Pea's
     box: true
+    image: /images/posts/facebook-sweet-peas-1270137121814953.jpg
+    image_alt: A hand taking a chocolate from a tin of foil-wrapped chocolates.
     says: >-
       Building a vegan Christmas chocolate tin like Quality Street or Roses, with where to buy each one, including
       Morrisons Dark Chocolate Mint Cremes.
@@ -40,6 +45,8 @@ picked_posts:
   - url: https://www.facebook.com/100044411650203/posts/2884074188506511/
     author: Vegan Food UK - News
     box: true
+    image: /images/posts/facebook-vegan-food-uk-2884074188506511.jpg
+    image_alt: A round tin full of brightly foil-wrapped chocolates, with the Quality Street logo.
     date: 2020-11-18
     says: >-
       A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan, filled with foil-wrapped vegan chocolates

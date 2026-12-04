@@ -528,3 +528,16 @@ tr.nv-row td { background: #fde8e4; }
 .social-intro b { color: #fff; }
 .social-section .posts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 12px; color: var(--ink); }
 .social-section .posts a { color: #8a3a10; }
+
+/* Each post's picture (saved with the site), or a tile in its network's colour */
+.post-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; margin: 0 0 10px; background: #f3e9d8; }
+.post-img[hidden] { display: none; }
+dialog .post-img { max-width: 340px; }
+.post-img-none { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--net, #5b4a3a); color: #fff; font-weight: 800; font-size: 1.4rem; letter-spacing: .02em; }
+.post-img-none.net-reddit { --net: #c63b00; }
+.post-img-none.net-facebook { --net: #1466d8; }
+.post-img-none.net-tiktok { --net: #161823; }
+.post-img-none.net-bluesky { --net: #0560d4; }
+.post-img-none.net-mastodon { --net: #563acc; }
+.post-img-none.net-instagram { --net: #b02a6b; }
+.post-img-none.net-youtube { --net: #c00; }
