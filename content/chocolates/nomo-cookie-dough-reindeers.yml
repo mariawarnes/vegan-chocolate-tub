@@ -14,9 +14,13 @@ shops:
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/nomo-5-x-53g-mini-cookie-dough-reindeers-chocolate
     auto_check: true
+    price: "2.85"
+    price_seen: 2026-12-04
   - shop: Morrisons
     url: https://groceries.morrisons.com/products/nomo-mini-cookie-dough-chocolate-reindeers-5-pack-53g/113965853
     auto_check: true
+    price: "2.75"
+    price_seen: 2026-12-04
 last_seen:
 seen_where:
 barcode: "5010775204454"
