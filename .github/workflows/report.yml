@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/chocolates
+          git add content/chocolates content/shops.yml .pages.yml
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           { echo "Price report from issue #$ISSUE"; echo; cat changes.txt; } > message.txt
           git commit -q -F message.txt

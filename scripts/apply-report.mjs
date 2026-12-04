@@ -1,24 +1,82 @@
-// Writes a price and stock report from the reader bookmarklet into the
-// chocolate files. Run by .github/workflows/report.yml with the issue's text in
-// REPORT_BODY. Prints what changed; writes nothing if any entry is wrong.
+// Writes a report from the price reader (site/report.html) into the content:
+// any new shops (content/shops.yml and the editor's shop list in .pages.yml),
+// any new products (a new file in content/chocolates), then the prices, stock
+// and links. Run by .github/workflows/report.yml with the issue's text in
+// REPORT_BODY. Prints what changed; writes nothing if anything is wrong.
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { CONTENT_DIR, SHOPS_FILE, normaliseChocolate } from './lib.mjs';
-import { parseReport, applyEntry } from './report.mjs';
+import { ROOT, CONTENT_DIR, SHOPS_FILE, normaliseChocolate, loadChocolates, loadFlavours } from './lib.mjs';
+import { parseReportAll, applyEntry, addShopToList, addShopToEditor, squash } from './report.mjs';
 
-const entries = parseReport(process.env.REPORT_BODY || '');
-const shops = (yaml.load(await readFile(SHOPS_FILE, 'utf8')).shops || []).map((s) => s.name);
-
+const PAGES_FILE = path.join(ROOT, '.pages.yml');
+const report = parseReportAll(process.env.REPORT_BODY || '');
 const files = new Map();
+const read = async (file) => files.get(file) ?? (await readFile(file, 'utf8'));
 const changes = [];
-for (const e of entries) {
-  if (!shops.includes(e.shop)) throw new Error(`${e.shop} isn't in the shop list (content/shops.yml)`);
+
+// New shops. One already on the list (by name, ignoring case and punctuation) is used as it is.
+const shops = (yaml.load(await read(SHOPS_FILE)).shops || []).map((s) => s.name);
+const shopName = new Map(shops.map((s) => [squash(s), s]));
+for (const s of report.new_shops) {
+  if (shopName.has(squash(s.name))) {
+    changes.push(`${s.name}: already a shop, as ${shopName.get(squash(s.name))}`);
+    continue;
+  }
+  files.set(SHOPS_FILE, addShopToList(await read(SHOPS_FILE), s));
+  files.set(PAGES_FILE, addShopToEditor(await read(PAGES_FILE), s));
+  shopName.set(squash(s.name), s.name);
+  changes.push(`New shop: ${s.name}${s.website ? ` (${s.website})` : ''}`);
+}
+// Entries name a shop as the reader spelled it; use the list's spelling.
+for (const e of report.entries) {
+  const known = shopName.get(squash(e.shop));
+  if (!known) throw new Error(`${e.shop} isn't in the shop list (content/shops.yml)`);
+  e.shop = known;
+}
+
+// New products.
+const existing = await loadChocolates();
+const flavours = (await loadFlavours()).map((f) => f.name);
+const q = (v) => yaml.dump(v, { lineWidth: -1 }).trim();
+for (const c of report.new_chocolates) {
+  const file = path.join(CONTENT_DIR, `${c.id}.yml`);
+  const same = existing.find((x) => x.id === c.id || squash(x.name) === squash(c.name));
+  if (same || existsSync(file)) throw new Error(`There's already a chocolate called ${same?.name || c.id}: report it as that one`);
+  for (const f of c.flavours) if (!flavours.includes(f.flavour)) throw new Error(`"${f.flavour}" isn't in the flavour list (content/flavours.yml)`);
+  const mine = report.entries.filter((e) => e.id === c.id);
+  if (!mine.length) throw new Error(`The new product ${c.name} has no shop in the report`);
+  const seen = mine.map((e) => e.seen).sort().pop();
+  const where = [...new Set(mine.map((e) => e.shop))];
+  const text = [
+    `name: ${q(c.name)}`,
+    `brand: ${c.brand ? q(c.brand) : ''}`.trimEnd(),
+    `vegan: ${c.vegan}`,
+    `contains_alcohol: "${c.contains_alcohol}"`,
+    c.size ? `sizes:\n  - ${q(c.size)}` : 'sizes: []',
+    `pieces_per_pack:${c.pieces ? ` ${c.pieces}` : ''}`,
+    c.flavours.length
+      ? `flavours:\n${c.flavours.map((f) => `  - flavour: ${q(f.flavour)}\n${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}`).join('\n')}`
+      : 'flavours: []',
+    'shops: []',
+    `last_seen: ${seen}`,
+    `seen_where: ${q(`${where.join(' and ')} website${where.length > 1 ? 's' : ''}`)}`,
+    ...(c.barcode ? [`barcode: "${c.barcode}"`] : []),
+    ...(c.notes ? [`notes: ${q(c.notes)}`] : []),
+    '',
+  ].join('\n');
+  normaliseChocolate(yaml.load(text), c.id); // must read back
+  files.set(file, text);
+  existing.push({ id: c.id, name: c.name });
+  changes.push(`New product: ${c.name} (${c.id})`);
+}
+
+// Prices, stock and links.
+for (const e of report.entries) {
   const file = path.join(CONTENT_DIR, `${e.id}.yml`);
-  if (!existsSync(file)) throw new Error(`No chocolate called ${e.id}`);
-  const before = files.get(file) ?? (await readFile(file, 'utf8'));
-  const { text, index, change } = applyEntry(before, e);
+  if (!files.has(file) && !existsSync(file)) throw new Error(`No chocolate called ${e.id}`);
+  const { text, index, change } = applyEntry(await read(file), e);
   // The file must still read, and the link must now have what was reported.
   const c = normaliseChocolate(yaml.load(text), e.id);
   const link = c.shops[index];
@@ -28,5 +86,14 @@ for (const e of entries) {
   files.set(file, text);
   changes.push(change);
 }
+
+// The shop list and the editor's options must still match.
+if (files.has(SHOPS_FILE)) {
+  const list = yaml.load(files.get(SHOPS_FILE)).shops.map((s) => s.name);
+  const cms = yaml.load(files.get(PAGES_FILE));
+  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
+  if (JSON.stringify([...field.options.values].sort()) !== JSON.stringify([...list].sort())) throw new Error("The shop list and the editor's shop options don't match");
+}
+
 for (const [file, text] of files) await writeFile(file, text);
 console.log(changes.map((c) => `- ${c}`).join('\n'));

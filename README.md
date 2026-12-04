@@ -289,10 +289,24 @@ It also works on a **Trolley.co.uk** product page, which lists several shops'
 online prices at once: tick the shops to save. Stock isn't taken from Trolley.
 Trolley's terms don't allow automated access, so the stock checker never reads it.
 
+**New products and shops.** For a chocolate the site doesn't have yet, pick
+**➕ New product…** in the chocolate list and fill in its name (without the
+weight), brand, size, pieces, vegan, alcohol, barcode and flavours; the name,
+brand and barcode are filled in from the page's product data where it has them.
+On a shop the site doesn't have, the shop list starts on **➕ New shop…**, with
+the name and website taken from the page; on Trolley, tick a shop marked "Not a
+shop on the site yet". The workflow then adds the shop to `content/shops.yml`
+and to the editor's shop options in `.pages.yml`, and writes the new
+`content/chocolates/<name>.yml` with its shop link, price and stock. It refuses a
+product or shop that's already on the site (names compared without case or
+punctuation), a flavour that's not in `content/flavours.yml`, and a new product
+with no shop. Add a picture, allergens and the rest in the editor afterwards. A
+shop added from Trolley has no website, so add one in the editor for its icon.
+
 The bookmarklet only reads the page you're on and opens the reader page with
 what it read (in the part of the address after `#`, which isn't sent to any
 server). Only issues opened by the repository's owner are saved, and every value
-is checked first (`scripts/report.mjs`): a known chocolate and shop, amounts in
+is checked first (`scripts/report.mjs`): a known (or newly added) chocolate and shop, amounts in
 pounds, a was price above the price and a card price below it, and a date in the
 last 90 days. A new price replaces the link's whole typed price. The link is the
 one with the same address, or the only one at that shop; with none, a link is

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import yaml from 'js-yaml';
 import { readTrolley } from './stock.mjs';
-import { checkEntry, parseReport, applyEntry, sameUrl } from './report.mjs';
+import { checkEntry, parseReport, parseReportAll, applyEntry, sameUrl, slugify, checkNewShop, checkNewChocolate, addShopToList, addShopToEditor } from './report.mjs';
+import { readFileSync } from 'node:fs';
 import { normaliseChocolate } from './lib.mjs';
 
 const TODAY = { today: '2026-12-04' };
@@ -26,7 +27,7 @@ test('checks a report entry', () => {
   bad({ url: 'javascript:alert(1)' }, /product link/);
   bad({ url: 'https://x.test/a b' }, /product link/);
   bad({ price: '2,50' }, /amount/);
-  bad({ price: '', stock: '' }, /price or stock/);
+  bad({ price: '', stock: '' }, /price, stock or a product link/);
   bad({ was_price: '2.00' }, /was price/);
   bad({ member_price: '3.00' }, /card price/);
   bad({ stock: 'maybe' }, /Stock/);
@@ -160,4 +161,59 @@ test('the same card price without its end date keeps the end date; a different c
   const n = link(applyEntry(tesco, entry({ shop: 'Tesco', price: '5.00', member_price: '3.00' })).text, 'Tesco');
   assert.equal(n.member_price, 3);
   assert.equal(n.offer_ends, '');
+});
+
+test('makes a file name from a new product name', () => {
+  assert.equal(slugify('M&S Chocolate Liqueurs Selection'), 'ms-chocolate-liqueurs-selection');
+  assert.equal(slugify("Jameson's Raspberry Ruffles"), 'jamesons-raspberry-ruffles');
+  assert.equal(slugify('Crème Brûlée Bites!'), 'creme-brulee-bites');
+});
+
+test('checks a new shop', () => {
+  assert.deepEqual(checkNewShop({ name: ' Home  Bargains ', website: 'https://www.homebargains.co.uk/some/page?x=1' }), { name: 'Home Bargains', website: 'https://www.homebargains.co.uk' });
+  assert.deepEqual(checkNewShop({ name: "Sainsbury's" }), { name: "Sainsbury's", website: '' });
+  assert.throws(() => checkNewShop({ name: 'Evil"\n  x: 1' }), /shop name/);
+  assert.throws(() => checkNewShop({ name: 'A' }), /shop name/);
+  assert.throws(() => checkNewShop({ name: 'Shop', website: 'http://shop.test' }), /https/);
+  assert.throws(() => checkNewShop({ name: 'Shop', website: 'javascript:alert(1)' }), /https/);
+});
+
+test('checks a new product', () => {
+  const ok = { name: 'Test Creams', brand: 'Test', vegan: 'certified', contains_alcohol: 'no', size: '135g box', pieces: '12', barcode: '5000000000001', flavours: [{ flavour: 'Mint', detail: 'Mint Creme', qty: '6' }, { flavour: '' }] };
+  const c = checkNewChocolate(ok);
+  assert.equal(c.id, 'test-creams');
+  assert.equal(c.pieces, 12);
+  assert.deepEqual(c.flavours, [{ flavour: 'Mint', detail: 'Mint Creme', qty: 6 }]);
+  const bad = (x, re) => assert.throws(() => checkNewChocolate({ ...ok, ...x }), re);
+  bad({ name: 'Test Creams 135g' }, /weight/);
+  bad({ name: '' }, /needs a name/);
+  bad({ vegan: 'yes' }, /Vegan must be/);
+  bad({ contains_alcohol: 'maybe' }, /alcohol/);
+  bad({ pieces: '0' }, /whole number/);
+  bad({ barcode: '123' }, /barcode/);
+  bad({ notes: 'a <script>' }, /aren't allowed/);
+  assert.equal(checkNewChocolate({ ...ok, brand: 'x\ny: 1' }).brand, 'x y: 1'); // written with yaml.dump, so safe
+});
+
+test('reads new shops and products from a report, and refuses too many', () => {
+  const body = (d) => `\`\`\`json\n${JSON.stringify({ v: 1, entries: [{ id: 'test-creams', shop: 'Home Bargains', price: '1', seen: '2026-12-04' }], ...d })}\n\`\`\``;
+  const r = parseReportAll(body({ new_shops: [{ name: 'Home Bargains', website: 'https://home.test' }], new_chocolates: [{ name: 'Test Creams', vegan: 'check', contains_alcohol: 'no' }] }), TODAY);
+  assert.equal(r.new_shops[0].name, 'Home Bargains');
+  assert.equal(r.new_chocolates[0].id, 'test-creams');
+  assert.deepEqual(parseReportAll(body({}), TODAY).new_shops, []);
+  assert.throws(() => parseReportAll(body({ new_shops: Array(6).fill({ name: 'Shop' }) }), TODAY), /at most/);
+});
+
+test('adds a shop to the shop list and to the editor, which still match', () => {
+  const shops = readFileSync(new URL('../content/shops.yml', import.meta.url), 'utf8');
+  const pages = readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8');
+  const shop = { name: 'Home Bargains', website: 'https://www.homebargains.co.uk' };
+  const list = yaml.load(addShopToList(shops, shop)).shops;
+  assert.deepEqual(list.at(-1), shop);
+  const cms = yaml.load(addShopToEditor(pages, shop));
+  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
+  assert.deepEqual(field.options.values, list.map((s) => s.name));
+  // Nothing else in the editor changed.
+  assert.equal(addShopToEditor(pages, shop).replace(`                - "Home Bargains"\n`, ''), pages);
+  assert.equal(yaml.load(addShopToList(shops, { name: 'Trolley Shop', website: '' })).shops.at(-1).website, null);
 });

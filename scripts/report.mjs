@@ -50,7 +50,7 @@ export function checkEntry(e, { today = new Date().toISOString().slice(0, 10) } 
   if (out.member_price && Number(out.member_price) >= Number(out.price)) throw new Error('The card price must be less than the price');
   if (out.offer_ends && !validDate(out.offer_ends)) throw new Error(`Not a date: "${out.offer_ends}"`);
   if (out.stock && !['in', 'out'].includes(out.stock)) throw new Error(`Stock must be "in" or "out": "${out.stock}"`);
-  if (!out.price && !out.stock) throw new Error('An entry needs a price or stock');
+  if (!out.price && !out.stock && !out.url) throw new Error('An entry needs a price, stock or a product link');
   if (!validDate(out.seen)) throw new Error(`Not a date seen: "${out.seen}"`);
   const days = (Date.parse(today) - Date.parse(out.seen)) / 86400000;
   if (days < -1) throw new Error(`The date seen (${out.seen}) is in the future`);
@@ -58,8 +58,86 @@ export function checkEntry(e, { today = new Date().toISOString().slice(0, 10) } 
   return out;
 }
 
-/** Read the report's JSON block from an issue body. */
-export function parseReport(body, opts) {
+// ---------------------------------------------------------------------------
+// New shops and new products, added from the reader
+// ---------------------------------------------------------------------------
+
+export const VEGAN = ['certified', 'accidentally', 'check'];
+export const ALCOHOL = ['no', 'some', 'yes'];
+const PLAIN = /^[^\u0000-\u001f\u007f<>{}[\]`|\\]*$/; // no control characters or markup
+const WEIGHT = /\d\s*(?:g|kg|grams?)\b/i;
+
+/** The file name for a chocolate's name: "M&S Chocolate Liqueurs" → "ms-chocolate-liqueurs". */
+export function slugify(name) {
+  return String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/['’]/g, '').replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '');
+}
+
+/** Letters and digits only, for comparing names: "Sainsbury's" and "sainsburys" match. */
+export const squash = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** Check a new shop: { name, website }. The name is written into two YAML files, so it's kept simple. */
+export function checkNewShop(s) {
+  const name = String(s?.name ?? '').trim().replace(/\s+/g, ' ');
+  const website = String(s?.website ?? '').trim();
+  if (!/^[A-Za-z0-9][A-Za-z0-9 &'.!-]{0,38}[A-Za-z0-9.'!]$/.test(name)) {
+    throw new Error(`A shop name needs 2 to 40 letters, digits, spaces and & ' . ! - only: "${name}"`);
+  }
+  let site = '';
+  if (website) {
+    let u;
+    try { u = new URL(website); } catch { throw new Error(`Not a website address: "${website}"`); }
+    if (u.protocol !== 'https:' || u.username || u.password) throw new Error(`A shop's website needs to start with https://: "${website}"`);
+    site = u.origin;
+  }
+  return { name, website: site };
+}
+
+/** Check a new product and return it tidied, with its id. */
+export function checkNewChocolate(c) {
+  if (!c || typeof c !== 'object') throw new Error('A new product is not an object');
+  const str = (v, max, what) => {
+    const s = String(v ?? '').trim().replace(/\s+/g, ' ');
+    if (s.length > max) throw new Error(`${what} is too long (${max} characters at most)`);
+    if (!PLAIN.test(s)) throw new Error(`${what} has characters that aren't allowed`);
+    return s;
+  };
+  const count = (v, what) => {
+    const s = String(v ?? '').trim();
+    if (!s) return null;
+    if (!/^\d{1,3}$/.test(s) || Number(s) < 1) throw new Error(`${what} must be a whole number from 1 to 999`);
+    return Number(s);
+  };
+  const out = {
+    name: str(c.name, 100, 'The product name'),
+    brand: str(c.brand, 60, 'The brand'),
+    vegan: String(c.vegan ?? ''),
+    contains_alcohol: String(c.contains_alcohol ?? ''),
+    size: str(c.size, 60, 'The size'),
+    pieces: count(c.pieces, 'Pieces per pack'),
+    barcode: String(c.barcode ?? '').trim(),
+    notes: str(c.notes, 600, 'The notes'),
+    flavours: [],
+  };
+  if (out.name.length < 3 || !/[A-Za-z]/.test(out.name)) throw new Error('A new product needs a name');
+  if (WEIGHT.test(out.name)) throw new Error(`Leave the weight out of the product name and put it under Size: "${out.name}"`);
+  if (!VEGAN.includes(out.vegan)) throw new Error(`Vegan must be one of ${VEGAN.join(', ')}`);
+  if (!ALCOHOL.includes(out.contains_alcohol)) throw new Error(`Contains alcohol must be one of ${ALCOHOL.join(', ')}`);
+  if (out.barcode && !/^\d{8,14}$/.test(out.barcode)) throw new Error(`A barcode is 8 to 14 digits: "${out.barcode}"`);
+  const fl = Array.isArray(c.flavours) ? c.flavours : [];
+  if (fl.length > 12) throw new Error('12 flavours at most');
+  for (const f of fl) {
+    const flavour = str(f?.flavour, 40, 'A flavour');
+    if (!flavour) continue;
+    out.flavours.push({ flavour, detail: str(f?.detail, 80, 'A flavour detail'), qty: count(f?.qty, `The quantity of ${flavour}`) });
+  }
+  out.id = slugify(out.name);
+  if (out.id.length < 3) throw new Error(`Can't make a file name from "${out.name}"`);
+  return out;
+}
+
+/** Read the report's JSON block from an issue body: { entries, new_shops, new_chocolates }. */
+export function parseReportAll(body, opts) {
   const blocks = [...String(body || '').matchAll(/```json\s*\n([\s\S]*?)\n```/g)];
   if (!blocks.length) throw new Error('No ```json block in the issue');
   let d;
@@ -70,7 +148,42 @@ export function parseReport(body, opts) {
   }
   if (d?.v !== 1 || !Array.isArray(d.entries) || !d.entries.length) throw new Error('The report has no entries');
   if (d.entries.length > 20) throw new Error('Too many entries in one report (20 at most)');
-  return d.entries.map((e) => checkEntry(e, opts));
+  const shops = Array.isArray(d.new_shops) ? d.new_shops : [];
+  const chocs = Array.isArray(d.new_chocolates) ? d.new_chocolates : [];
+  if (shops.length > 5 || chocs.length > 3) throw new Error('5 new shops and 3 new products at most in one report');
+  return {
+    entries: d.entries.map((e) => checkEntry(e, opts)),
+    new_shops: shops.map(checkNewShop),
+    new_chocolates: chocs.map(checkNewChocolate),
+  };
+}
+
+/** Just the entries (kept for the price-only reports). */
+export const parseReport = (body, opts) => parseReportAll(body, opts).entries;
+
+/** Add a shop to shops.yml's text, after the last shop. */
+export function addShopToList(text, shop) {
+  const crlf = text.includes('\r\n');
+  const t = text.replace(/\r\n/g, '\n').replace(/\n*$/, '\n');
+  const out = `${t}  - name: ${shop.name}\n    website:${shop.website ? ` ${shop.website}` : ''}\n`;
+  return crlf ? out.replace(/\n/g, '\r\n') : out;
+}
+
+/** Add a shop to the editor's shop options in .pages.yml (the list after "label: Shop"). */
+export function addShopToEditor(text, shop) {
+  const crlf = text.includes('\r\n');
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const label = lines.findIndex((l) => /^\s+label: Shop\s*$/.test(l));
+  if (label < 0) throw new Error("Couldn't find the shop list in .pages.yml");
+  let i = lines.findIndex((l, k) => k > label && /^\s+values:\s*$/.test(l));
+  if (i < 0) throw new Error("Couldn't find the shop options in .pages.yml");
+  const indent = lines[i + 1].match(/^(\s*)- /)?.[1];
+  if (!indent) throw new Error("Couldn't read the shop options in .pages.yml");
+  i++;
+  while (lines[i]?.startsWith(`${indent}- `)) i++;
+  lines.splice(i, 0, `${indent}- "${shop.name}"`);
+  const out = lines.join('\n');
+  return crlf ? out.replace(/\n/g, '\r\n') : out;
 }
 
 const yamlValue = (k, v) => (['price', 'was_price', 'member_price'].includes(k) ? `"${v}"` : v);
@@ -167,5 +280,5 @@ export function applyEntry(text, e) {
     did.push(e.stock === 'in' ? 'in stock' : 'out of stock');
   }
   const out = lines.join('\n');
-  return { text: crlf ? out.replace(/\n/g, '\r\n') : out, index: blocks.includes(b) ? blocks.indexOf(b) : blocks.length, change: `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` };
+  return { text: crlf ? out.replace(/\n/g, '\r\n') : out, index: blocks.includes(b) ? blocks.indexOf(b) : blocks.length, change: did.length ? `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` : `${e.id} at ${e.shop}: link ${how}` };
 }

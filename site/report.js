@@ -2,15 +2,17 @@
 // and stock from the shop page you were looking at, with the same code as the
 // stock checker (stock.mjs), lets you check them, and sends them to GitHub as
 // an issue, which .github/workflows/report.yml saves into the chocolate's file.
+// It can also add a product or a shop the site doesn't have yet.
 import { detectStock, detectPrice, readTrolley } from './stock.mjs';
-import { checkEntry, sameUrl } from './report.mjs';
+import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, slugify, squash } from './report.mjs';
 
 const REPO = 'mariawarnes/vegan-chocolate-tub';
+const NEW = '__new';
 const main = document.getElementById('report');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const unent = (s) => String(s ?? '').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
 const money = (n) => (n == null || n === '' ? '' : Number(n).toFixed(2));
-const squash = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const head = '<p class="eyebrow">Vegan Selection Box</p><h1>Price reader</h1>';
 
 // A product link without tracking bits, as the editor stores it.
@@ -70,7 +72,7 @@ async function showSetup() {
     <ol>
       <li>Open the chocolate's page at the shop, or on Trolley.co.uk to get several shops' prices at once.</li>
       <li>Click <b>Read price</b> on your bookmarks bar. This page opens with what it read.</li>
-      <li>Check the chocolate, the price and the stock, then press <b>Save to the site</b>.</li>
+      <li>Check the chocolate, the price and the stock, then press <b>Save to the site</b>. For something the site doesn't have yet, pick <b>New product</b> or <b>New shop</b> in the lists and fill in the details.</li>
       <li>GitHub opens with the report filled in. Press <b>Create</b>. A minute or two later the site has it, and the report closes itself.</li>
     </ol>
     <p class="small muted">Only reports sent from the site owner's GitHub account are saved. Trolley's prices are its online prices and may not match the shop's.</p>`;
@@ -123,7 +125,138 @@ function currentPrice(data, c, shop) {
 
 function chocolateSelect(chocs, chosen) {
   return `<label class="report-field"><span>Chocolate</span>
-      <select id="choc"><option value="">Choose…</option>${chocs.map((c) => `<option value="${esc(c.id)}" ${c.id === chosen?.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>`;
+      <select id="choc"><option value="">Choose…</option><option value="${NEW}">➕ New product…</option>${chocs.map((c) => `<option value="${esc(c.id)}" ${c.id === chosen?.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>`;
+}
+
+// ---------------------------------------------------------------------------
+// A product the site doesn't have yet
+// ---------------------------------------------------------------------------
+
+/** What the page says about the product: name, brand, barcode and weight from its product data. */
+function pageProduct(h, fallbackName) {
+  const out = { name: '', brand: '', barcode: '', size: '' };
+  for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let d;
+    try { d = JSON.parse(m[1].replace(/<\\\/script/gi, '</script')); } catch { continue; }
+    const stack = [d];
+    while (stack.length) {
+      const x = stack.pop();
+      if (!x || typeof x !== 'object') continue;
+      if (Array.isArray(x)) { stack.push(...x); continue; }
+      if (x['@graph']) stack.push(x['@graph']);
+      if (![].concat(x['@type'] || []).includes('Product')) continue;
+      out.name ||= String(x.name || '');
+      out.brand ||= String((typeof x.brand === 'string' ? x.brand : x.brand?.name) || '');
+      out.barcode ||= String(x.gtin13 || x.gtin || x.gtin8 || x.gtin12 || x.gtin14 || '');
+      const w = x.weight;
+      out.size ||= typeof w === 'string' ? w : w?.value ? `${w.value}${{ GRM: 'g', KGM: 'kg' }[w.unitCode] || w.unitText || ''}` : '';
+    }
+  }
+  const meta = (k) => unent((h.match(new RegExp(`<meta (?:property|name|itemprop)="${k}" content="([^"]*)"`)) || [])[1] || '');
+  out.name = unent(out.name || meta('og:title') || fallbackName).replace(/\s*[|–-]\s*(?:Tesco|Asda|Sainsbury's|Ocado|Boots|Lakeland|Aldi|Lidl|Morrisons|Waitrose|Iceland)\b.*$/i, '').trim();
+  out.brand = unent(out.brand || meta('brand') || meta('product:brand'));
+  if (!/^\d{8,14}$/.test(out.barcode)) out.barcode = '';
+  // The site keeps the weight out of the name and under the size.
+  const weight = out.name.match(/\(?\b(\d+(?:\.\d+)?)\s*(g|kg)\b\)?/i);
+  if (weight) {
+    out.size ||= `${weight[1]}${weight[2].toLowerCase()}`;
+    out.name = out.name.replace(weight[0], ' ').replace(/\s+([,)])/g, '$1').replace(/[\s,–-]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  }
+  return out;
+}
+
+function flavourRow(flavours, i) {
+  return `<div class="report-row nc-flavour">
+      <label class="report-field"><span>Flavour ${i}</span><select class="fl-name"><option value="">Choose…</option>${flavours.map((f) => `<option>${esc(f.name)}</option>`).join('')}</select></label>
+      <label class="report-field"><span>Its own name (optional)</span><input class="fl-detail" placeholder="e.g. Caramel Haze"></label>
+      <label class="report-field"><span>How many</span><input class="fl-qty" inputmode="numeric"></label>
+    </div>`;
+}
+
+function newProductFields(prefill, flavours) {
+  return `<fieldset class="report-new" id="new-choc" hidden>
+      <legend>New product</legend>
+      <label class="report-field"><span>Name, without the weight</span><input id="nc-name" value="${esc(prefill.name)}"></label>
+      <p class="small" id="nc-clash" role="status"></p>
+      <div class="report-row">
+        <label class="report-field"><span>Brand</span><input id="nc-brand" value="${esc(prefill.brand)}"></label>
+        <label class="report-field"><span>Size</span><input id="nc-size" value="${esc(prefill.size)}" placeholder="e.g. 135g box"></label>
+        <label class="report-field"><span>Pieces per pack</span><input id="nc-pieces" inputmode="numeric"></label>
+      </div>
+      <div class="report-row">
+        <label class="report-field"><span>Vegan?</span><select id="nc-vegan">
+          <option value="certified">Labelled vegan</option>
+          <option value="accidentally">Vegan ingredients, not labelled</option>
+          <option value="check" selected>Not verified yet</option></select></label>
+        <label class="report-field"><span>Contains alcohol</span><select id="nc-alcohol">
+          <option value="no" selected>No</option><option value="some">Some flavours</option><option value="yes">Yes</option></select></label>
+        <label class="report-field"><span>Barcode (optional)</span><input id="nc-barcode" inputmode="numeric" value="${esc(prefill.barcode)}"></label>
+      </div>
+      <div id="nc-flavours">${flavourRow(flavours, 1)}</div>
+      <p><button type="button" class="btn ghost" id="nc-add-flavour">Add another flavour</button></p>
+      <label class="report-field"><span>Notes (optional)</span><textarea id="nc-notes" rows="3"></textarea></label>
+      <p class="small muted">Saved as a new chocolate with this shop's link. Add a picture, allergens and anything else in the editor afterwards.</p>
+    </fieldset>`;
+}
+
+function wireNewProduct(chocs, flavours) {
+  const box = main.querySelector('#new-choc');
+  const toggle = () => { box.hidden = main.querySelector('#choc').value !== NEW; };
+  main.querySelector('#choc').addEventListener('change', toggle);
+  toggle();
+  main.querySelector('#nc-add-flavour').addEventListener('click', () => {
+    const list = main.querySelector('#nc-flavours');
+    if (list.children.length >= 12) return;
+    list.insertAdjacentHTML('beforeend', flavourRow(flavours, list.children.length + 1));
+    list.lastElementChild.querySelector('select').focus();
+  });
+  const clash = () => {
+    const name = val('#nc-name');
+    const same = name && chocs.find((c) => squash(c.name) === squash(name) || c.id === slugify(name));
+    main.querySelector('#nc-clash').textContent = same ? `The site already has ${same.name}: choose it in the list instead.` : '';
+  };
+  main.querySelector('#nc-name').addEventListener('input', clash);
+  clash();
+}
+
+/** The new product as typed, checked; null when an existing chocolate is chosen. */
+function readNewProduct(chocs) {
+  if (val('#choc') !== NEW) return null;
+  const c = checkNewChocolate({
+    name: val('#nc-name'), brand: val('#nc-brand'), size: val('#nc-size'), pieces: val('#nc-pieces'),
+    vegan: val('#nc-vegan'), contains_alcohol: val('#nc-alcohol'), barcode: val('#nc-barcode'), notes: val('#nc-notes'),
+    flavours: [...main.querySelectorAll('.nc-flavour')].map((r) => ({
+      flavour: r.querySelector('.fl-name').value, detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value,
+    })),
+  });
+  const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(c.name));
+  if (same) throw new Error(`The site already has ${same.name}: choose it in the list instead.`);
+  return c;
+}
+
+/** The chosen chocolate's id, or the new product's. */
+const chocId = () => (val('#choc') === NEW ? slugify(val('#nc-name')) : val('#choc'));
+
+// ---------------------------------------------------------------------------
+// A shop the site doesn't have yet
+// ---------------------------------------------------------------------------
+function newShopFields(name, website) {
+  return `<fieldset class="report-new" id="new-shop" hidden>
+      <legend>New shop</legend>
+      <div class="report-row">
+        <label class="report-field"><span>Shop name</span><input id="ns-name" value="${esc(name)}"></label>
+        <label class="report-field"><span>Website</span><input id="ns-website" value="${esc(website)}"></label>
+      </div>
+      <p class="small muted">Added to the shop list and to the editor's shop options. The website gives it its icon.</p>
+    </fieldset>`;
+}
+
+/** A shop name for a site the list doesn't have: its own name if it says, else its address. */
+function pageShopName(h, host) {
+  const own = unent((h.match(/<meta (?:property|name)="og:site_name" content="([^"]*)"/) || [])[1] || '').trim();
+  if (own && own.length <= 40) return own;
+  const word = host.replace(/^(www|shop|groceries)\./, '').split('.')[0];
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 async function showReading(p) {
@@ -136,6 +269,7 @@ async function showReading(p) {
   const host = url.hostname.replace(/^www\./, '');
   const title = (p.h.match(/<title>([^<]*)<\/title>/) || [])[1]?.replace(/&lt;/g, '<').replace(/&amp;/g, '&') || '';
   const page = `<p class="small muted report-source">Read from <a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(title || host)}</a> (${esc(host)})</p>`;
+  const flavours = data.flavours || [];
 
   if (/(^|\.)trolley\.co\.uk$/.test(host)) {
     const rows = readTrolley(p.h);
@@ -145,13 +279,14 @@ async function showReading(p) {
     main.innerHTML = `${head}${page}
       <form class="report-form" id="form">
         ${chocolateSelect(chocs, chosen)}
+        ${newProductFields(pageProduct(p.h, name), flavours)}
         <table class="report-table">
           <thead><tr><th scope="col">Save</th><th scope="col">Shop</th><th scope="col">Price (£)</th><th scope="col">Was (£)</th><th scope="col">Card price (£)</th></tr></thead>
           <tbody>${rows.map((r, i) => {
             const shop = shopNames.find((s) => squash(s) === squash(r.shop));
-            return `<tr data-row="${i}" data-shop="${esc(shop || '')}">
-              <td><input type="checkbox" aria-label="Save ${esc(r.shop)}" ${shop ? 'checked' : 'disabled'}></td>
-              <th scope="row">${esc(r.shop)}${shop ? `<br><span class="small muted now" data-now="${esc(shop)}"></span>` : '<br><span class="small muted">Not a shop on the site</span>'}</th>
+            return `<tr data-row="${i}" data-shop="${esc(shop || '')}" data-name="${esc(r.shop)}">
+              <td><input type="checkbox" aria-label="Save ${esc(r.shop)}" ${shop ? 'checked' : ''}></td>
+              <th scope="row">${esc(r.shop)}${shop ? `<br><span class="small muted now" data-now="${esc(shop)}"></span>` : '<br><span class="small muted">Not a shop on the site yet: tick to add it</span>'}</th>
               <td><input inputmode="decimal" class="price" aria-label="${esc(r.shop)} price" value="${money(r.price)}"></td>
               <td><input inputmode="decimal" class="was" aria-label="${esc(r.shop)} was price" value="${money(r.was)}"></td>
               <td><input inputmode="decimal" class="member" aria-label="${esc(r.shop)} card price" value="${money(r.member)}"></td>
@@ -161,14 +296,18 @@ async function showReading(p) {
         <p class="small muted">Trolley's prices are the shops' online prices. Stock isn't saved from Trolley.</p>
         ${commonFields()}
       </form>`;
-    const entries = () => [...main.querySelectorAll('tr[data-row]')].filter((tr) => tr.querySelector('input[type=checkbox]').checked).map((tr) => ({
-      id: val('#choc'), shop: tr.dataset.shop, url: '', price: tr.querySelector('.price').value, was_price: tr.querySelector('.was').value,
+    const ticked = () => [...main.querySelectorAll('tr[data-row]')].filter((tr) => tr.querySelector('input[type=checkbox]').checked);
+    const entries = () => ticked().map((tr) => ({
+      id: chocId(), shop: tr.dataset.shop || tr.dataset.name, url: '', price: tr.querySelector('.price').value, was_price: tr.querySelector('.was').value,
       member_price: tr.querySelector('.member').value, offer_ends: '', stock: '', seen: val('#seen'),
     }));
+    // Trolley doesn't give the shops' websites; add one in the editor for the icon.
+    const newShops = () => ticked().filter((tr) => !tr.dataset.shop).map((tr) => checkNewShop({ name: tr.dataset.name, website: '' }));
     const showNow = () => main.querySelectorAll('[data-now]').forEach((el) => { el.textContent = currentPrice(data, chocs.find((c) => c.id === val('#choc')), el.dataset.now); });
     main.querySelector('#choc').addEventListener('change', showNow);
     showNow();
-    return wireSave(entries, () => chocs.find((c) => c.id === val('#choc')), p.u);
+    wireNewProduct(chocs, flavours);
+    return wireSave(chocs, entries, newShops, p.u);
   }
 
   // A shop's own product page.
@@ -184,8 +323,10 @@ async function showReading(p) {
     ${stock.status === 'blocked' ? '<p class="report-warn">This looks like a bot check rather than the product. Pass the check in the shop\'s tab, then press Read price again.</p>' : ''}
     <form class="report-form" id="form">
       ${chocolateSelect(chocs, chosen)}
+      ${newProductFields(pageProduct(p.h, title), flavours)}
       <label class="report-field"><span>Shop</span>
-        <select id="shop"><option value="">Choose…</option>${shopNames.map((s) => `<option ${s === shop ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+        <select id="shop"><option value="">Choose…</option><option value="${NEW}" ${shop ? '' : 'selected'}>➕ New shop…</option>${shopNames.map((s) => `<option ${s === shop ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      ${newShopFields(pageShopName(p.h, host), url.origin)}
       <p class="small muted" id="now"></p>
       <div class="report-row">
         <label class="report-field"><span>Price (£)</span><input id="price" inputmode="decimal" value="${money(price?.amount)}"></label>
@@ -202,15 +343,27 @@ async function showReading(p) {
       <p class="small muted">${stockNow ? `Stock read from ${esc(how[stock.method] || stock.method)}${stock.detail ? ` (${esc(stock.detail)})` : ''}.` : "The page didn't say whether it's in stock."}</p>
       ${commonFields()}
     </form>`;
-  const showNow = () => { main.querySelector('#now').textContent = currentPrice(data, chocs.find((c) => c.id === val('#choc')), val('#shop')); };
+  const newShop = () => {
+    if (val('#shop') !== NEW) return null;
+    const s = checkNewShop({ name: val('#ns-name'), website: val('#ns-website') });
+    const same = shopNames.find((x) => squash(x) === squash(s.name));
+    if (same) throw new Error(`${same} is already a shop on the site: choose it in the list instead.`);
+    return s;
+  };
+  const shopName = () => (val('#shop') === NEW ? val('#ns-name') : val('#shop'));
+  const showNow = () => {
+    main.querySelector('#new-shop').hidden = val('#shop') !== NEW;
+    main.querySelector('#now').textContent = val('#shop') === NEW ? 'A new shop: its link will be added.' : currentPrice(data, chocs.find((c) => c.id === val('#choc')), val('#shop'));
+  };
   main.querySelector('#choc').addEventListener('change', showNow);
   main.querySelector('#shop').addEventListener('change', showNow);
   showNow();
+  wireNewProduct(chocs, flavours);
   const entries = () => [{
-    id: val('#choc'), shop: val('#shop'), url: link, price: val('#price'), was_price: val('#was'), member_price: val('#member'),
+    id: chocId(), shop: shopName(), url: link, price: val('#price'), was_price: val('#was'), member_price: val('#member'),
     offer_ends: val('#ends'), stock: main.querySelector('input[name=stock]:checked')?.value || '', seen: val('#seen'),
   }];
-  return wireSave(entries, () => chocs.find((c) => c.id === val('#choc')), p.u);
+  return wireSave(chocs, entries, () => [newShop()].filter(Boolean), p.u);
 }
 
 const val = (s) => (main.querySelector(s)?.value || '').trim().replace(/^£/, '');
@@ -225,23 +378,37 @@ function commonFields() {
     <p class="small" id="status" role="status"></p>`;
 }
 
-function wireSave(entries, choc, from) {
+const VEGAN_SAYS = { certified: 'labelled vegan', accidentally: 'vegan ingredients, not labelled', check: 'vegan not verified yet' };
+const ALCOHOL_SAYS = { no: 'no alcohol', some: 'alcohol in some flavours', yes: 'contains alcohol' };
+const describeProduct = (n) => [
+  n.brand, n.size, n.pieces && `${n.pieces} pieces`, VEGAN_SAYS[n.vegan], ALCOHOL_SAYS[n.contains_alcohol], n.barcode && `barcode ${n.barcode}`,
+  n.flavours.length && `flavours: ${n.flavours.map((f) => `${f.flavour}${f.detail ? ` (${f.detail})` : ''}${f.qty ? ` ×${f.qty}` : ''}`).join(', ')}`,
+].filter(Boolean).join(', ');
+
+function wireSave(chocs, entries, newShops, from) {
   const status = main.querySelector('#status');
   const checked = () => {
-    const c = choc();
-    if (!c) throw new Error('Choose the chocolate.');
+    if (!val('#choc')) throw new Error('Choose the chocolate, or New product.');
+    const product = readNewProduct(chocs);
+    const c = product || chocs.find((x) => x.id === val('#choc'));
     const list = entries();
     if (!list.length) throw new Error('Tick at least one shop to save.');
-    return { c, list: list.map((e) => { if (!e.shop) throw new Error('Choose the shop.'); return checkEntry(e, { today: today() }); }) };
+    const shops = newShops();
+    return { c, product, shops, list: list.map((e) => { if (!e.shop) throw new Error('Choose the shop.'); return checkEntry(e, { today: today() }); }) };
   };
   main.querySelector('#form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     try {
-      const { c, list } = checked();
+      const { c, product, shops, list } = checked();
       const row = (e) => `| ${e.shop} | ${e.price ? `£${e.price}` : ''} | ${e.was_price ? `£${e.was_price}` : ''} | ${e.member_price ? `£${e.member_price}` : ''} | ${{ in: 'In stock', out: 'Out of stock' }[e.stock] || ''} |`;
+      const report = { v: 1, entries: list };
+      if (shops.length) report.new_shops = shops;
+      if (product) report.new_chocolates = [product];
       const body = [
         `**${c.name}**, seen on ${list[0].seen}`,
         `From: ${from}`,
+        ...(product ? ['', `New product: **${product.name}**${describeProduct(product) ? ` (${describeProduct(product)})` : ''}`] : []),
+        ...shops.map((s) => `New shop: **${s.name}**${s.website ? ` (${s.website})` : ''}`),
         '',
         '| Shop | Price | Was | Card price | Stock |',
         '| --- | --- | --- | --- | --- |',
@@ -250,7 +417,7 @@ function wireSave(entries, choc, from) {
         'Press **Create** to save this to the site. It closes itself once saved.',
         '',
         '```json',
-        JSON.stringify({ v: 1, entries: list }),
+        JSON.stringify(report),
         '```',
       ].join('\n');
       const title = `Price report: ${c.name} at ${[...new Set(list.map((e) => e.shop))].join(', ')}`;
@@ -262,8 +429,11 @@ function wireSave(entries, choc, from) {
   });
   main.querySelector('#copy').addEventListener('click', async () => {
     try {
-      const { c, list } = checked();
-      const text = [c.name, ...list.map((e) => [
+      const { c, product, shops, list } = checked();
+      const text = [
+        ...shops.map((s) => `New shop (add it under Shops, and to the shop options in .pages.yml): ${s.name}${s.website ? `, ${s.website}` : ''}`),
+        product ? `New chocolate: ${product.name}\n${describeProduct(product)}${product.notes ? `\nNotes: ${product.notes}` : ''}` : c.name,
+        ...list.map((e) => [
         `Shop: ${e.shop}`,
         e.price && `Price you saw: ${e.price}`, e.was_price && `Was price: ${e.was_price}`, e.member_price && `Loyalty card price: ${e.member_price}`,
         e.offer_ends && `Offer ends: ${e.offer_ends}`, e.price && `Date you saw the price: ${e.seen}`,
