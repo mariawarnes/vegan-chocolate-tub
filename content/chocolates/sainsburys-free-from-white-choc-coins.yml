@@ -2,6 +2,7 @@ name: Sainsbury's Free From White Choc Coins
 brand: Sainsbury's
 vegan: accidentally
 contains_alcohol: "no"
+discontinued: true
 sizes: []
 pieces_per_pack:
 flavours:
@@ -15,4 +16,4 @@ shops:
 last_seen: 2018-12
 seen_where: Sainsbury's
 notes: >-
-  From Sainsbury's Free From range, £1 in December 2018. Not seen since; check the shelf and the pack's vegan label.
+  Discontinued. From Sainsbury's Free From range, £1 in December 2018.
