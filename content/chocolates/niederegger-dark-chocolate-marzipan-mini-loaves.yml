@@ -1,15 +1,14 @@
 name: Niederegger Dark Chocolate Marzipan Mini Loaves
 brand: Niederegger
 vegan: accidentally
-contains_alcohol: "yes"
+contains_alcohol: yes
 sizes:
-  - 200g box
+  - 200g
   - 100g
 pieces_per_pack: 16
 flavours:
   - flavour: Marzipan
     detail: Classic marzipan in dark chocolate
-    qty:
 shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/niederegger-dark-chocolate-marzipan-mini-loaves/324108-1-2
@@ -17,30 +16,31 @@ shops:
     size: 200g box
     pieces: 16
     price: "12.00"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-04
-  - shop: Selfridges
-    url: https://www.selfridges.com/GB/en/product/niederegger-mini-marzipan-plain-chocolate-loaves-100g_R01956856/
-    auto_check: true
-    size: 100g
-    pieces: 8
-    price: "7.49"
-    price_seen: 2026-12-04
-    stock: in
-    stock_seen: 2026-12-04
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Grape Tree
     url: https://www.grapetree.co.uk/niederegger-vegan-nougat-chocolate-loaves-100g
     auto_check: true
     size: 100g
     price: "4.99"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-04
     stock: out
     stock_seen: 2026-12-04
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-03
 seen_where: Waitrose website
 notes: >-
-  Niederegger's Marzipan Klassiker in dark chocolate ("Pralines with marzipan filling (71%) in dark
-  chocolate"). Ingredients from Niederegger's own shop, for the 200g winter box with the same
-  description: almonds, dark chocolate (cocoa mass, sugar, cocoa butter, soya lecithin, vanilla
-  extract), sugar, invert sugar syrup, alcohol. No animal ingredients, but not labelled vegan, and
-  it says "may contain milk". Alcohol is in the marzipan. Not checked against the Waitrose box
-  itself, so check the label.
+  Niederegger's Marzipan Klassiker in dark chocolate ("Pralines with marzipan
+  filling (71%) in dark chocolate"). Ingredients from Niederegger's own shop,
+  for the 200g winter box with the same description: almonds, dark chocolate
+  (cocoa mass, sugar, cocoa butter, soya lecithin, vanilla extract), sugar,
+  invert sugar syrup, alcohol. No animal ingredients, but not labelled vegan,
+  and it says "may contain milk". Alcohol is in the marzipan. Not checked
+  against the Waitrose box itself, so check the label.
+allergens: []
+may_contain: []
