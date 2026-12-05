@@ -13,6 +13,7 @@ import { ROOT, loadChocolates, loadAvailability, loadShops, loadFlavours, mergeP
 import { HASHTAG, matchPosts } from './social.mjs';
 import { pickedPost } from './picked.mjs';
 import { assignCodes } from './codes.mjs';
+import { fullName } from './report.mjs';
 import { ALLERGENS, mergeAllergens } from './allergens.mjs';
 
 export const SITE_URL = 'https://veganselectionbox.co.uk/';
@@ -172,7 +173,9 @@ async function build() {
         checked_at: off.checked_at || null,
         source: 'Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).',
       },
-      chocolates, stock, shops, flavours, posts, boxes,
+      // Shown as brand + name; "product" is the name in the file, without the brand.
+      chocolates: chocolates.map((c) => ({ ...c, name: fullName(c), product: c.name })),
+      stock, shops, flavours, posts, boxes,
       picked_posts: picked.filter((p) => p.chocolates.length || p.box).map(({ unknown, bad_image, ...p }) => p),
       // Short codes for box links (scripts/codes.mjs).
       codes: {

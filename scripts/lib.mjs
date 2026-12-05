@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { allergenList, barcodeList } from './allergens.mjs';
+import { fullName } from './report.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = path.join(ROOT, 'content', 'chocolates');
@@ -208,7 +209,7 @@ export async function loadChocolates() {
       console.warn(`Skipping ${file}: ${err.message}`);
     }
   }
-  return out.sort((a, b) => a.name.localeCompare(b.name));
+  return out.sort((a, b) => fullName(a).localeCompare(fullName(b)));
 }
 
 export const SHOPS_FILE = path.join(ROOT, 'content', 'shops.yml');

@@ -9,7 +9,7 @@ whether it's in stock right now.
 Each chocolate is one small, readable file in [`content/chocolates/`](content/chocolates/):
 
 ```yaml
-name: Bendick's Bittermints
+name: Bittermints           # without the brand or weight: the site shows "Bendick's Bittermints"
 brand: Bendick's
 vegan: certified            # certified (labelled) | accidentally (by ingredients) | check (not verified)
 contains_alcohol: "no"      # "no" | "some" | "yes"
@@ -301,7 +301,7 @@ per pack), so they aren't taken for the new one.
 
 **New products and shops.** For a chocolate the site doesn't have yet, pick
 **➕ New product…** in the chocolate list and fill in its name (without the
-weight), brand, size, pieces, vegan, alcohol, barcode and flavours; the name,
+brand or weight), brand, size, pieces, vegan, alcohol, barcode and flavours; the name,
 brand and barcode are filled in from the page's product data where it has them.
 On a shop the site doesn't have, the shop list starts on **➕ New shop…**, with
 the name and website taken from the page; on Trolley, tick a shop marked "Not a
@@ -348,7 +348,7 @@ instead.
   recently checked, number of shops, pieces per pack, cheapest, or cheapest per piece. Switch between cards, a
   sortable table, and a by-shop view. The URL keeps your search, filters and view, so
   you can share them.
-- **Cards** are kept minimal: name, brand, stock status, cheapest price, flavour icons
+- **Cards** are kept minimal: the brand and name as one title, stock status, cheapest price, flavour icons
   with a count, and shop icons. Each shop icon is ringed by that link's latest result:
   ✓ in stock, ✕ out, ! couldn't check, · no data. A link with no current stock result
   but a price from the last 7 days (typed in, or saved with the price reader) gets a ✓

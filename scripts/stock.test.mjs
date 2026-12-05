@@ -373,3 +373,10 @@ test('no chocolate has its weight in its name (that goes under Sizes)', async ()
   const { loadChocolates } = await import('./lib.mjs');
   for (const c of await loadChocolates()) assert.doesNotMatch(c.name, /\d\s*(g|kg|grams?)\b/i, `${c.id}: "${c.name}"`);
 });
+
+test("no chocolate's name starts with its brand: the site puts the brand in front", async () => {
+  const { loadChocolates } = await import('./lib.mjs');
+  for (const c of await loadChocolates()) {
+    assert.ok(!c.brand || !c.name.toLowerCase().startsWith(`${c.brand.toLowerCase()} `), `${c.id}: "${c.name}" starts with its brand, ${c.brand}`);
+  }
+});

@@ -4,7 +4,7 @@
 // an issue, which .github/workflows/report.yml saves into the chocolate's file.
 // It can also add a product or a shop the site doesn't have yet.
 import { detectStock, detectPrice, readTrolley } from './stock.mjs';
-import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, checkNewFlavour, slugify, squash, samePack } from './report.mjs';
+import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, checkNewFlavour, slugify, squash, samePack, stripBrand, fullName } from './report.mjs';
 
 const REPO = 'mariawarnes/vegan-chocolate-tub';
 const NEW = '__new';
@@ -226,6 +226,7 @@ function pageProduct(h, fallbackName) {
   const meta = (k) => unent((h.match(new RegExp(`<meta (?:property|name|itemprop)="${k}" content="([^"]*)"`)) || [])[1] || '');
   out.name = unent(out.name || meta('og:title') || fallbackName).replace(/\s*[|–-]\s*(?:Tesco|Asda|Sainsbury's|Ocado|Boots|Lakeland|Aldi|Lidl|Morrisons|Waitrose|Iceland)\b.*$/i, '').trim();
   out.brand = unent(out.brand || meta('brand') || meta('product:brand'));
+  out.name = stripBrand(out.name, out.brand);
   if (!/^\d{8,14}$/.test(out.barcode)) out.barcode = '';
   // The site keeps the weight out of the name and under the size.
   const weight = out.name.match(/\(?\b(\d+(?:\.\d+)?)\s*(g|kg)\b\)?/i);
@@ -263,7 +264,7 @@ function rowFlavour(r, flavours) {
 function newProductFields(prefill, flavours) {
   return `<fieldset class="report-new" id="new-choc" hidden>
       <legend>New product</legend>
-      <label class="report-field"><span>Name, without the weight</span><input id="nc-name" value="${esc(prefill.name)}"></label>
+      <label class="report-field"><span>Name, without the brand or weight</span><input id="nc-name" value="${esc(prefill.name)}"></label>
       <p class="small" id="nc-clash" role="status"></p>
       <div class="report-row">
         <label class="report-field"><span>Brand</span><input id="nc-brand" value="${esc(prefill.brand)}"></label>
@@ -304,11 +305,12 @@ function wireNewProduct(chocs, flavours) {
     if (!fresh.hidden) fresh.querySelector('input').focus();
   });
   const clash = () => {
-    const name = val('#nc-name');
-    const same = name && chocs.find((c) => squash(c.name) === squash(name) || c.id === slugify(name));
+    const name = stripBrand(val('#nc-name'), val('#nc-brand'));
+    const same = name && chocs.find((c) => squash(c.name) === squash(fullName({ name, brand: val('#nc-brand') })) || c.id === slugify(fullName({ name, brand: val('#nc-brand') })));
     main.querySelector('#nc-clash').textContent = same ? `The site already has ${same.name}: choose it in the list instead.` : '';
   };
   main.querySelector('#nc-name').addEventListener('input', clash);
+  main.querySelector('#nc-brand').addEventListener('input', clash);
   clash();
 }
 
@@ -323,7 +325,7 @@ function readNewProduct(chocs, flavours) {
     vegan: val('#nc-vegan'), contains_alcohol: val('#nc-alcohol'), barcode: val('#nc-barcode'), notes: val('#nc-notes'),
     flavours: rows.map(({ flavour, detail, qty }) => ({ flavour, detail, qty })),
   });
-  const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(c.name));
+  const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(fullName(c)));
   if (same) throw new Error(`The site already has ${same.name}: choose it in the list instead.`);
   const newFlavours = [];
   for (const { fresh } of rows) if (fresh && !newFlavours.some((f) => squash(f.name) === squash(fresh.name))) newFlavours.push(fresh);
@@ -331,7 +333,7 @@ function readNewProduct(chocs, flavours) {
 }
 
 /** The chosen chocolate's id, or the new product's. */
-const chocId = () => (val('#choc') === NEW ? slugify(val('#nc-name')) : val('#choc'));
+const chocId = () => (val('#choc') === NEW ? slugify(fullName({ name: stripBrand(val('#nc-name'), val('#nc-brand')), brand: val('#nc-brand').replace(/ +/g, ' ') })) : val('#choc'));
 
 // ---------------------------------------------------------------------------
 // A shop the site doesn't have yet

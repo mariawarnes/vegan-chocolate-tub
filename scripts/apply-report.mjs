@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { ROOT, CONTENT_DIR, SHOPS_FILE, FLAVOURS_FILE, normaliseChocolate, loadChocolates } from './lib.mjs';
-import { parseReportAll, applyEntry, addShopToList, addShopToEditor, addFlavourToList, addFlavourToEditor, squash, samePack } from './report.mjs';
+import { parseReportAll, applyEntry, addShopToList, addShopToEditor, addFlavourToList, addFlavourToEditor, squash, samePack, fullName } from './report.mjs';
 
 const PAGES_FILE = path.join(ROOT, '.pages.yml');
 const report = parseReportAll(process.env.REPORT_BODY || '');
@@ -57,8 +57,8 @@ const flavours = [...flavourName.values()];
 const q = (v) => yaml.dump(v, { lineWidth: -1 }).trim();
 for (const c of report.new_chocolates) {
   const file = path.join(CONTENT_DIR, `${c.id}.yml`);
-  const same = existing.find((x) => x.id === c.id || squash(x.name) === squash(c.name));
-  if (same || existsSync(file)) throw new Error(`There's already a chocolate called ${same?.name || c.id}: report it as that one`);
+  const same = existing.find((x) => x.id === c.id || squash(fullName(x)) === squash(fullName(c)));
+  if (same || existsSync(file)) throw new Error(`There's already a chocolate called ${same ? fullName(same) : c.id}: report it as that one`);
   for (const f of c.flavours) if (!flavours.includes(f.flavour)) throw new Error(`"${f.flavour}" isn't in the flavour list (content/flavours.yml)`);
   const mine = report.entries.filter((e) => e.id === c.id);
   if (!mine.length) throw new Error(`The new product ${c.name} has no shop in the report`);
@@ -85,8 +85,8 @@ for (const c of report.new_chocolates) {
   ].join('\n');
   normaliseChocolate(yaml.load(text), c.id); // must read back
   files.set(file, text);
-  existing.push({ id: c.id, name: c.name });
-  changes.push(`New product: ${c.name} (${c.id})`);
+  existing.push({ id: c.id, name: c.name, brand: c.brand });
+  changes.push(`New product: ${fullName(c)} (${c.id})`);
 }
 
 // Prices, stock and links.

@@ -649,7 +649,7 @@
 
   const shopStrip = (c) => c._ev.links.map((l) => shopIcon(l.s.shop || 'Shop', l.st.kind)).join('');
 
-  // Cards stay minimal: name, brand, stock, price, flavour icons and shop icons.
+  // Cards stay minimal: brand and name, stock, price, flavour icons and shop icons.
   // Everything else is in the popup.
   function card(c) {
     const i = data.chocolates.indexOf(c);
@@ -668,7 +668,7 @@
       : '';
     return `<button type="button" class="card compact mini" data-id="${esc(c.id)}" style="--foil:${FOILS[i % FOILS.length]}" aria-haspopup="dialog">
       <span class="card-body">
-        <span class="title-row"><span><span class="name">${esc(c.name)}</span>${c.brand ? `<span class="brand">${esc(c.brand)}</span>` : ''}</span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
+        <span class="title-row"><span><span class="name">${esc(c.name)}</span></span>${flags ? `<span class="flags">${flags}</span>` : ''}</span>
         <span class="mini-row"><span class="pill tone-${st.tone}" title="${esc(c._ev.detail)}"><span class="dot" aria-hidden="true"></span>${esc(st.short)}</span>${price}</span>
         ${flav}
         ${nonVegan(c).length ? `<span class="nv-pill" title="${esc(nonVeganText(c))}">${WARN}${nonVegan(c).length === 1 ? '1 flavour' : `${nonVegan(c).length} flavours`} not vegan</span>` : ''}
@@ -689,7 +689,7 @@
           const ev = c._ev;
           // The whole row opens the popup for a mouse; the name is the button for everyone else.
           return `<tr data-id="${esc(c.id)}">
-            <th scope="row"><button type="button" class="linkish t-name" data-id="${esc(c.id)}" aria-haspopup="dialog">${esc(c.name)}</button><span class="t-brand">${esc(c.brand)}</span></th>
+            <th scope="row"><button type="button" class="linkish t-name" data-id="${esc(c.id)}" aria-haspopup="dialog">${esc(c.name)}</button></th>
             <td>${statusPill(c)}</td>
             <td class="t-shops"><span class="shop-row">${c.shops.length ? shopStrip(c) : '—'}</span><span class="t-count">${ev.tracked.length ? `${ev.inStock.length}/${ev.tracked.length} links in stock` : 'no tracked links'}</span></td>
             <td>${ev.lastChecked ? esc(ago(ev.lastChecked)) : '—'}</td>
@@ -862,7 +862,7 @@
 
     return `<div class="detail-foil" style="--foil:${FOILS[i % FOILS.length]}"></div>
       <div class="detail-body">
-        <header><h2 id="detail-title">${esc(c.name)}</h2>${c.brand ? `<p class="brand">${esc(c.brand)}</p>` : ''}</header>
+        <header><h2 id="detail-title">${esc(c.name)}</h2></header>
         ${nonVeganBanner(c)}
         <div class="tags"><span class="tag ${VEGAN[c.vegan].cls}">${VEGAN[c.vegan].label}</span>${nonVegan(c).length ? `<span class="tag notvegan">${WARN}${VEGAN.mixed.label}</span>` : ''}<span class="tag ${c.contains_alcohol !== 'no' ? 'alcohol' : ''}">${ALCOHOL[c.contains_alcohol].label}</span></div>
         ${statusPill(c)}

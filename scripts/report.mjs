@@ -78,6 +78,17 @@ export function slugify(name) {
     .replace(/['’]/g, '').replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '');
 }
 
+/** A product name without its brand in front: ("Whitakers Ginger Creams", "Whitakers") → "Ginger Creams". */
+export function stripBrand(name, brand) {
+  const n = String(name || '').trim();
+  const b = String(brand || '').trim();
+  if (!b || !n.toLowerCase().startsWith(`${b.toLowerCase()} `)) return n;
+  return n.slice(b.length).replace(/^[\s,:–-]+/, '');
+}
+
+/** The name a chocolate is shown by: its brand, then its name ("Whitakers" + "Ginger Creams"). */
+export const fullName = (c) => (c.brand ? `${c.brand} ${c.name}` : c.name);
+
 /** Letters and digits only, for comparing names: "Sainsbury's" and "sainsburys" match. */
 export const squash = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -136,6 +147,7 @@ export function checkNewChocolate(c) {
     notes: str(c.notes, 600, 'The notes'),
     flavours: [],
   };
+  out.name = stripBrand(out.name, out.brand);
   if (out.name.length < 3 || !/[A-Za-z]/.test(out.name)) throw new Error('A new product needs a name');
   if (WEIGHT.test(out.name)) throw new Error(`Leave the weight out of the product name and put it under Size: "${out.name}"`);
   if (!VEGAN.includes(out.vegan)) throw new Error(`Vegan must be one of ${VEGAN.join(', ')}`);
@@ -148,7 +160,7 @@ export function checkNewChocolate(c) {
     if (!flavour) continue;
     out.flavours.push({ flavour, detail: str(f?.detail, 80, 'A flavour detail'), qty: count(f?.qty, `The quantity of ${flavour}`) });
   }
-  out.id = slugify(out.name);
+  out.id = slugify(fullName(out)); // brand and name, as the existing files are
   if (out.id.length < 3) throw new Error(`Can't make a file name from "${out.name}"`);
   return out;
 }

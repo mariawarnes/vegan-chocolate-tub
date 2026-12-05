@@ -317,3 +317,10 @@ test('reads new flavours from a report', () => {
   const body = '```json\n' + JSON.stringify({ v: 1, entries: [{ id: 'a-b', shop: 'Tesco', price: '1', seen: '2026-12-04' }], new_flavours: [{ name: 'banana', icon: '🍌' }] }) + '\n```';
   assert.deepEqual(parseReportAll(body, TODAY).new_flavours, [{ name: 'Banana', icon: '🍌' }]);
 });
+
+test('a new product is named without its brand, and its file from both', () => {
+  const c = checkNewChocolate({ name: 'Whitakers Banana Creams', brand: 'Whitakers', vegan: 'check', contains_alcohol: 'no' });
+  assert.equal(c.name, 'Banana Creams');
+  assert.equal(c.id, 'whitakers-banana-creams');
+  assert.equal(checkNewChocolate({ name: 'Banana Creams', brand: '', vegan: 'check', contains_alcohol: 'no' }).id, 'banana-creams');
+});
