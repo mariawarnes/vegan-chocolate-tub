@@ -188,6 +188,7 @@ content:
                 - "One Beyond"
                 - "Selfridges"
                 - "Co-op"
+                - "Wilko"
           - { name: url, label: Product link (optional), type: string }
           - name: auto_check
             label: Check this link for stock automatically

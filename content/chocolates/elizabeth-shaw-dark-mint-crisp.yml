@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 162g box
+  - 137g
 pieces_per_pack: 26
 flavours:
   - flavour: Mint
@@ -13,18 +14,24 @@ shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/elizabeth-shaw-dark-chocolate-mint-crisp/009826-4868-4869
     auto_check: true
+    size: 162g box
+    pieces: 26
     price: "3.75"
     was_price: "5.00"
     price_seen: 2026-12-04
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/elizabeth-shaw-dark-chocolate-mint-crisp
     auto_check: true
+    size: 162g box
+    pieces: 26
     price: "5.00"
     member_price: "4.00"
     price_seen: 2026-12-04
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/311796549
     auto_check: true
+    size: 162g box
+    pieces: 26
     price: "5.00"
     member_price: "3.50"
     offer_ends: 2026-12-27
@@ -34,6 +41,8 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/elizabeth-shaw-dark-mint-crisp-chocolates/21474011
     auto_check: true
+    size: 162g box
+    pieces: 26
     price: "4.00"
     was_price: "5.00"
     offer_ends: 2026-12-29
@@ -43,10 +52,20 @@ shops:
   - shop: One Beyond
     url: https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform
     auto_check: true
+    size: 162g box
+    pieces: 26
     price: "2.99"
     price_seen: 2026-12-04
     stock: in
     stock_seen: 2026-12-04
+  - shop: Wilko
+    url: https://www.wilko.com/en-uk/elizabeth-shaw-dark-mint-crisp/p/8334718
+    auto_check: true
+    size: 137g
+    price: "3.00"
+    price_seen: 2026-12-05
+    stock: in
+    stock_seen: 2026-12-05
 last_seen: 2026-12-03
 seen_where: Waitrose, Sainsbury's, Tesco and Ocado websites
 barcode: "5055037001150, 5055037003758"
