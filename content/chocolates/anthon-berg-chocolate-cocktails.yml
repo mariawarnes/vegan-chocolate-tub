@@ -1,9 +1,9 @@
-name: Anthon Berg Chocolate Cocktails
+name: Anthon Berg Chocolate Cocktails Selection
 brand: Anthon Berg
 vegan: accidentally
-contains_alcohol: "yes"
+contains_alcohol: yes
 sizes:
-  - 125g box
+  - 125g
   - 250g
 pieces_per_pack: 12
 flavours:
@@ -35,16 +35,26 @@ shops:
     was_price: "8.99"
     offer_ends: 2026-12-29
     price_seen: 2026-12-02
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Selfridges
     url: https://www.selfridges.com/GB/en/product/anthon-berg-dark-chocolate-cocktail-liqueurs-set-of-16-250g_R04075913/
     auto_check: true
     size: 250g
     pieces: 16
     price: "16.49"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-04
     stock: in
     stock_seen: 2026-12-04
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-02
 seen_where: Ocado website
 notes: >-
-  12 chocolate bottles with cocktail fillings, 2 of each flavour. Vegan by ingredients, though Ocado labels it suitable for vegetarians rather than vegan.
+  12 chocolate bottles with cocktail fillings, 2 of each flavour. Vegan by
+  ingredients, though Ocado labels it suitable for vegetarians rather than
+  vegan.
+allergens: []
+may_contain: []
