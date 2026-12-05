@@ -1,7 +1,7 @@
 name: Anthon Berg Chocolate Single Malt Whisky Collection
 brand: Anthon Berg
 vegan: accidentally
-contains_alcohol: "yes"
+contains_alcohol: yes
 sizes:
   - 78g
 pieces_per_pack: 10
@@ -25,15 +25,15 @@ shops:
   - shop: Card Factory
     url: https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html
     auto_check: true
+    offer_ends: 2026-12-05
+    price_seen: 2026-12-05
     stock: out
     stock_seen: 2026-12-04
-  - shop: Selfridges
-    url: https://www.selfridges.com/GB/en/product/anthon-berg-pack-of-five-whiskey-collection-78g_R04733492/
-    auto_check: true
-    price: "8.49"
-    price_seen: 2026-12-04
-    stock: in
-    stock_seen: 2026-12-04
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-04
 seen_where: Card Factory website
 notes: cane sugar, cocoa mass, cocoa butter, whiskey 7%, alcohol
+allergens: []
+may_contain: []
