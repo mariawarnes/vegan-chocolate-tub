@@ -1,0 +1,16 @@
+name: Cherry Liqueurs
+brand: M&S
+vegan: accidentally
+contains_alcohol: "yes"
+sizes:
+  - 250g
+pieces_per_pack: 20
+flavours:
+  - flavour: Cherry
+    qty:
+shops:
+  - shop: M&S
+    url: https://www.marksandspencer.com/food/cherry-liqueurs/p/fdp21053505
+    auto_check: true
+last_seen: 2026-12-05
+seen_where: M&S website
