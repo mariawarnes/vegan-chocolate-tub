@@ -1,52 +1,45 @@
-# Links to #VeganSelectionBox posts that shouldn't show on the page.
-hidden_posts: []
-
-# Posts picked by hand from anywhere: Reddit, Facebook, TikTok, Instagram, YouTube…
-# Each one shows in the popup of every chocolate listed under "chocolates" (the
-# file names in content/chocolates, without .yml). "says" is a short note in your
-# own words about what's in it. "image" is a picture saved in site/images, with
-# "image_alt" saying what it shows. "box: true" marks a post showing a whole box
-# or tin: it also shows under "Boxes people built" in the box builder, even when
-# none of its chocolates are on the site.
 picked_posts:
   - url: https://www.reddit.com/r/veganuk/comments/1gjirhe/comment/lvdfnd4/
     date: 2024-11
-    box: true
-    image: /images/posts/reddit-veganuk-lvdfnd4.jpg
-    image_alt: Two open tins filled with foil-wrapped vegan chocolates, including Monty Bojangles truffles and green and gold wrapped mints.
     says: >-
-      A selection box of Whitakers mint creams, Vergani limoncello dark chocolates, Vegolino, Monty Bojangles
-      vegan truffles, Elizabeth Shaw mints, mini NOMO bars and chocolate cherry liqueurs.
+      A selection box of Whitakers mint creams, Vergani limoncello dark
+      chocolates, Vegolino, Monty Bojangles vegan truffles, Elizabeth Shaw
+      mints, mini NOMO bars and chocolate cherry liqueurs.
     chocolates:
       - whitakers-peppermint-creams
       - vegolino
       - monty-bojangles-vegan
       - elizabeth-shaw-dark-mint-crisp
       - nomo-mini-bars-140g
+    image: /images/posts/reddit-veganuk-lvdfnd4.jpg
+    image_alt: >-
+      Two open tins filled with foil-wrapped vegan chocolates, including Monty
+      Bojangles truffles and green and gold wrapped mints.
+    box: true
   - url: https://www.tiktok.com/@rachelsdiary87/video/7316808455640075553
     author: "@rachelsdiary87"
-    box: true
-    image: /images/posts/tiktok-rachelsdiary87-7316808455640075553.jpg
-    image_alt: An open tin of Lindor and Monty Bojangles chocolates, captioned "vegan eQuality Street tin".
     says: >-
-      Monty Bojangles Cocoberry Blush and Cocoa Nib truffles, Lindor oat milk and dark, and Elizabeth Shaw Mint
-      Crisp.
+      Monty Bojangles Cocoberry Blush and Cocoa Nib truffles, Lindor oat milk
+      and dark, and Elizabeth Shaw Mint Crisp.
     chocolates:
       - monty-bojangles-cocoberry-blush
       - monty-bojangles-cocoa-nib-nights
       - lindt-lindor-oat-milk
       - lindt-lindor-oat-milk-dark
       - elizabeth-shaw-dark-mint-crisp
+    image: /images/posts/tiktok-rachelsdiary87-7316808455640075553.jpg
+    image_alt: >-
+      An open tin of Lindor and Monty Bojangles chocolates, captioned "vegan
+      eQuality Street tin".
+    box: true
   - url: https://www.facebook.com/reel/1270137121814953/
     author: Sweet Pea's
     date: 2025-11-22
-    box: true
-    image: /images/posts/facebook-sweet-peas-1270137121814953.jpg
-    image_alt: A hand taking a chocolate from a tin of foil-wrapped chocolates.
     says: >-
-      Building a vegan Christmas chocolate tin like Quality Street or Roses, with where to buy each one: Morrisons
-      Dark Chocolate Mint Cremes, Raspberry Ruffles, B&M's North Pole baubles and figures, Whitakers strawberry creams
-      and Aldi's Wintertraum Classic Marzipan Bites.
+      Building a vegan Christmas chocolate tin like Quality Street or Roses,
+      with where to buy each one: Morrisons Dark Chocolate Mint Cremes,
+      Raspberry Ruffles, B&M's North Pole baubles and figures, Whitakers
+      strawberry creams and Aldi's Wintertraum Classic Marzipan Bites.
     chocolates:
       - morrisons-dark-chocolate-mint-cremes
       - raspberry-ruffles
@@ -54,18 +47,37 @@ picked_posts:
       - north-pole-chocolate-treats-figures
       - whitakers-strawberry-creams
       - wintertraum-classic-marzipan-bites
+    image: /images/posts/facebook-sweet-peas-1270137121814953.jpg
+    image_alt: A hand taking a chocolate from a tin of foil-wrapped chocolates.
+    box: true
   - url: https://www.facebook.com/100044411650203/posts/2884074188506511/
     author: Vegan Food UK - News
-    box: true
-    image: /images/posts/facebook-vegan-food-uk-2884074188506511.jpg
-    image_alt: A round tin full of brightly foil-wrapped chocolates, with the Quality Street logo.
     date: 2020-11-18
     says: >-
-      A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan: Morrisons Gianduiotto and NOMO caramels (both
-      since discontinued), with Whitakers strawberry, orange and rose creams.
+      A homemade "Vegan Equality Street" tin by @lucyandalexeatvegan: Morrisons
+      Gianduiotto and NOMO caramels (both since discontinued), with Whitakers
+      strawberry, orange and rose creams.
     chocolates:
       - morrisons-gianduiotto
       - nomo-caramels
       - whitakers-strawberry-creams
       - whitakers-orange-creams
       - whitakers-rose-violet-creams
+    image: /images/posts/facebook-vegan-food-uk-2884074188506511.jpg
+    image_alt: >-
+      A round tin full of brightly foil-wrapped chocolates, with the Quality
+      Street logo.
+    box: true
+  - url: https://www.instagram.com/p/CV_O8B9Me_D
+    author: "@thestrongersnowboarder"
+    date: 2021-11-07
+    chocolates:
+      - Morrisons Gianduiotti
+      - Favorina Marzipan
+      - Favorina Rum Marzipan
+      - Brussels Sprout Truffles
+      - Raspberry Ruffles
+      - White Chocolate Coins
+      - Chocolate Coins
+    image: /images/SaveClip.App_662713870_18455167885128880_6156824137141077051_n.jpg
+    box: true
