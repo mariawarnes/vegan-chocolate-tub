@@ -128,7 +128,7 @@
     out:      { label: 'Out of stock online', short: 'Out of stock', rank: 2, tone: 'bad' },
     no_data:  { label: 'No current data', short: 'No data',  rank: 3, tone: 'none' },
     online: { label: 'Online only: not sold in high street shops', short: 'Online only', rank: 4, tone: 'gone' },
-    discontinued: { label: 'Discontinued: no longer made', short: 'Discontinued', rank: 5, tone: 'gone' },
+    discontinued: { label: 'Discontinued: no longer made', short: 'Discontinued', rank: 5, tone: 'disc' },
   };
 
   // The latest dated sighting: the "last seen" date typed in the editor, or a price

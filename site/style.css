@@ -56,6 +56,7 @@ code { font-size: .85em; background: rgba(0, 0, 0, .25); padding: 1px 5px; borde
 .tone-warn { --tone: var(--warn); --tone-ink: var(--warn-ink); --tone-bg: var(--warn-bg); }
 .tone-none { --tone: var(--none); --tone-ink: var(--none-ink); --tone-bg: var(--none-bg); }
 .tone-gone { --tone: #7a6a5a; --tone-ink: #4a3c30; --tone-bg: #ece4d8; }
+.tone-disc { --tone: #3d3128; --tone-ink: #3d3128; --tone-bg: #e2d6c6; }
 /* "seen" uses the good colour with diagonal stripes, so it never relies on colour alone */
 .seg.tone-seen, .swatch.tone-seen, .tile.tone-seen .swatch, .status.tone-seen .dot {
   background: repeating-linear-gradient(135deg, var(--good) 0 3px, #8fd99a 3px 6px);
@@ -347,6 +348,9 @@ footer p { margin: 4px 0; }
 .mini-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--tone-bg); color: var(--tone-ink); }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
+/* Discontinued stands apart from "No data": a solid dark pill, its dot an empty ring. */
+.pill.tone-disc { background: var(--tone); color: var(--cream); }
+.pill.tone-disc .dot { box-sizing: border-box; background: transparent; border: 2px solid var(--cream); }
 .pill.tone-seen .dot { background: repeating-linear-gradient(135deg, var(--good) 0 2px, var(--good-bg) 2px 4px); box-shadow: 0 0 0 1px var(--good); }
 .mini-price { font-size: .9rem; white-space: nowrap; }
 .mini-price b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
