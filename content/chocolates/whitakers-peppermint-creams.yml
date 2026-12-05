@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: no
 sizes:
   - 150g box
+  - 200g
 pieces_per_pack: 15
 flavours:
   - flavour: Mint
@@ -12,6 +13,8 @@ shops:
   - shop: Card Factory
     url: https://www.cardfactory.co.uk/whitakers-peppermint-creams-150g/89406.html
     auto_check: true
+    size: 150g box
+    pieces: 15
     price: "4.99"
     offer_ends: 2026-12-05
     price_seen: 2026-12-02
@@ -20,6 +23,8 @@ shops:
   - shop: Lakeland
     url: https://www.lakeland.co.uk/42492/whitakers-dark-chocolate-mint-cremes-150g
     auto_check: true
+    size: 150g box
+    pieces: 15
     price: "2.79"
     was_price: "3.49"
     offer_ends: 2026-12-05
@@ -28,10 +33,20 @@ shops:
     wrapped: true
   - shop: Grape Tree
     auto_check: false
+    size: 150g box
+    pieces: 15
     offer_ends: 2026-12-05
     price_seen: 2026-12-05
     stock_seen: 2026-12-05
     wrapped: true
+  - shop: Wilko
+    url: https://www.wilko.com/en-uk/mint-creams/p/8082750
+    auto_check: true
+    size: 200g
+    price: "1.50"
+    price_seen: 2026-12-05
+    stock: in
+    stock_seen: 2026-12-05
 online_only: false
 discontinued: false
 notes: >-
