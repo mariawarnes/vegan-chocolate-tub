@@ -27,6 +27,13 @@ shops:
   - shop: M&S
     url: https://www.marksandspencer.com/food/peppermint-creams/p/fdp60292763
     auto_check: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/m-s-peppermint-creams/520710011?srsltid=AY6E960K4UInYZ1X-6e5FyrK-9CFHxTWKbvRX7MHAAP6tgOQg7ki9U8o
+    auto_check: true
+    price: "4.50"
+    price_seen: 2026-12-05
+    stock: in
+    stock_seen: 2026-12-05
 last_seen:
 seen_where:
 notes: >-
