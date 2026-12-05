@@ -1,40 +1,43 @@
 name: Whitakers Peppermint Creams
 brand: Whitakers
 vegan: certified
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
   - 150g box
 pieces_per_pack: 15
 flavours:
   - flavour: Mint
     detail: Peppermint
-    qty:
 shops:
   - shop: Card Factory
     url: https://www.cardfactory.co.uk/whitakers-peppermint-creams-150g/89406.html
     auto_check: true
     price: "4.99"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-02
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Lakeland
     url: https://www.lakeland.co.uk/42492/whitakers-dark-chocolate-mint-cremes-150g
     auto_check: true
     price: "2.79"
     was_price: "3.49"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-02
-  - shop: Grape Tree
-    url:
-    auto_check: false
-  - shop: M&S
-    url: https://www.marksandspencer.com/food/peppermint-creams/p/fdp60292763
-    auto_check: true
-  - shop: Ocado
-    url: https://www.ocado.com/products/m-s-peppermint-creams/520710011?srsltid=AY6E960K4UInYZ1X-6e5FyrK-9CFHxTWKbvRX7MHAAP6tgOQg7ki9U8o
-    auto_check: true
-    price: "4.50"
-    price_seen: 2026-12-05
-    stock: in
     stock_seen: 2026-12-05
-last_seen:
-seen_where:
+    wrapped: true
+  - shop: Grape Tree
+    auto_check: false
+    offer_ends: 2026-12-05
+    price_seen: 2026-12-05
+    stock_seen: 2026-12-05
+    wrapped: true
+online_only: false
+discontinued: false
 notes: >-
-  Dark chocolate fondant creams, one flavour per box. Card Factory calls it Original Mint Fondant Creams. Retailer listings mark the mint creams as vegan. The chocolate contains soya. Only the 150g boxes have individually wrapped pieces; the 90g and 100g boxes are loose, so they aren't listed.
+  Dark chocolate fondant creams, one flavour per box. Card Factory calls it
+  Original Mint Fondant Creams. Retailer listings mark the mint creams as vegan.
+  The chocolate contains soya. Only the 150g boxes have individually wrapped
+  pieces; the 90g and 100g boxes are loose, so they aren't listed.
+allergens: []
+may_contain: []
