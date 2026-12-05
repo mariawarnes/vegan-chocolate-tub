@@ -12,5 +12,12 @@ shops:
   - shop: M&S
     url: https://www.marksandspencer.com/food/cherry-liqueurs/p/fdp21053505
     auto_check: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/m-s-cherry-liqueurs/512405011?srsltid=AY6E963Ppu31Z3zZPK6SJik4y4NwgfPqAjuPJ98LtsLf1cobmxZ3WBqc
+    auto_check: true
+    price: "4.50"
+    price_seen: 2026-12-05
+    stock: in
+    stock_seen: 2026-12-05
 last_seen: 2026-12-05
 seen_where: M&S website
