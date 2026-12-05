@@ -1448,20 +1448,23 @@
       "changed_at": "2026-12-03T11:53:21.060Z",
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
-    "https://www.selfridges.com/GB/en/product/anthon-berg-dark-chocolate-cocktail-liqueurs-set-of-16-250g_R04075913/": {
+    "https://www.lakeland.co.uk/products/12-dark-chocolate-bottles-liqueur-crate-155g": {
       "status": "blocked",
       "method": "http",
-      "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-04T18:24:42.871Z",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-05T17:35:04.696Z",
       "history": [],
       "fails": 1,
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
-    "https://www.lakeland.co.uk/products/12-dark-chocolate-bottles-liqueur-crate-155g": {
-      "throttled_runs": 2
-    },
     "https://www.lakeland.co.uk/products/zaini-boero-cherry-liqueur-chocolates": {
-      "throttled_runs": 2
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-05T17:35:04.696Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://www.bmstores.co.uk/products/anthon-berg-chocolate-liqueurs-8pk-404665": {
       "status": "in_stock",
@@ -1504,10 +1507,22 @@
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform": {
-      "throttled_runs": 2
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-05T17:35:04.756Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://onebeyond.co.uk/products/jamesons-rasperry-ruffles-135g?_pos=1&_psq=raspberry+riffles&_psid=43430a2a5&_ss=e": {
-      "throttled_runs": 2
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-05T17:35:04.756Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html": {
       "status": "out_of_stock",
@@ -1626,15 +1641,6 @@
       "fails": 1,
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
-    "https://www.selfridges.com/GB/en/product/anthon-berg-pack-of-five-whiskey-collection-78g_R04733492/": {
-      "status": "blocked",
-      "method": "http",
-      "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-04T18:24:52.980Z",
-      "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-07T06:00:00.000Z"
-    },
     "https://www.bmstores.co.uk/products/famous-names-signature-collection-185g-294482": {
       "status": "in_stock",
       "method": "structured data",
@@ -1685,7 +1691,13 @@
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://poundstretcher.co.uk/products/jamesons-raspberry-ruffle-165g": {
-      "throttled_runs": 2
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-05T17:35:04.701Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://shop.coop.co.uk/product/wawel-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g--5900102025602": {
       "status": "blocked",
@@ -1701,15 +1713,6 @@
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
       "checked_at": "2026-12-04T18:24:53.956Z",
-      "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-07T06:00:00.000Z"
-    },
-    "https://www.selfridges.com/GB/en/product/niederegger-mini-marzipan-plain-chocolate-loaves-100g_R01956856/": {
-      "status": "blocked",
-      "method": "http",
-      "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-04T18:25:03.054Z",
       "history": [],
       "fails": 1,
       "next_check_at": "2026-12-07T06:00:00.000Z"
@@ -1793,8 +1796,133 @@
       "last_in_stock_at": "2026-12-04T18:25:13.834Z",
       "changed_at": "2026-12-04T18:25:13.834Z",
       "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.wilko.com/en-uk/elizabeth-shaw-dark-mint-crisp/p/8334718": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-05T17:35:04.679Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.marksandspencer.com/food/cherry-liqueurs/p/fdp21053505": {
+      "status": "unknown",
+      "method": "page text",
+      "detail": "No stock information found on the page",
+      "checked_at": "2026-12-05T17:35:04.902Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.ocado.com/products/m-s-cherry-liqueurs/512405011?srsltid=AY6E963Ppu31Z3zZPK6SJik4y4NwgfPqAjuPJ98LtsLf1cobmxZ3WBqc": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-05T17:35:05.003Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-05T17:35:05.003Z"
+        }
+      ],
+      "price": {
+        "amount": 4.5,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-05T17:35:05.003Z"
+      },
+      "price_history": [
+        {
+          "amount": 4.5,
+          "at": "2026-12-05T17:35:05.003Z"
+        }
+      ],
+      "price_low": {
+        "amount": 4.5,
+        "at": "2026-12-05T17:35:05.003Z"
+      },
+      "price_high": {
+        "amount": 4.5,
+        "at": "2026-12-05T17:35:05.003Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-05T17:35:05.003Z"
+      },
+      "last_in_stock_at": "2026-12-05T17:35:05.003Z",
+      "changed_at": "2026-12-05T17:35:05.003Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.wilko.com/en-uk/coffee-creams/p/8082751": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-05T17:35:14.744Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.marksandspencer.com/food/peppermint-creams/p/fdp60292763": {
+      "status": "unknown",
+      "method": "page text",
+      "detail": "No stock information found on the page",
+      "checked_at": "2026-12-05T17:35:15.080Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.ocado.com/products/m-s-peppermint-creams/520710011?srsltid=AY6E960K4UInYZ1X-6e5FyrK-9CFHxTWKbvRX7MHAAP6tgOQg7ki9U8o": {
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-05T17:35:15.329Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-05T17:35:15.329Z"
+        }
+      ],
+      "price": {
+        "amount": 4.5,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-05T17:35:15.329Z"
+      },
+      "price_history": [
+        {
+          "amount": 4.5,
+          "at": "2026-12-05T17:35:15.329Z"
+        }
+      ],
+      "price_low": {
+        "amount": 4.5,
+        "at": "2026-12-05T17:35:15.329Z"
+      },
+      "price_high": {
+        "amount": 4.5,
+        "at": "2026-12-05T17:35:15.329Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-05T17:35:15.329Z"
+      },
+      "last_in_stock_at": "2026-12-05T17:35:15.329Z",
+      "changed_at": "2026-12-05T17:35:15.329Z",
+      "next_check_at": "2026-12-07T06:00:00.000Z"
+    },
+    "https://www.wilko.com/en-uk/mint-creams/p/8082750": {
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-05T17:35:24.806Z",
+      "history": [],
+      "fails": 1,
+      "next_check_at": "2026-12-07T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-04T18:24:42.265Z",
+  "generated_at": "2026-12-05T17:35:04.244Z",
   "next_check_at": "2026-12-07T06:00:00.000Z"
 }
