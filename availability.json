@@ -1458,10 +1458,10 @@
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://www.lakeland.co.uk/products/12-dark-chocolate-bottles-liqueur-crate-155g": {
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.lakeland.co.uk/products/zaini-boero-cherry-liqueur-chocolates": {
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.bmstores.co.uk/products/anthon-berg-chocolate-liqueurs-8pk-404665": {
       "status": "in_stock",
@@ -1504,10 +1504,10 @@
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform": {
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://onebeyond.co.uk/products/jamesons-rasperry-ruffles-135g?_pos=1&_psq=raspberry+riffles&_psid=43430a2a5&_ss=e": {
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html": {
       "status": "out_of_stock",
@@ -1685,7 +1685,7 @@
       "next_check_at": "2026-12-07T06:00:00.000Z"
     },
     "https://poundstretcher.co.uk/products/jamesons-raspberry-ruffle-165g": {
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://shop.coop.co.uk/product/wawel-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g--5900102025602": {
       "status": "blocked",
