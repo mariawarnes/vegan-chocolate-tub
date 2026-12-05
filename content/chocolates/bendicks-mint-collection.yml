@@ -1,0 +1,44 @@
+name: Bendicks Mint Collection
+brand: Bendick#s
+vegan: accidentally
+contains_alcohol: "no"
+sizes:
+  - 200g
+pieces_per_pack: 17
+flavours:
+  - flavour: Mint
+    detail: Bittermint
+    qty: 3
+  - flavour: Mint
+    detail: Dark English Mint
+    qty: 6
+  - flavour: Mint
+    detail: Elizabethan Mint
+    qty: 4
+  - flavour: Mint
+    detail: Chocolate Mint Crisp
+    qty: 4
+shops:
+  - shop: Waitrose
+    url:
+    auto_check: false
+    price: "5.25"
+    price_seen: 2026-12-05
+  - shop: Morrisons
+    url:
+    auto_check: false
+    price: "6.75"
+    price_seen: 2026-12-05
+  - shop: Sainsbury's
+    url:
+    auto_check: false
+    price: "6.75"
+    member_price: "4.75"
+    price_seen: 2026-12-05
+  - shop: Tesco
+    url:
+    auto_check: false
+    price: "6.75"
+    price_seen: 2026-12-05
+last_seen: 2026-12-05
+seen_where: Waitrose and Morrisons and Sainsbury's and Tesco websites
