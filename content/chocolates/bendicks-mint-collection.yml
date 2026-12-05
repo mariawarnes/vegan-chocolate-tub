@@ -1,7 +1,7 @@
-name: Bendicks Mint Collection
-brand: Bendick#s
+name: Bendick's Mint Collection
+brand: Bendick's
 vegan: accidentally
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
   - 200g
   - 400g
@@ -21,40 +21,54 @@ flavours:
     qty: 4
 shops:
   - shop: Waitrose
-    url:
     auto_check: false
     size: 200g
     pieces: 17
     price: "5.25"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-05
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Morrisons
-    url:
     auto_check: false
     size: 200g
     pieces: 17
     price: "6.75"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-05
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Sainsbury's
-    url:
     auto_check: false
     size: 200g
     pieces: 17
     price: "6.75"
     member_price: "4.75"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-05
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Tesco
-    url:
     auto_check: false
     size: 200g
     pieces: 17
     price: "6.75"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-05
+    stock_seen: 2026-12-05
+    wrapped: true
   - shop: Tesco
-    url:
     auto_check: false
     size: 400g
     pieces: 32
     price: "12.00"
+    offer_ends: 2026-12-05
     price_seen: 2026-12-05
+    stock_seen: 2026-12-05
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-05
 seen_where: Waitrose and Morrisons and Sainsbury's and Tesco websites
+allergens: []
+may_contain: []
