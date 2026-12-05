@@ -24,6 +24,9 @@ shops:
   - shop: Grape Tree
     url:
     auto_check: false
+  - shop: M&S
+    url: https://www.marksandspencer.com/food/peppermint-creams/p/fdp60292763
+    auto_check: true
 last_seen:
 seen_where:
 notes: >-
