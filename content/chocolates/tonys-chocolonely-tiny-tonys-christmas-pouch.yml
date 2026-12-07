@@ -4,6 +4,7 @@ vegan: accidentally
 contains_alcohol: no
 sizes:
   - "126"
+  - 126g
 pieces_per_pack: 14
 flavours:
   - flavour: Chocolate
@@ -36,12 +37,22 @@ shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/tonys-chocolonely-tiny-tonys-christmas-pouch/403579-811516-811517
     auto_check: true
+    size: "126"
+    pieces: 14
     price: "4.50"
     offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
     wrapped: true
+  - shop: Boots
+    url: https://www.boots.com/tonys-chocolonely-tiny-tonys-christmas-pouch-126g-10385774
+    auto_check: true
+    size: 126g
+    price: "5.25"
+    price_seen: 2026-12-07
+    stock: out
+    stock_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
