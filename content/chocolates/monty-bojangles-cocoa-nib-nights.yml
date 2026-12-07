@@ -5,12 +5,20 @@ contains_alcohol: "no"
 online_only: true
 sizes:
   - 100g bag
+  - 36g
 pieces_per_pack:
 flavours:
   - flavour: Chocolate
     detail: Dark chocolate with cocoa nibs
     qty:
-shops: []
+shops:
+  - shop: Sainsbury's
+    url:
+    auto_check: false
+    size: 36g
+    price: "2.50"
+    member_price: "2.00"
+    price_seen: 2026-12-07
 last_seen: 2023
 notes: >-
   Online only: the single-flavour 100g bag is sold online, not in high street shops. The same flavour comes in the
