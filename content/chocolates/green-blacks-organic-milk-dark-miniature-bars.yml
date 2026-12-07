@@ -1,7 +1,7 @@
 name: Organic Milk & Dark Miniature Bars
 brand: Green & Black's
 vegan: check
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
   - 180g
 pieces_per_pack: 12
@@ -9,12 +9,15 @@ flavours:
   - flavour: Chocolate
     detail: Milk
     qty: 2
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Almond
     qty: 2
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Butterscotch
     qty: 2
+    not_vegan: Contains milk
   - flavour: Ginger
     detail: Smooth Dark Ginger
     qty: 2
@@ -29,9 +32,15 @@ shops:
     url: https://www.tesco.com/shop/en-GB/products/321230525
     auto_check: true
     price: "6.25"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-07
 seen_where: Tesco website
 barcode: "07622202252891"
+allergens: []
+may_contain: []
