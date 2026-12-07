@@ -1,6 +1,3 @@
-# Major shops only: supermarkets, high street chains and Ocado.
-# Each shop's website is used to show its real icon on the page.
-# The name must match the shop name used on the chocolates.
 shops:
   - name: Holland & Barrett
     website: https://www.hollandandbarrett.com
@@ -37,9 +34,7 @@ shops:
   - name: B&M
     website: https://www.bmstores.co.uk
   - name: One Beyond
-    website:
-  - name: Selfridges
-    website: https://www.selfridges.com
+    website: https://onebeyond.co.uk
   - name: Co-op
     website: https://shop.coop.co.uk
   - name: Wilko
