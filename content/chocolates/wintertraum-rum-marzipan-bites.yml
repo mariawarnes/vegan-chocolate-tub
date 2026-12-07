@@ -1,8 +1,7 @@
 name: Rum Marzipan Bites
 brand: Wintertraum
-vegan: check
-contains_alcohol: "yes"
-sizes: []
+vegan: accidentally
+contains_alcohol: yes
 pieces_per_pack: 10
 flavours:
   - flavour: Marzipan
@@ -10,10 +9,18 @@ flavours:
     qty: 10
 shops:
   - shop: Aldi
-    url:
     auto_check: false
+    offer_ends: 2026-12-07
+    price_seen: 2026-12-07
+    stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2025-11
 seen_where: Aldi, alongside the Classic Marzipan Bites
 notes: >-
-  Aldi's own Christmas brand, in stores in the run-up to Christmas. The marzipan has rum in it. Not on Aldi's website
-  in December 2026, so its pack size, price and ingredients aren't recorded yet: check the pack.
+  Aldi's own Christmas brand, in stores in the run-up to Christmas. The marzipan
+  has rum in it. Not on Aldi's website in December 2026, so its pack size, price
+  and ingredients aren't recorded yet: check the pack.
+allergens: []
+may_contain: []
