@@ -51,7 +51,7 @@ shops:
     price: "5.25"
     offer_ends: 2026-12-07
     price_seen: 2026-12-07
-    stock: out
+    stock: in
     stock_seen: 2026-12-07
     wrapped: true
   - shop: Sainsbury's
