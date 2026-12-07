@@ -44,11 +44,13 @@ shops:
     auto_check: true
     size: 200g
     price: "1.50"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-05
     stock: in
     stock_seen: 2026-12-05
+    wrapped: true
 online_only: false
-discontinued: false
+discontinued: true
 notes: >-
   Dark chocolate fondant creams, one flavour per box. Card Factory calls it
   Original Mint Fondant Creams. Retailer listings mark the mint creams as vegan.
