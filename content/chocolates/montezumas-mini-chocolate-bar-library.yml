@@ -29,6 +29,13 @@ shops:
     price_seen: 2026-12-07
     stock: out
     stock_seen: 2026-12-07
+  - shop: Next
+    url: https://www.next.co.uk/style/su695627/w22964
+    auto_check: true
+    price: "36.00"
+    price_seen: 2026-12-07
+    stock: out
+    stock_seen: 2026-12-07
 last_seen:
 seen_where:
 barcode: "5060719920728"
