@@ -15,6 +15,13 @@ shops:
     auto_check: true
     price: "2.00"
     price_seen: 2026-12-03
+  - shop: Ocado
+    url: https://www.ocado.com/products/mummy-meegz-choccy-balls-giftpack/679236011
+    auto_check: true
+    price: "8.40"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 last_seen:
 seen_where:
 notes: >-
