@@ -34,12 +34,17 @@ shops:
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/monty-bojangles-248g-magnificent-chocolatey-truffle-selection
     auto_check: true
-    price: "9.00"
-    offer_ends: 2026-12-07
+    price: "10.00"
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
     wrapped: true
+    member_price: "9.00"
+  - shop: Waitrose
+    url:
+    auto_check: false
+    price: "9.50"
+    price_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
