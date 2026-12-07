@@ -1,20 +1,23 @@
 name: Vegan Brownie Loaves
 brand: Niederegger
-vegan: check
-contains_alcohol: "no"
+vegan: certified
+contains_alcohol: no
 sizes:
   - 100g
 pieces_per_pack: 8
 flavours:
   - flavour: Brownie
-    qty:
 shops:
   - shop: Grape Tree
     url: https://www.grapetree.co.uk/niederegger-vegan-brownie-loaves-100g
     auto_check: true
     price: "4.99"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-04
     stock: out
     stock_seen: 2026-12-04
-last_seen:
-seen_where:
+    wrapped: true
+online_only: false
+discontinued: false
+allergens: []
+may_contain: []
