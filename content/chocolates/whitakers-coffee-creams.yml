@@ -18,7 +18,7 @@ shops:
     offer_ends: 2026-12-07
     price_seen: 2026-12-02
     stock_seen: 2026-12-07
-    wrapped: true
+    wrapped: false
   - shop: Lakeland
     url: https://www.lakeland.co.uk/75370/whitakers-dark-chocolate-coffee-fondant-creams-150g
     auto_check: true
@@ -29,7 +29,7 @@ shops:
     offer_ends: 2026-12-07
     price_seen: 2026-12-02
     stock_seen: 2026-12-07
-    wrapped: true
+    wrapped: false
   - shop: Grape Tree
     auto_check: false
     size: 150g box
@@ -37,7 +37,7 @@ shops:
     offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock_seen: 2026-12-07
-    wrapped: true
+    wrapped: false
   - shop: Wilko
     url: https://www.wilko.com/en-uk/coffee-creams/p/8082751
     auto_check: true
