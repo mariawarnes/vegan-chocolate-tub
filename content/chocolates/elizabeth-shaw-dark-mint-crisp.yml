@@ -46,9 +46,9 @@ shops:
     price: "4.00"
     was_price: "5.00"
     offer_ends: 2026-12-29
-    price_seen: 2026-12-04
+    price_seen: 2026-12-07
     stock: in
-    stock_seen: 2026-12-04
+    stock_seen: 2026-12-07
   - shop: One Beyond
     url: https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform
     auto_check: true
