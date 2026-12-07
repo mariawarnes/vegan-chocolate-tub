@@ -62,6 +62,14 @@ shops:
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+  - shop: Ocado
+    url: https://www.ocado.com/products/tony-s-chocolonely-tiny-tony-s-christmas-fairtrade-pouch/565005011
+    auto_check: true
+    size: 126g
+    price: "6.00"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
