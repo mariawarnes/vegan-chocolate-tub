@@ -1,23 +1,27 @@
 name: Tiny Tony's Christmas Pouch
 brand: Tony's Chocolonely
 vegan: accidentally
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
-  - '126'
+  - "126"
 pieces_per_pack: 14
 flavours:
   - flavour: Chocolate
     detail: Milk chocolate with almond honey
     qty: 2
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Milk chocolate with hazelnut
     qty: 2
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Milk chocolate with caramel pieces and sea salt
     qty: 2
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Milk chocolate with pretzel pieces and toffee
     qty: 2
+    not_vegan: Contains milk
   - flavour: Nut
     detail: Dark chocolate with almond and sea salt
     qty: 2
@@ -27,13 +31,20 @@ flavours:
   - flavour: Chocolate
     detail: White chocolate with freeze-dried rasberry and popping candy
     qty: 2
+    not_vegan: Contains milk
 shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/tonys-chocolonely-tiny-tonys-christmas-pouch/403579-811516-811517
     auto_check: true
     price: "4.50"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-07
 seen_where: Waitrose website
+allergens: []
+may_contain: []
