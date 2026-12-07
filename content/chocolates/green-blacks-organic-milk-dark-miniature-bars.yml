@@ -37,6 +37,17 @@ shops:
     stock: in
     stock_seen: 2026-12-07
     wrapped: true
+  - shop: Sainsbury's
+    url:
+    auto_check: false
+    price: "7.50"
+    member_price: "6.75"
+    price_seen: 2026-12-07
+  - shop: Waitrose
+    url:
+    auto_check: false
+    price: "9.00"
+    price_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
