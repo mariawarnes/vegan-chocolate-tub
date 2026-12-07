@@ -26,7 +26,7 @@ shops:
     stock_seen: 2026-12-03
     wrapped: false
 online_only: false
-discontinued: false
+discontinued: true
 notes: >-
   Dark chocolate fondant creams, one flavour per box. Dark chocolate with a
   fondant centre infused with ginger oil (Card Factory). The chocolate contains
