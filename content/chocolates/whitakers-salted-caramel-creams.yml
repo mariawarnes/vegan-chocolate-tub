@@ -1,21 +1,28 @@
 name: Salted Caramel Creams
 brand: Whitakers
 vegan: certified
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
   - 150g box (15 pieces)
 pieces_per_pack: 15
 flavours:
   - flavour: Caramel
     detail: Salted caramel
-    qty:
 shops:
   - shop: Card Factory
     url: https://www.cardfactory.co.uk/whitakers-salted-caramel-creams-150g/89408.html
     auto_check: true
     price: "4.99"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-02
-last_seen:
-seen_where:
+    stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: true
 notes: >-
-  Dark chocolate fondant creams, one flavour per box. Dark chocolate with a salted caramel fondant centre (Card Factory). The chocolate contains soya. Only the 150g boxes have individually wrapped pieces; the 90g and 100g boxes are loose, so they aren't listed.
+  Dark chocolate fondant creams, one flavour per box. Dark chocolate with a
+  salted caramel fondant centre (Card Factory). The chocolate contains soya.
+  Only the 150g boxes have individually wrapped pieces; the 90g and 100g boxes
+  are loose, so they aren't listed.
+allergens: []
+may_contain: []
