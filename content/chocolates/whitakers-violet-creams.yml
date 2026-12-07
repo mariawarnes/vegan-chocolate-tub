@@ -18,7 +18,7 @@ shops:
     stock_seen: 2026-12-03
     wrapped: false
 online_only: false
-discontinued: false
+discontinued: true
 notes: >-
   Dark chocolate violet fondant creams, one flavour per box. Grape Tree sells it
   as "Dark Chocolate Violet Fondant Creams 150g". The 15 pieces is the same as
