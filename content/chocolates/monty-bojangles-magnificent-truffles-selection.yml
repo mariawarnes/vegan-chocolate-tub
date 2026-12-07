@@ -45,6 +45,11 @@ shops:
     auto_check: false
     price: "9.50"
     price_seen: 2026-12-07
+  - shop: Boots
+    url:
+    auto_check: false
+    price: "14.00"
+    price_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
