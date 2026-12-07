@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: "no"
 sizes:
   - 5 x 25g
+  - 25g
 pieces_per_pack: 5
 flavours:
   - flavour: Caramel
@@ -13,8 +14,19 @@ shops:
   - shop: Ocado
     url: https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-caramel-nougat-bar-multipack/697070011
     auto_check: true
+    size: 5 x 25g
+    pieces: 5
     price: "3.50"
     price_seen: 2026-12-03
+  - shop: Asda
+    url: https://www.asda.com/groceries/product/gluten-free-food-cupboard/buttermilk-mini-caramel-nougat-choc-bars-5-x-25g/9394949
+    auto_check: true
+    size: 25g
+    pieces: 5
+    price: "3.50"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 last_seen: 2026-12-03
 seen_where: Ocado website
 notes: >-
