@@ -1,10 +1,9 @@
 name: Mini Cookie Dough Reindeers
 brand: NOMO
 vegan: certified
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
-  - 5 pack, 53g (Morrisons listing)
-  - 5 x 53g (Sainsbury's listing)
+  - 265g
 pieces_per_pack: 5
 flavours:
   - flavour: Cookie
@@ -15,13 +14,21 @@ shops:
     url: https://www.sainsburys.co.uk/groceries/product/nomo-5-x-53g-mini-cookie-dough-reindeers-chocolate
     auto_check: true
     price: "2.85"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-04
+    stock_seen: 2026-12-07
+    wrapped: true
   - shop: Morrisons
     url: https://groceries.morrisons.com/products/nomo-mini-cookie-dough-chocolate-reindeers-5-pack-53g/113965853
     auto_check: true
     price: "2.75"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-04
-last_seen:
-seen_where:
+    stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 barcode: "5010775204454"
 notes: The two shops list the pack size differently.
+allergens: []
+may_contain: []
