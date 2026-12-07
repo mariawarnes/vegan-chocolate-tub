@@ -1,0 +1,20 @@
+name: Mini Chocolate Mix
+brand: Ritter Sport
+vegan: accidentally
+contains_alcohol: "no"
+sizes:
+  - 150g
+pieces_per_pack: 9
+flavours:
+  - flavour: Marzipan
+    qty: 1
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/ecom/products/ritter-sport-mini-chocolate-mix/269177-1-2
+    auto_check: true
+    price: "3.50"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
+last_seen: 2026-12-07
+seen_where: Waitrose website
