@@ -1,24 +1,31 @@
 name: Mojito Liqueur-Filled Chocolates
 brand: Abtey
 vegan: accidentally
-contains_alcohol: "yes"
+contains_alcohol: yes
 sizes:
-  - 108g box
+  - 108g
 pieces_per_pack: 4
 flavours:
   - flavour: Liqueur
     detail: Mojito (rum)
-    qty:
 shops:
   - shop: TK Maxx
-    url:
     auto_check: false
+    offer_ends: 2026-12-07
+    price_seen: 2026-12-07
+    stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-11-30
 seen_where: TK Maxx
-allergens: none
-may_contain: [Tree nuts, Milk, Soya]
+barcode: "3120470121689"
 notes: >-
-  Dark chocolates (51% cocoa) filled with mojito liqueur. Vegan by ingredients (sugar, invert sugar syrup, cocoa
-  paste, cocoa butter, rum, alcohol, lecithins, flavouring, vanilla extract), though the pack doesn't say so. May
-  contain nuts, milk and soya. Spotted at TK Maxx in late November 2026, alongside other Abtey liqueur flavours;
-  check the ingredients of those before buying.
+  Dark chocolates (51% cocoa) filled with mojito liqueur. Vegan by ingredients
+  (sugar, invert sugar syrup, cocoa paste, cocoa butter, rum, alcohol,
+  lecithins, flavouring, vanilla extract), though the pack doesn't say so. May
+  contain nuts, milk and soya. Spotted at TK Maxx in late November 2026,
+  alongside other Abtey liqueur flavours; check the ingredients of those before
+  buying.
+allergens: []
+may_contain: []
