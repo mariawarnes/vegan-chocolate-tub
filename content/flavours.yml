@@ -30,6 +30,7 @@ flavours:
     icon: 🥥
   - name: Marzipan
   - name: Ginger
+    icon: 🫚
   - name: Rose & violet
     icon: 🌹
   - name: Cookie
