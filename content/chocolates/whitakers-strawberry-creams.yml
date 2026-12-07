@@ -1,18 +1,25 @@
 name: Strawberry Creams
 brand: Whitakers
 vegan: certified
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
   - 150g box
 pieces_per_pack: 15
 flavours:
   - flavour: Strawberry
-    qty:
 shops:
   - shop: Grape Tree
-    url:
     auto_check: false
-last_seen:
-seen_where:
+    offer_ends: 2026-12-07
+    price_seen: 2026-12-07
+    stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: true
 notes: >-
-  Dark chocolate fondant creams, one flavour per box. Retailer listings mark the strawberry creams as vegan. The chocolate contains soya. Only the 150g boxes have individually wrapped pieces; the 90g and 100g boxes are loose, so they aren't listed.
+  Dark chocolate fondant creams, one flavour per box. Retailer listings mark the
+  strawberry creams as vegan. The chocolate contains soya. Only the 150g boxes
+  have individually wrapped pieces; the 90g and 100g boxes are loose, so they
+  aren't listed.
+allergens: []
+may_contain: []
