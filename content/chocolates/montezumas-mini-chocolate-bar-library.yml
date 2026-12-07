@@ -1,0 +1,34 @@
+name: Mini Chocolate Bar Library
+brand: Montezuma's
+vegan: accidentally
+contains_alcohol: "no"
+sizes:
+  - 250g
+pieces_per_pack: 10
+flavours:
+  - flavour: Chocolate
+    detail: Fitzroy Dark
+    qty: 2
+  - flavour: Chocolate
+    detail: Royal Mint Dark
+    qty: 2
+  - flavour: Chocolate
+    detail: Sea Dog Lime & Sea Salt
+    qty: 2
+  - flavour: Chocolate
+    detail: Smooth Operator Milk
+    qty: 2
+  - flavour: Chocolate
+    detail: Splotch Butterscotch
+    qty: 2
+shops:
+  - shop: Lakeland
+    url: https://www.lakeland.co.uk/products/10-montezuma-s-library-of-mini-chocolate-bars-250g
+    auto_check: true
+    price: "10.99"
+    price_seen: 2026-12-07
+    stock: out
+    stock_seen: 2026-12-07
+last_seen:
+seen_where:
+barcode: "5060719920728"
