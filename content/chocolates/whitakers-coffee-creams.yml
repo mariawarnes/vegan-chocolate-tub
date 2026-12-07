@@ -49,7 +49,7 @@ shops:
     stock_seen: 2026-12-05
     wrapped: false
 online_only: false
-discontinued: false
+discontinued: true
 notes: >-
   Dark chocolate fondant creams, one flavour per box. Retailer listings mark the
   coffee creams as vegan. The chocolate contains soya.
