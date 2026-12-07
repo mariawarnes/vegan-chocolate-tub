@@ -1,6 +1,6 @@
 name: Magnificent Truffles Selection
 brand: Monty Bojangles
-vegan: check
+vegan: certified
 contains_alcohol: no
 sizes:
   - 248g
@@ -35,21 +35,26 @@ shops:
     url: https://www.sainsburys.co.uk/groceries/product/monty-bojangles-248g-magnificent-chocolatey-truffle-selection
     auto_check: true
     price: "10.00"
+    member_price: "9.00"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
     wrapped: true
-    member_price: "9.00"
   - shop: Waitrose
-    url:
     auto_check: false
     price: "9.50"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
+    stock_seen: 2026-12-07
+    wrapped: true
   - shop: Boots
-    url:
     auto_check: false
     price: "14.00"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
+    stock_seen: 2026-12-07
+    wrapped: true
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
