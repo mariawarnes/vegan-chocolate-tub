@@ -1,45 +1,48 @@
 name: Magnificent Truffles Selection
 brand: Monty Bojangles
 vegan: check
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
   - 248g
-pieces_per_pack:
 flavours:
   - flavour: Chocolate
     detail: Choccy Scoffy
-    qty:
+    not_vegan: Contains milk
   - flavour: Caramel
     detail: Caramel Haze
-    qty:
   - flavour: Chocolate
     detail: Scrumple Nutty
-    qty:
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Berry Bubbly
-    qty:
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Flutter Scotch
-    qty:
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Popcorn Carousel
-    qty:
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Cookie Moon
-    qty:
+    not_vegan: Contains milk
   - flavour: Chocolate
     detail: Cocoa Nib Nights
-    qty:
   - flavour: Chocolate
     detail: Orange Angelical
-    qty:
+    not_vegan: Contains milk
 shops:
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/monty-bojangles-248g-magnificent-chocolatey-truffle-selection
     auto_check: true
     price: "9.00"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-07
 seen_where: Sainsbury's website
+allergens: []
+may_contain: []
