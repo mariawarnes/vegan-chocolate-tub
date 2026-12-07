@@ -1,0 +1,21 @@
+name: Mint Fondants
+brand: Bendick's
+vegan: certified
+contains_alcohol: "no"
+sizes:
+  - 180g
+pieces_per_pack: 14
+flavours:
+  - flavour: Mint
+    detail: Mint Fondant
+    qty:
+shops:
+  - shop: Ocado
+    url: https://www.ocado.com/products/bendicks-mint-fondants/551379011
+    auto_check: true
+    price: "7.00"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
+last_seen: 2026-12-07
+seen_where: Ocado website
