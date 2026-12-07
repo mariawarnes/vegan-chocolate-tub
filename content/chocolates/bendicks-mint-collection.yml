@@ -74,6 +74,14 @@ shops:
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+  - shop: Ocado
+    url: https://www.ocado.com/products/bendicks-mint-collection/98165011
+    auto_check: true
+    size: 400g
+    price: "9.00"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-05
