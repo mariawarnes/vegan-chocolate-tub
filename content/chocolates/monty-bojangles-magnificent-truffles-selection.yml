@@ -55,6 +55,15 @@ shops:
     price_seen: 2026-12-07
     stock_seen: 2026-12-07
     wrapped: true
+  - shop: Ocado
+    url: https://www.ocado.com/products/monty-bojangles-magnificent-dusted-truffle-selection/665436011
+    auto_check: true
+    price: "9.00"
+    was_price: "10.00"
+    offer_ends: 2026-12-29
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
