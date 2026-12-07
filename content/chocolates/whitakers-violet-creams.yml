@@ -1,27 +1,29 @@
 name: Violet Creams
 brand: Whitakers
 vegan: certified
-contains_alcohol: "no"
+contains_alcohol: no
 sizes:
-  - 150g box
+  - 150g
 pieces_per_pack: 15
 flavours:
-  - flavour: Rose & violet
-    detail: Violet
-    qty:
+  - detail: Violet
 shops:
   - shop: Grape Tree
     url: https://www.grapetree.co.uk/whitakers-dark-chocolate-violet-fondant-creams-150g
     auto_check: false
     price: "2.29"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-03
     stock: out
     stock_seen: 2026-12-03
-last_seen:
-seen_where:
+    wrapped: false
+online_only: false
+discontinued: false
 notes: >-
-  Dark chocolate violet fondant creams, one flavour per box. Grape Tree sells it as
-  "Dark Chocolate Violet Fondant Creams 150g". The 15 pieces is the same as
-  Whitakers' other 150g boxes, not counted from this pack. The chocolate contains
-  soya. Only the 150g boxes have individually wrapped pieces; the 90g and 100g
-  boxes are loose, so they aren't listed.
+  Dark chocolate violet fondant creams, one flavour per box. Grape Tree sells it
+  as "Dark Chocolate Violet Fondant Creams 150g". The 15 pieces is the same as
+  Whitakers' other 150g boxes, not counted from this pack. The chocolate
+  contains soya. Only the 150g boxes have individually wrapped pieces; the 90g
+  and 100g boxes are loose, so they aren't listed.
+allergens: []
+may_contain: []
