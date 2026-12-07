@@ -1,7 +1,7 @@
 name: Chocolate Flavour Treats, Baubles
 brand: North Pole Candy Co.
-vegan: check
-contains_alcohol: "no"
+vegan: accidentally
+contains_alcohol: no
 sizes:
   - 65g net bag
 pieces_per_pack: 10
@@ -14,9 +14,17 @@ shops:
     url: https://www.bmstores.co.uk/products/north-pole-chocolate-treats-baubles-65g-3663491
     auto_check: true
     price: "1.00"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-04
+    stock_seen: 2026-12-07
+    wrapped: true
+online_only: false
+discontinued: false
 last_seen: 2026-12-04
 seen_where: B&M website
 notes: >-
-  Foil-wrapped chocolate-flavour baubles in a net bag. B&M's website doesn't give the ingredients, so check the
-  pack. In B&M stores only, and not every store has it.
+  Foil-wrapped chocolate-flavour baubles in a net bag. B&M's website doesn't
+  give the ingredients, so check the pack. In B&M stores only, and not every
+  store has it.
+allergens: []
+may_contain: []
