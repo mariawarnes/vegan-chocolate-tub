@@ -29,6 +29,13 @@ shops:
     auto_check: true
     price: "1.79"
     price_seen: 2026-12-04
+  - shop: Home Bargains
+    url: https://home.bargains/product/288c0627-9e03-4575-b784-9bfc43de4e14/ruffles-135g?googsrc=ai-uk
+    auto_check: true
+    price: "1.49"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 last_seen:
 seen_where:
 notes: >-

@@ -189,6 +189,7 @@ content:
                 - "Selfridges"
                 - "Co-op"
                 - "Wilko"
+                - "Home Bargains"
           - { name: url, label: Product link (optional), type: string }
           - name: auto_check
             label: Check this link for stock automatically
