@@ -37,7 +37,7 @@ shops:
     price_seen: 2026-12-02
     stock_seen: 2026-12-05
     wrapped: true
-online_only: false
+online_only: true
 discontinued: false
 last_seen: 2026-12-02
 seen_where: Ocado website
