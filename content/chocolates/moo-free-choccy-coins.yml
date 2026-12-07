@@ -27,6 +27,13 @@ shops:
     auto_check: true
     price: "2.50"
     price_seen: 2026-12-04
+  - shop: Ocado
+    url: https://www.ocado.com/products/moo-free-choccy-coins/703017011
+    auto_check: true
+    price: "3.00"
+    price_seen: 2026-12-07
+    stock: in
+    stock_seen: 2026-12-07
 last_seen: 2026-12-03
 seen_where: Sainsbury's and Asda websites
 notes: >-
