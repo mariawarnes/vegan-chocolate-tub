@@ -3,7 +3,6 @@ brand: Tony's Chocolonely
 vegan: accidentally
 contains_alcohol: no
 sizes:
-  - "126"
   - 126g
 pieces_per_pack: 14
 flavours:
@@ -50,26 +49,32 @@ shops:
     auto_check: true
     size: 126g
     price: "5.25"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: out
     stock_seen: 2026-12-07
+    wrapped: true
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/tony-s-chocolonely-126g-rainbow-mix-christmas-pouch
     auto_check: true
     size: 126g
     price: "6.00"
     member_price: "4.00"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+    wrapped: true
   - shop: Ocado
     url: https://www.ocado.com/products/tony-s-chocolonely-tiny-tony-s-christmas-fairtrade-pouch/565005011
     auto_check: true
     size: 126g
     price: "6.00"
+    offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock: in
     stock_seen: 2026-12-07
+    wrapped: true
 online_only: false
 discontinued: false
 last_seen: 2026-12-07
