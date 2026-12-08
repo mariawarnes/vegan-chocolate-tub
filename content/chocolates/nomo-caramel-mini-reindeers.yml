@@ -2,9 +2,9 @@ name: Chocolate Caramel Mini Reindeers
 brand: NOMO
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 265g
-pieces_per_pack: 5
+packs:
+  - size: 265g
+    pieces: 5
 flavours:
   - flavour: Caramel
     texture: [Chewy filled]

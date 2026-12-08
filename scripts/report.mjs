@@ -39,7 +39,10 @@ export function checkEntry(e, { today = new Date().toISOString().slice(0, 10) } 
     seen: str(e.seen),
     size: str(e.size),
     pieces: str(e.pieces),
+    // The barcode the shop's page gives, added to the pack when it's new.
+    barcode: str(e.barcode).replace(/\D/g, ''),
   };
+  if (out.barcode && !/^\d{8,14}$/.test(out.barcode)) out.barcode = '';
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(out.id) || out.id.length > 100) throw new Error(`Not a chocolate id: "${out.id}"`);
   if (!out.shop || out.shop.length > 40 || /[\n\r"]/.test(out.shop)) throw new Error(`Not a shop name: "${out.shop}"`);
   if (out.url && (!/^https:\/\/[^\s"'<>]+$/.test(out.url) || out.url.length > 500)) throw new Error(`Not a product link: "${out.url}"`);
@@ -288,6 +291,46 @@ const yamlText = (v) => (/^[A-Za-z0-9][A-Za-z0-9 ().,&'\/×%-]*$/.test(v) && !/^
 
 const yamlValue = (k, v) => (['price', 'was_price', 'member_price'].includes(k) ? `"${v}"` : k === 'size' ? yamlText(v) : v);
 
+/** The packs list in a chocolate file's lines: each pack's size and pieces, and where its lines are. */
+function readPackLines(lines) {
+  const pl = lines.findIndex((l) => /^packs:/.test(l));
+  if (pl < 0 || /^packs:\s*\[\s*\]\s*$/.test(lines[pl])) return [];
+  if (!/^packs:\s*$/.test(lines[pl])) throw new Error("Couldn't read the chocolate's packs");
+  const packs = [];
+  for (let i = pl + 1; /^ {2}[- ] /.test(lines[i] || ''); i++) {
+    if (lines[i].startsWith('  - ')) packs.push({ start: i, end: i + 1, size: '', pieces: null });
+    const p = packs.at(-1);
+    p.end = i + 1;
+    const kv = /^ {4}(size|pieces):\s*(.*?)\s*$/.exec(lines[i].replace(/^ {2}- /, '    '));
+    if (kv) p[kv[1]] = kv[1] === 'pieces' ? Number(kv[2]) || null : kv[2].replace(/^(["'])(.*)\1$/, '$2');
+  }
+  return packs;
+}
+/** Add a barcode to a pack: to its barcodes list (inline or one per line), or as a new list. */
+function addBarcode(lines, p, code) {
+  for (let i = p.start; i < p.end; i++) {
+    const l = lines[i].replace(/^ {2}- /, '    ');
+    if (!l.startsWith('    barcodes:')) continue;
+    const inline = /^(.*barcodes:\s*\[)(.*?)\]\s*$/.exec(lines[i]);
+    if (inline) { lines[i] = `${inline[1]}${inline[2].trim() ? `${inline[2].trim()}, ` : ''}"${code}"]`; return; }
+    let at = i + 1;
+    while (at < p.end && /^ {6}- /.test(lines[at])) at++;
+    if (/^\s*barcodes:\s*$/.test(lines[i])) { lines.splice(at, 0, `      - "${code}"`); return; }
+    lines[i] = lines[i].replace(/barcodes:.*$/, `barcodes: ["${code}"]`);
+    return;
+  }
+  lines.splice(p.end, 0, `    barcodes: ["${code}"]`);
+}
+/** Set a pack's size or pieces line. */
+function packLine(lines, p, k, v) {
+  for (let i = p.start; i < p.end; i++) {
+    if (lines[i].replace(/^ {2}- /, '    ').startsWith(`    ${k}:`)) { lines[i] = `${lines[i].startsWith('  - ') ? '  - ' : '    '}${k}: ${v}`; return; }
+  }
+  // size first; pieces after the size.
+  if (k === 'size') { lines[p.start] = lines[p.start].replace(/^ {2}- /, '    '); lines.splice(p.start, 0, `  - size: ${v}`); }
+  else lines.splice(p.start + 1, 0, `    pieces: ${v}`);
+}
+
 /**
  * Write one entry into a chocolate file's text, changing only the lines it
  * needs. The shop link is the one with the same address, or else the only
@@ -321,16 +364,15 @@ export function applyEntry(text, e) {
     return i < 0 ? '' : lines[i].replace(/^ {2}- /, '    ').slice(k.length + 5).trim().replace(/^(["'])(.*)\1$/, '$2');
   };
 
-  // The chocolate's sizes, and the pack a link sells: its own size, or the
-  // chocolate's only size. A link without a size on a chocolate with several
-  // sells one of them, not known which.
-  const sizes = [];
-  const zi = lines.findIndex((l) => /^sizes:/.test(l));
-  if (zi >= 0 && /^sizes:\s*$/.test(lines[zi])) {
-    for (let i = zi + 1; /^ {2}- /.test(lines[i] || ''); i++) sizes.push(lines[i].slice(4).trim().replace(/^(["'])(.*)\1$/, '$2'));
-  } else if (zi >= 0 && !/^sizes:\s*\[\s*\]\s*$/.test(lines[zi])) throw new Error("Couldn't read the chocolate's sizes");
-  const packOf = (x) => read(x, 'size') || (sizes.length === 1 ? sizes[0] : '');
-  const newSize = e.size && !sizes.some((z) => samePack(z, e.size)) ? e.size : '';
+  // The chocolate's packs (each size, with its pieces), and the pack a link
+  // sells: its own size, or the chocolate's only pack. A link without a size on
+  // a chocolate with several sells one of them, not known which.
+  const packs = readPackLines(lines);
+  const sizes = packs.map((p) => p.size).filter(Boolean);
+  const packOf = (x) => read(x, 'size') || (packs.length === 1 ? packs[0].size : '');
+  // The only pack, with no size yet, takes the reported one.
+  const nameOnly = e.size && packs.length === 1 && !packs[0].size;
+  const newSize = e.size && !nameOnly && !sizes.some((z) => samePack(z, e.size)) ? e.size : '';
 
   let b = blocks.find((x) => e.url && sameUrl(read(x, 'url'), e.url));
   let how = 'updated';
@@ -348,11 +390,10 @@ export function applyEntry(text, e) {
     b = atShop[0];
   }
   // A link says its size when the chocolate comes in more than one (or will).
-  const sayPack = e.size && (sizes.length !== 1 || newSize);
+  const sayPack = e.size && (packs.length > 1 || newSize);
   if (!b) {
     const add = [`  - shop: ${e.shop}`, `    url: ${e.url}`.trimEnd(), `    auto_check: ${e.url ? 'true' : 'false'}`];
     if (sayPack) add.push(`    size: ${yamlText(e.size)}`);
-    if (sayPack && e.pieces) add.push(`    pieces: ${e.pieces}`);
     lines.splice(end, 0, ...add);
     b = { start: end, end: end + add.length };
     how = 'added';
@@ -371,7 +412,7 @@ export function applyEntry(text, e) {
       let at = x.end;
       while (at > x.start + 1 && lines[at - 1] === '') at--;
       // The pack goes with the link's address, before its price and stock.
-      if (k === 'size' || k === 'pieces') at = Math.max(...['shop', 'url', 'auto_check', 'size'].map((n) => keyLine(x, n))) + 1;
+      if (k === 'size') at = Math.max(...['shop', 'url', 'auto_check'].map((n) => keyLine(x, n))) + 1;
       lines.splice(at, 0, line);
       x.end++;
     }
@@ -381,7 +422,6 @@ export function applyEntry(text, e) {
     set('size', e.size);
     how = `updated, for the ${e.size} pack`;
   }
-  if (how.startsWith('updated') && sayPack && e.pieces && !read(b, 'pieces')) set('pieces', e.pieces);
   if (e.url && !read(b, 'url')) set('url', e.url);
   const did = [];
   if (e.price) {
@@ -412,25 +452,40 @@ export function applyEntry(text, e) {
   if (newSize) {
     // A second size: the links that sold the only size until now say so, so
     // they aren't taken for the new one. Last first, so the line numbers hold.
-    if (sizes.length === 1) {
-      const ppp = (lines.find((l) => /^pieces_per_pack:\s*\d+\s*$/.test(l)) || '').replace(/\D+/g, '');
+    if (packs.length === 1 && packs[0].size) {
       const others = blocks.filter((x) => x !== b && !read(x, 'size')).sort((x, y) => y.start - x.start);
-      for (const x of others) {
-        setIn(x, 'size', sizes[0]);
-        if (ppp && !read(x, 'pieces')) setIn(x, 'pieces', ppp);
-      }
-      if (others.length) did.push(`the other ${others.length === 1 ? 'link is' : `${others.length} links are`} now marked as the ${sizes[0]} pack`);
+      for (const x of others) setIn(x, 'size', packs[0].size);
+      if (others.length) did.push(`the other ${others.length === 1 ? 'link is' : `${others.length} links are`} now marked as the ${packs[0].size} pack`);
     }
-    const zl = lines.findIndex((l) => /^sizes:/.test(l));
-    const item = `  - ${yamlText(newSize)}`;
-    if (zl < 0) lines.splice(lines.findIndex((l) => /^shops:/.test(l)), 0, 'sizes:', item);
+    const item = [`  - size: ${yamlText(newSize)}`, ...(e.pieces ? [`    pieces: ${e.pieces}`] : [])];
+    const pl = lines.findIndex((l) => /^packs:/.test(l));
+    if (pl < 0) lines.splice(lines.findIndex((l) => /^shops:/.test(l)), 0, 'packs:', ...item);
     else {
-      lines[zl] = 'sizes:';
-      let at = zl + 1;
-      while (/^ {2}- /.test(lines[at] || '')) at++;
-      lines.splice(at, 0, item);
+      lines[pl] = 'packs:';
+      let at = pl + 1;
+      while (/^ {2}[- ] /.test(lines[at] || '')) at++;
+      lines.splice(at, 0, ...item);
     }
-    did.push(`new size ${newSize}`);
+    did.push(`new size ${newSize}${e.pieces ? ` (${e.pieces} pieces)` : ''}`);
+  } else if (e.size || e.pieces) {
+    // The pack it named: its size, when it had none, and its pieces, when not known.
+    const p = nameOnly ? packs[0] : packs.find((x) => x.size && samePack(x.size, e.size || packOf(b)));
+    if (p && nameOnly) { packLine(lines, p, 'size', yamlText(e.size)); did.push(`its pack is ${e.size}`); }
+    if (p && e.pieces && !p.pieces) { packLine(lines, readPackLines(lines).find((x) => x.start === p.start), 'pieces', e.pieces); did.push(`${e.pieces} pieces in the ${e.size || p.size} pack`); }
+  }
+  if (e.barcode && !lines.some((l) => l.includes(e.barcode))) {
+    // A barcode not in the file yet goes on the pack this entry is for.
+    const all = readPackLines(lines);
+    const p = all.length === 1 ? all[0] : all.find((x) => x.size && samePack(x.size, e.size || packOf(b)));
+    if (!all.length) {
+      lines.splice(lines.findIndex((l) => /^shops:/.test(l)), 0, 'packs:', `  - barcodes: ["${e.barcode}"]`);
+      const pe = lines.findIndex((l) => /^packs:\s*\[\s*\]\s*$/.test(l));
+      if (pe >= 0) lines.splice(pe, 1);
+      did.push(`barcode ${e.barcode}`);
+    } else if (p) {
+      addBarcode(lines, p, e.barcode);
+      did.push(`barcode ${e.barcode}${all.length > 1 ? ` for the ${p.size} pack` : ''}`);
+    }
   }
   const out = lines.join('\n');
   return { text: crlf ? out.replace(/\n/g, '\r\n') : out, index: blocks.includes(b) ? blocks.indexOf(b) : blocks.length, change: did.length ? `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` : `${e.id} at ${e.shop}: link ${how}` };

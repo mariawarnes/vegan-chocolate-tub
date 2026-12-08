@@ -3,8 +3,7 @@ brand: Lindt
 vegan: accidentally
 contains_alcohol: "no"
 online_only: true
-sizes: []
-pieces_per_pack:
+packs: []
 flavours:
   - flavour: Dark chocolate
     texture: [Soft filled]

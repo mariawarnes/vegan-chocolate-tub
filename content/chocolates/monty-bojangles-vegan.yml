@@ -2,10 +2,10 @@ name: Vegan Truffle Selection
 brand: Monty Bojangles
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 135g box (14 truffles)
-  - 300g gift tower (Boots)
-pieces_per_pack: 14
+packs:
+  - size: 135g box (14 truffles)
+    pieces: 14
+  - size: 300g gift tower (Boots)
 flavours:
   - flavour: Dark chocolate
     texture: [Soft filled, Crunchy]

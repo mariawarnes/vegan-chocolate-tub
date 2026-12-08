@@ -2,9 +2,10 @@ name: 12 Dark Chocolate Bottles Liqueur Crate
 brand: Abtey
 vegan: accidentally
 contains_alcohol: "yes"
-sizes:
-  - 155g
-pieces_per_pack: 12
+packs:
+  - size: 155g
+    pieces: 12
+    barcodes: ["3120470128497"]
 flavours:
   - flavour: Liqueur
     also: [Dark chocolate]
@@ -21,5 +22,4 @@ shops:
     stock_seen: 2026-12-04
 last_seen: 2026-12-04
 seen_where: Lakeland website
-barcode: "3120470128497"
 notes: Contains soya. May contain nuts and milk.

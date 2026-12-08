@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { allergenList, barcodeList } from './allergens.mjs';
-import { fullName, textureList } from './report.mjs';
+import { fullName, textureList, samePack } from './report.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = path.join(ROOT, 'content', 'chocolates');
@@ -67,16 +67,41 @@ const fullDate = (v) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
 };
 
+/**
+ * A chocolate's packs: each size it comes in, with its pieces and barcodes.
+ * (The old shape, sizes + pieces_per_pack + barcode, is read too.)
+ */
+function readPacks(raw) {
+  if (Array.isArray(raw.packs)) {
+    return raw.packs
+      .map((p) => (typeof p === 'string' ? { size: p } : p || {}))
+      .map((p) => ({ size: text(p.size), pieces: positiveInt(p.pieces), barcodes: barcodeList(p.barcodes ?? p.barcode) }))
+      .filter((p) => p.size || p.pieces || p.barcodes.length);
+  }
+  const sizes = list(raw.sizes).map(text).filter(Boolean);
+  const pieces = positiveInt(raw.pieces_per_pack);
+  const packs = (sizes.length ? sizes : pieces ? [''] : []).map((size, i) => ({ size, pieces: i ? null : pieces, barcodes: [] }));
+  const codes = barcodeList(raw.barcode);
+  if (codes.length && packs.length <= 1) (packs[0] ||= (packs.push({ size: '', pieces: null, barcodes: [] }), packs[0])).barcodes = codes;
+  return packs;
+}
+
 export function normaliseChocolate(raw, id) {
   raw = raw || {};
+  const packs = readPacks(raw);
+  // The pack a link sells: the one its size names, or the only one.
+  const packOf = (size) => (size ? packs.find((p) => p.size && samePack(p.size, size)) : packs.length === 1 ? packs[0] : null);
   return {
     id,
     name: text(raw.name) || id,
     brand: text(raw.brand),
     vegan: oneOf(raw.vegan, VEGAN, 'check'),
     contains_alcohol: oneOf(raw.contains_alcohol, ALCOHOL, 'no'),
-    sizes: list(raw.sizes).map(text).filter(Boolean),
-    pieces_per_pack: positiveInt(raw.pieces_per_pack),
+    packs,
+    // From the packs, for everything that reads sizes and pieces: the sizes,
+    // and the first (main) pack's pieces.
+    sizes: packs.map((p) => p.size).filter(Boolean),
+    pieces_per_pack: packs[0]?.pieces ?? null,
     flavours: list(raw.flavours)
       .map((f) => (typeof f === 'string' ? { flavour: f } : f || {}))
       .map((f) => {
@@ -97,7 +122,7 @@ export function normaliseChocolate(raw, id) {
         url: cleanUrl(s.url),
         auto_check: s.auto_check !== false,
         size: text(s.size),
-        pieces: positiveInt(s.pieces),
+        pieces: positiveInt(s.pieces) ?? packOf(text(s.size))?.pieces ?? null,
         // A price you saw yourself, and the day you saw it.
         price: pounds(s.price),
         was_price: pounds(s.was_price),
@@ -124,7 +149,7 @@ export function normaliseChocolate(raw, id) {
     notes: text(raw.notes),
     // Barcodes for Open Food Facts, and allergens typed in the editor (null when
     // not entered, [] when entered as "none").
-    barcodes: barcodeList(raw.barcode),
+    barcodes: [...new Set([...packs.flatMap((p) => p.barcodes), ...barcodeList(raw.barcode)])],
     allergens: allergenList(raw.allergens),
     may_contain: allergenList(raw.may_contain),
   };

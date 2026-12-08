@@ -2,8 +2,8 @@ name: Magnificent Truffles Selection
 brand: Monty Bojangles
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 248g
+packs:
+  - size: 248g
 flavours:
   - flavour:
     detail: Choccy Scoffy

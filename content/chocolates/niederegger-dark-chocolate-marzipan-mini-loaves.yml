@@ -2,10 +2,10 @@ name: Dark Chocolate Marzipan Mini Loaves
 brand: Niederegger
 vegan: accidentally
 contains_alcohol: yes
-sizes:
-  - 200g
-  - 100g
-pieces_per_pack: 16
+packs:
+  - size: 200g
+    pieces: 16
+  - size: 100g
 flavours:
   - flavour: Marzipan
     also:
@@ -17,7 +17,6 @@ shops:
     url: https://www.waitrose.com/ecom/products/niederegger-dark-chocolate-marzipan-mini-loaves/324108-1-2
     auto_check: true
     size: 200g box
-    pieces: 16
     price: "12.00"
     offer_ends: 2026-12-05
     price_seen: 2026-12-04

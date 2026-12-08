@@ -2,9 +2,9 @@ name: Chocolate Single Malt Whisky Collection
 brand: Anthon Berg
 vegan: accidentally
 contains_alcohol: yes
-sizes:
-  - 78g
-pieces_per_pack: 10
+packs:
+  - size: 78g
+    pieces: 10
 flavours:
   - flavour: Liqueur
     texture: [Liquid filled]

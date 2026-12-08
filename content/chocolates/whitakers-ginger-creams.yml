@@ -2,9 +2,9 @@ name: Ginger Creams
 brand: Whitakers
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 150g box
-pieces_per_pack: 15
+packs:
+  - size: 150g box
+    pieces: 15
 flavours:
   - flavour: Ginger
     texture: [Soft filled]

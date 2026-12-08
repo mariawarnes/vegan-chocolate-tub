@@ -3,8 +3,7 @@ brand: NOMO
 vegan: certified
 contains_alcohol: "no"
 discontinued: true
-sizes: []
-pieces_per_pack:
+packs: []
 flavours:
   - flavour: Caramel
     texture: [Chewy filled]

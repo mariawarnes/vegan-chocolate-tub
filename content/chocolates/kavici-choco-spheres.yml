@@ -3,10 +3,11 @@ brand: Kavici
 vegan: accidentally
 contains_alcohol: "no"
 discontinued: true
-sizes:
-  - 6-piece pack
-  - 16-piece pack
-pieces_per_pack:
+packs:
+  - size: 6-piece pack
+    pieces: 6
+  - size: 16-piece pack
+    pieces: 16
 flavours:
   - flavour: Nut
     texture: [Soft filled, Crunchy]
@@ -17,12 +18,10 @@ shops:
     url:
     auto_check: false
     size: 6-piece pack
-    pieces: 6
   - shop: Poundstretcher
     url:
     auto_check: false
     size: 16-piece pack
-    pieces: 16
 last_seen: 2018-03
 seen_where: Poundstretcher
 allergens: [Tree nuts, Peanuts, Soya, Gluten]

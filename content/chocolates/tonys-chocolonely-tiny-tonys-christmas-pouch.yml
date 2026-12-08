@@ -2,9 +2,9 @@ name: Tiny Tony's Christmas Pouch
 brand: Tony's Chocolonely
 vegan: accidentally
 contains_alcohol: no
-sizes:
-  - 126g
-pieces_per_pack: 14
+packs:
+  - size: 126g
+    pieces: 14
 flavours:
   - flavour:
     detail: Milk chocolate with almond honey
@@ -38,8 +38,7 @@ shops:
   - shop: Waitrose
     url: https://www.waitrose.com/ecom/products/tonys-chocolonely-tiny-tonys-christmas-pouch/403579-811516-811517
     auto_check: true
-    size: "126"
-    pieces: 14
+    size: 126g
     price: "4.50"
     offer_ends: 2026-12-07
     price_seen: 2026-12-07

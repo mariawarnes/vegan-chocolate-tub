@@ -2,9 +2,9 @@ name: Mint Fondants
 brand: Bendick's
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 180g
-pieces_per_pack: 14
+packs:
+  - size: 180g
+    pieces: 14
 flavours:
   - flavour: Mint
     texture: [Soft filled]

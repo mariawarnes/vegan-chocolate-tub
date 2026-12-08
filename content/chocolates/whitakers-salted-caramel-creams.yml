@@ -2,9 +2,9 @@ name: Salted Caramel Creams
 brand: Whitakers
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 150g box (15 pieces)
-pieces_per_pack: 15
+packs:
+  - size: 150g box (15 pieces)
+    pieces: 15
 flavours:
   - flavour: Caramel
     texture: [Soft filled]

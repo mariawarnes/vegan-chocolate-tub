@@ -2,9 +2,9 @@ name: Mini Choc Bar Favourites Selection Pack
 brand: Buttermilk
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 6 x 25g
-pieces_per_pack: 6
+packs:
+  - size: 6 x 25g
+    pieces: 6
 flavours:
   - flavour: Coconut
     texture: [Chewy filled]

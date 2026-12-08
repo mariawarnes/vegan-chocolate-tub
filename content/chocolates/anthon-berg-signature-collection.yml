@@ -2,9 +2,9 @@ name: Signature Collection Chocolate Liqueurs
 brand: Anthon Berg
 vegan: accidentally
 contains_alcohol: yes
-sizes:
-  - 125g
-pieces_per_pack: 8
+packs:
+  - size: 125g
+    pieces: 8
 flavours:
   - flavour: Liqueur
     also: [Orange]

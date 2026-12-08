@@ -72,15 +72,16 @@ for (const c of report.new_chocolates) {
     `brand: ${c.brand ? q(c.brand) : ''}`.trimEnd(),
     `vegan: ${c.vegan}`,
     `contains_alcohol: "${c.contains_alcohol}"`,
-    c.size ? `sizes:\n  - ${q(c.size)}` : 'sizes: []',
-    `pieces_per_pack:${c.pieces ? ` ${c.pieces}` : ''}`,
+    // One pack: its size, pieces and barcode, as far as they're known.
+    c.size || c.pieces || c.barcode
+      ? ['packs:', ...[c.size && `size: ${q(c.size)}`, c.pieces && `pieces: ${c.pieces}`, c.barcode && `barcodes: ["${c.barcode}"]`].filter(Boolean).map((x, i) => (i ? `    ${x}` : `  - ${x}`))].join('\n')
+      : 'packs: []',
     c.flavours.length
       ? `flavours:\n${c.flavours.map((f) => `  - flavour:${f.flavour ? ` ${q(f.flavour)}` : ''}\n${f.also?.length ? `    also: [${f.also.map(q).join(', ')}]\n` : ''}${f.texture?.length ? `    texture: [${f.texture.join(', ')}]\n` : ''}${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}${f.not_vegan ? `\n    not_vegan: ${q(f.not_vegan)}` : ''}`).join('\n')}`
       : 'flavours: []',
     'shops: []',
     `last_seen:${seen ? ` ${seen}` : ''}`,
     `seen_where:${where.length ? ` ${q(`${where.join(' and ')} website${where.length > 1 ? 's' : ''}`)}` : ''}`,
-    ...(c.barcode ? [`barcode: "${c.barcode}"`] : []),
     ...(c.notes ? [`notes: ${q(c.notes)}`] : []),
     '',
   ].join('\n');

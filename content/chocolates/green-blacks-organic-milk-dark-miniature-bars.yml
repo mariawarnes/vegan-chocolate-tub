@@ -2,10 +2,12 @@ name: Organic Milk & Dark Miniature Bars
 brand: Green & Black's
 vegan: accidentally
 contains_alcohol: no
-sizes:
-  - 180g
-  - 2 x 180g
-pieces_per_pack: 12
+packs:
+  - size: 180g
+    pieces: 12
+    barcodes: ["07622202252891"]
+  - size: 2 x 180g
+    pieces: 24
 flavours:
   - flavour:
     detail: Milk
@@ -36,7 +38,6 @@ shops:
     url: https://www.tesco.com/shop/en-GB/products/321230525
     auto_check: true
     size: 180g
-    pieces: 12
     price: "6.25"
     offer_ends: 2026-12-07
     price_seen: 2026-12-07
@@ -46,7 +47,6 @@ shops:
   - shop: Sainsbury's
     auto_check: false
     size: 180g
-    pieces: 12
     price: "7.50"
     member_price: "6.75"
     offer_ends: 2026-12-07
@@ -56,7 +56,6 @@ shops:
   - shop: Waitrose
     auto_check: false
     size: 180g
-    pieces: 12
     price: "9.00"
     offer_ends: 2026-12-07
     price_seen: 2026-12-07
@@ -66,7 +65,6 @@ shops:
     url: https://www.ocado.com/products/green-black-s-organic-classic-chocolate-collection/39917011
     auto_check: true
     size: 180g
-    pieces: 12
     price: "8.00"
     price_seen: 2026-12-07
     stock: in
@@ -75,7 +73,6 @@ shops:
     url: https://www.next.co.uk/style/su911012/v29018
     auto_check: true
     size: 2 x 180g
-    pieces: 24
     price: "18.00"
     price_seen: 2026-12-07
     stock: in
@@ -84,6 +81,5 @@ online_only: false
 discontinued: false
 last_seen: 2026-12-07
 seen_where: Tesco website
-barcode: "07622202252891"
 allergens: []
 may_contain: []

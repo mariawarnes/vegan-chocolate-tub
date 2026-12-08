@@ -2,9 +2,9 @@ name: Chocolate Liqueurs Selection
 brand: M&S
 vegan: accidentally
 contains_alcohol: "yes"
-sizes:
-  - 155g box (12 pieces)
-pieces_per_pack: 12
+packs:
+  - size: 155g box (12 pieces)
+    pieces: 12
 flavours:
   - flavour: Liqueur
     texture: [Liquid filled]

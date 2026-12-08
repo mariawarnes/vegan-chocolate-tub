@@ -2,9 +2,10 @@ name: Signature Collection Liqueurs
 brand: Famous Names
 vegan: accidentally
 contains_alcohol: "yes"
-sizes:
-  - 185g
-pieces_per_pack: 16
+packs:
+  - size: 185g
+    pieces: 16
+    barcodes: ["5055037002737"]
 flavours:
   - flavour: Liqueur
     texture: [Liquid filled]
@@ -72,7 +73,6 @@ shops:
     stock_seen: 2026-12-04
 last_seen: 2026-12-02
 seen_where: Asda, Ocado, Waitrose and Tesco websites
-barcode: "5055037002737"
 notes: >-
   Dark chocolates with liqueur centres. Ocado, Waitrose and Tesco label it suitable
   for vegetarians, not vegan. Asda's price was a Rollback; Tesco's Clubcard price is

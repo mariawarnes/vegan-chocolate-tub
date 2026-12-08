@@ -2,9 +2,9 @@ name: Cherry Liqueurs
 brand: M&S
 vegan: accidentally
 contains_alcohol: "yes"
-sizes:
-  - 250g
-pieces_per_pack: 20
+packs:
+  - size: 250g
+    pieces: 20
 flavours:
   - flavour: Cherry
     also: [Liqueur]

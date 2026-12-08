@@ -2,9 +2,9 @@ name: Peppermint Creams
 brand: M&S
 vegan: accidentally
 contains_alcohol: "no"
-sizes:
-  - 150g
-pieces_per_pack: 20
+packs:
+  - size: 150g
+    pieces: 20
 flavours:
   - flavour: Mint
     texture: [Soft filled]

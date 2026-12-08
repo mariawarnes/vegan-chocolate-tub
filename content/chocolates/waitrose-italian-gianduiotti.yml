@@ -2,9 +2,10 @@ name: Italian Gianduiotti
 brand: Waitrose
 vegan: accidentally
 contains_alcohol: "no"
-sizes:
-  - 240g box
-pieces_per_pack: 24
+packs:
+  - size: 240g box
+    pieces: 24
+    barcodes: ["5000169608104"]
 flavours:
   - flavour: Nut
     texture: [Solid]
@@ -22,6 +23,5 @@ shops:
     price_seen: 2026-12-02
 last_seen: 2026-12-02
 seen_where: Waitrose website
-barcode: "5000169608104"
 notes: >-
   Waitrose describes it as a mix of classic and dark gianduja pralines made by an Italian chocolatier. Vegan by ingredients. Every piece is gianduja; how many are classic and how many dark isn't known.

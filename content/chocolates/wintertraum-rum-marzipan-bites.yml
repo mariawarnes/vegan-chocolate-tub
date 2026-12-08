@@ -2,7 +2,8 @@ name: Rum Marzipan Bites
 brand: Wintertraum
 vegan: accidentally
 contains_alcohol: yes
-pieces_per_pack: 10
+packs:
+  - pieces: 10
 flavours:
   - flavour: Marzipan
     also: [Liqueur]

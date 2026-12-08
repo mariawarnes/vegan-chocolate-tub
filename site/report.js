@@ -177,7 +177,7 @@ function wirePacks(chocs, guess, onChange) {
     main.querySelector('#pack-new').hidden = !fresh;
     const packs = c ? packsOf(c) : [];
     main.querySelector('#pack-note').textContent = fresh
-      ? `Added to the chocolate's sizes, with its own link at the shop${packs.length === 1 ? `. Its links so far are marked as the ${packs[0]} pack` : ''}.`
+      ? `Added to the chocolate's packs, with its own link at the shop${packs.length === 1 ? `. Its links so far are marked as the ${packs[0]} pack` : ''}.`
       : packs.length > 1 ? 'Each size has its own link at a shop, so the price goes on the right one.' : '';
     onChange();
   };
@@ -419,6 +419,7 @@ async function showReading(p) {
       return ticked().map((tr) => ({
         id: chocId(), shop: tr.dataset.shop || tr.dataset.name, url: '', price: tr.querySelector('.price').value, was_price: tr.querySelector('.was').value,
         member_price: tr.querySelector('.member').value, offer_ends: '', stock: '', seen: val('#seen'), ...pack,
+        barcode: val('#choc') === NEW ? '' : product.barcode,
       }));
     };
     // Trolley doesn't give the shops' websites; add one in the editor for the icon.
@@ -484,6 +485,8 @@ async function showReading(p) {
   const entries = () => [{
     id: chocId(), shop: shopName(), url: link, price: val('#price'), was_price: val('#was'), member_price: val('#member'),
     offer_ends: val('#ends'), stock: main.querySelector('input[name=stock]:checked')?.value || '', seen: val('#seen'), ...readPack(chocs),
+    // The page's barcode: added to the pack when the site doesn't have it yet.
+    barcode: val('#choc') === NEW ? '' : product.barcode,
   }];
   return wireSave(chocs, flavours, entries, () => [newShop()].filter(Boolean), p.u);
 }

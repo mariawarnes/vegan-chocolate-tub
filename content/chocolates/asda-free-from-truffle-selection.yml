@@ -2,7 +2,8 @@ name: Free From Truffle Selection
 brand: Asda
 vegan: accidentally
 contains_alcohol: no
-pieces_per_pack: 16
+packs:
+  - pieces: 16
 flavours:
   - flavour: Milk chocolate
     texture: [Soft filled]

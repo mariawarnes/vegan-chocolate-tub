@@ -231,7 +231,7 @@
   // A count in a size's own description: "200g carton (11 pieces)", "5 pack, 53g",
   // "5 x 53g", "28g pack (2 balls)". Weights ("400g") aren't counts.
   const sizeCount = (size) => {
-    const m = /(?:^|[^\dg.])(\d+)\s*(?:x\b|×|pieces?\b|pcs\b|pack\b|balls?\b|bars?\b|chocolates\b|truffles\b|coins\b)/i.exec(size || '');
+    const m = /(?:^|[^\dg.])(\d+)[\s-]*(?:x\b|×|pieces?\b|pcs\b|pack\b|balls?\b|bars?\b|chocolates\b|truffles\b|coins\b)/i.exec(size || '');
     return m ? Number(m[1]) : null;
   };
   const sizeKey = (z) => String(z || '').toLowerCase().replace(/\s+/g, '');
@@ -241,15 +241,17 @@
   // count in the size this link sells; or the count every size this shop could
   // sell has. A size that names a shop ("300g gift tower (Boots)") is that
   // shop's, so a link at another shop sells one of the others.
+  // A pack's pieces: as recorded under Packs, or named in its size ("6-piece pack").
+  const packPieces = (c, size) => (c.packs || []).find((p) => p.size === size)?.pieces ?? sizeCount(size);
   function linkPieces(s, c) {
     if (s.pieces != null) return s.pieces;
     if (c.sizes.length <= 1) return piecesOf(c) ?? sizeCount(c.sizes[0]);
     const sold = s.size && c.sizes.find((z) => sizeKey(z).includes(sizeKey(s.size)) || sizeKey(s.size).includes(sizeKey(z)));
-    if (sold) return sizeCount(sold) ?? sizeCount(s.size);
+    if (sold) return packPieces(c, sold) ?? sizeCount(s.size);
     const names = (z) => Object.keys(data.shops || {}).filter((shop) => sizeKey(z).includes(sizeKey(shop)));
     const here = c.sizes.filter((z) => names(z).includes(s.shop));
     const possible = here.length ? here : c.sizes.filter((z) => !names(z).some((shop) => shop !== s.shop));
-    const counts = possible.map(sizeCount);
+    const counts = possible.map((z) => packPieces(c, z));
     if (counts.length && counts.every((n) => n != null && n === counts[0])) return counts[0];
     return sizeCount(s.size);
   }
@@ -421,6 +423,13 @@
     if (c._vstack) return c._vstack;
     const vegan = new Set(c.flavours.filter((f) => !f.not_vegan).flatMap(rowTags));
     return (c._vstack = new Map([...flavourStack(c)].filter(([k]) => vegan.has(k))));
+  }
+  // The packs, as "200g carton, 11 pieces · 400g carton". With none recorded,
+  // the pieces worked out from the flavours.
+  function packsText(c, pieces) {
+    const packs = (c.packs || []).filter((p) => p.size || p.pieces);
+    if (!packs.length) return pieces != null ? `${plural(pieces, 'piece')} <span class="muted">(sum of flavours)</span>` : '—';
+    return packs.map((p) => esc([p.size, p.pieces && sizeCount(p.size) !== p.pieces ? plural(p.pieces, 'piece') : ''].filter(Boolean).join(', '))).join(' · ');
   }
   const flavourBadge = (name, extra = '') => {
     const icon = flavourIcon(name);
@@ -886,8 +895,7 @@
         ${statusPill(c)}
         <dl class="kv">
           <div><dt>Last seen</dt><dd>${seen ? `${seen.auto ? 'checked' : seen.how} ${esc(seenText(seen.at))}${seen.where ? ` · ${esc(seen.where)}` : ''}` : '—'}</dd></div>
-          <div><dt>Pieces per pack</dt><dd>${pieces ?? '—'}${pieces != null && c.pieces_per_pack == null ? ' <span class="muted">(sum of flavours)</span>' : ''}</dd></div>
-          <div><dt>Sizes</dt><dd>${c.sizes.length ? c.sizes.map(esc).join(' · ') : '—'}</dd></div>
+          <div><dt>${(c.packs || []).length > 1 ? 'Packs' : 'Pack'}</dt><dd>${packsText(c, pieces)}</dd></div>
           <div><dt>Cheapest</dt><dd>${c._price.best ? `${money(c._price.best.amount, c._price.best.currency)}${c._price.best.was && c._price.best.fresh ? ` <s class="was"><span class="sr-only">was </span>${money(c._price.best.was)}</s>` : ''} at ${esc(c._price.best.s.shop)}${c._price.isCurrent ? '' : ` <span class="muted">(as of ${esc(ago(c._price.best.at))})</span>`}${c._price.perPiece != null ? ` · ${money(c._price.perPiece)} a piece` : ''}` : '—'}</dd></div>
           <div><dt>Tracked links</dt><dd>${ev.tracked.length}${ev.firstTracked ? ` · checked since ${esc(fmtDate(ev.firstTracked, true))}` : ''}</dd></div>
         </dl>

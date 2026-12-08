@@ -2,10 +2,10 @@ name: Chocolate Cocktails Selection
 brand: Anthon Berg
 vegan: accidentally
 contains_alcohol: yes
-sizes:
-  - 125g
-  - 250g
-pieces_per_pack: 12
+packs:
+  - size: 125g
+    pieces: 12
+  - size: 250g
 flavours:
   - flavour: Liqueur
     also: [Coffee]
@@ -40,7 +40,6 @@ shops:
     url: https://www.ocado.com/products/anthon-berg-chocolate-cocktails/698996011
     auto_check: true
     size: 125g box
-    pieces: 12
     price: "7.00"
     was_price: "8.99"
     offer_ends: 2026-12-29

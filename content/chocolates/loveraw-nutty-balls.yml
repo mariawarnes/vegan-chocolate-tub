@@ -2,10 +2,9 @@ name: Nutty Choc Balls
 brand: LoveRaw
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 28g pack (2 x 14g balls)
-  - 126g sharing box (9 pieces)
-pieces_per_pack:
+packs:
+  - size: 28g pack (2 x 14g balls)
+  - size: 126g sharing box (9 pieces)
 flavours:
   - flavour: Nut
     texture: [Soft filled, Crunchy]

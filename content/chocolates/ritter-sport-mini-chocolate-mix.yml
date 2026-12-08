@@ -2,9 +2,9 @@ name: Mini Chocolate Mix
 brand: Ritter Sport
 vegan: accidentally
 contains_alcohol: no
-sizes:
-  - 150g
-pieces_per_pack: 9
+packs:
+  - size: 150g
+    pieces: 9
 flavours:
   - flavour: Marzipan
     texture: [Chewy filled]

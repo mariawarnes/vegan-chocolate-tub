@@ -2,10 +2,11 @@ name: Mint Collection
 brand: Bendick's
 vegan: accidentally
 contains_alcohol: no
-sizes:
-  - 200g
-  - 400g
-pieces_per_pack: 17
+packs:
+  - size: 200g
+    pieces: 17
+  - size: 400g
+    pieces: 32
 flavours:
   - flavour: Mint
     texture: [Soft filled]
@@ -27,7 +28,6 @@ shops:
   - shop: Waitrose
     auto_check: false
     size: 200g
-    pieces: 17
     price: "5.25"
     offer_ends: 2026-12-05
     price_seen: 2026-12-05
@@ -36,7 +36,6 @@ shops:
   - shop: Morrisons
     auto_check: false
     size: 200g
-    pieces: 17
     price: "6.75"
     offer_ends: 2026-12-05
     price_seen: 2026-12-05
@@ -45,7 +44,6 @@ shops:
   - shop: Sainsbury's
     auto_check: false
     size: 200g
-    pieces: 17
     price: "6.75"
     member_price: "4.75"
     offer_ends: 2026-12-05
@@ -55,7 +53,6 @@ shops:
   - shop: Tesco
     auto_check: false
     size: 200g
-    pieces: 17
     price: "6.75"
     offer_ends: 2026-12-05
     price_seen: 2026-12-05
@@ -64,7 +61,6 @@ shops:
   - shop: Tesco
     auto_check: false
     size: 400g
-    pieces: 32
     price: "12.00"
     offer_ends: 2026-12-05
     price_seen: 2026-12-05

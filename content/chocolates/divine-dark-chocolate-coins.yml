@@ -2,9 +2,9 @@ name: 70% Dark Chocolate Coins
 brand: Divine
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 65g (15 coins)
-pieces_per_pack: 15
+packs:
+  - size: 65g (15 coins)
+    pieces: 15
 flavours:
   - flavour: Dark chocolate
     texture: [Solid]

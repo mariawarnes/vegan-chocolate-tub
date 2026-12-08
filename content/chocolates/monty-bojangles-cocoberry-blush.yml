@@ -3,9 +3,8 @@ brand: Monty Bojangles
 vegan: certified
 contains_alcohol: "no"
 online_only: true
-sizes:
-  - 100g bag
-pieces_per_pack:
+packs:
+  - size: 100g bag
 flavours:
   - flavour: Raspberry
     texture: [Soft filled]

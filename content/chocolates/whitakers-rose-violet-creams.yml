@@ -2,9 +2,9 @@ name: Rose & Violet Creams
 brand: Whitakers
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 200g box (24 pieces)
-pieces_per_pack: 24
+packs:
+  - size: 200g box (24 pieces)
+    pieces: 24
 flavours:
   - flavour: Rose
     texture: [Soft filled]

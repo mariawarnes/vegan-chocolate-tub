@@ -2,9 +2,9 @@ name: Lübecker Marzipan Rum
 brand: Favorina
 vegan: accidentally
 contains_alcohol: "yes"
-sizes:
-  - 125g (14 pieces)
-pieces_per_pack: 14
+packs:
+  - size: 125g (14 pieces)
+    pieces: 14
 flavours:
   - flavour: Marzipan
     also: [Liqueur]

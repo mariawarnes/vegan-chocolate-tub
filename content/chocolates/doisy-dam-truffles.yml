@@ -3,9 +3,9 @@ brand: Doisy & Dam
 vegan: certified
 contains_alcohol: "no"
 discontinued: true
-sizes:
-  - 144g box
-pieces_per_pack:
+packs:
+  - size: 144g box
+    barcodes: ["5060507100547"]
 flavours:
   - flavour: Dark chocolate
     texture: [Soft filled]
@@ -22,7 +22,6 @@ shops:
     auto_check: true
 last_seen:
 seen_where:
-barcode: "5060507100547"
 notes: >-
   Discontinued. Sold at Holland & Barrett alongside Doisy & Dam Salted Caramel Truffles, both £5.50 for a 144g box
   in December 2021. Boots have also stocked these. Asda listed them as "Doisy & Dam Truffles Dark Chocolate" at £5,

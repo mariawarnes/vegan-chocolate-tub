@@ -2,9 +2,9 @@ name: Vegan Nougat Chocolate Loaves
 brand: Niederegger
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 100g
-pieces_per_pack: 8
+packs:
+  - size: 100g
+    pieces: 8
 flavours:
   - flavour: Nougat
     texture: [Soft filled, Crunchy]

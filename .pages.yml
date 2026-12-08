@@ -115,15 +115,22 @@ content:
             - { value: "no", label: "No" }
             - { value: "some", label: "Some flavours" }
             - { value: "yes", label: "Yes" }
-      - name: sizes
-        label: Size(s)
-        description: e.g. "200g carton (11 pieces)". Add one line per size.
-        type: string
+      - name: packs
+        label: Packs
+        description: Each size it comes in, with its pieces and barcodes. Put the main pack first. A shop link picks its pack by size.
+        type: object
         list: true
-      - name: pieces_per_pack
-        label: Pieces per pack
-        description: How many individually wrapped pieces are in one pack. Leave blank if you don't know.
-        type: number
+        fields:
+          - { name: size, label: Size, description: 'e.g. 200g carton, or 6-piece pack.', type: string }
+          - { name: pieces, label: Pieces, description: How many individually wrapped pieces. Leave blank if you don't know., type: number }
+          - name: barcodes
+            label: Barcodes
+            description: The number under the barcode on this pack (8 to 14 digits). Allergens and "may contain" are read from Open Food Facts with it, once a day. A pack can have more than one (e.g. an older design).
+            type: string
+            list: true
+            pattern:
+              regex: '^\s*\d{8,14}\s*$'
+              message: Digits only, 8 to 14 of them.
       - name: flavours
         label: Flavours
         description: Flavours in one pack, with how many of each (leave the number blank if you don't know). Pick from the shared list; put the product's own name for it in Detail. If one flavour in a mixed box isn't vegan, fill in Not vegan and the page flags it prominently.
@@ -242,8 +249,7 @@ content:
             label: Check this link for stock automatically
             type: boolean
             default: true
-          - { name: size, label: Pack size at this shop (optional), description: 'Only if this link is a different pack, e.g. 400g.', type: string }
-          - { name: pieces, label: Pieces in this pack (optional), description: Only if different from the product's pieces per pack., type: number }
+          - { name: size, label: Pack, description: "Which pack this link sells: its size, as under Packs. Only needed when there's more than one pack.", type: string }
           - { name: price, label: Price you saw (£), description: The checker reads prices too. Use this for a price you saw yourself., type: string }
           - { name: was_price, label: Was price (£), description: The crossed-out price, if it's on offer., type: string }
           - { name: member_price, label: Loyalty card price (£), description: 'Nectar, Clubcard and so on.', type: string }
@@ -281,16 +287,6 @@ content:
       - name: seen_where
         label: Where you saw it
         type: string
-      - name: barcode
-        label: Barcode
-        description: >-
-          The number under the barcode on the pack (8 to 14 digits). Allergens and
-          "may contain" are read from Open Food Facts with it, once a day. More than
-          one size? Separate them with commas.
-        type: string
-        pattern:
-          regex: '^\s*(\d{8,14}\s*(,\s*\d{8,14}\s*)*)?$'
-          message: Digits only, 8 to 14 of them, separated by commas.
       - name: allergens
         label: Contains (allergens)
         description: >-

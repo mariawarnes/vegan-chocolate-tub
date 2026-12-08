@@ -2,10 +2,10 @@ name: Peppermint Creams
 brand: Whitakers
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 150g box
-  - 200g
-pieces_per_pack: 15
+packs:
+  - size: 150g box
+    pieces: 15
+  - size: 200g
 flavours:
   - flavour: Mint
     texture: [Soft filled]
@@ -15,7 +15,6 @@ shops:
     url: https://www.cardfactory.co.uk/whitakers-peppermint-creams-150g/89406.html
     auto_check: true
     size: 150g box
-    pieces: 15
     price: "4.99"
     offer_ends: 2026-12-05
     price_seen: 2026-12-02
@@ -25,7 +24,6 @@ shops:
     url: https://www.lakeland.co.uk/42492/whitakers-dark-chocolate-mint-cremes-150g
     auto_check: true
     size: 150g box
-    pieces: 15
     price: "2.79"
     was_price: "3.49"
     offer_ends: 2026-12-05
@@ -35,7 +33,6 @@ shops:
   - shop: Grape Tree
     auto_check: false
     size: 150g box
-    pieces: 15
     offer_ends: 2026-12-05
     price_seen: 2026-12-05
     stock_seen: 2026-12-05

@@ -2,8 +2,7 @@ name: Cuneesi Cherry
 brand: Dulcoliva
 vegan: accidentally
 contains_alcohol: "yes"
-sizes: []
-pieces_per_pack:
+packs: []
 flavours:
   - flavour: Cherry
     texture: [Soft filled, Crunchy]

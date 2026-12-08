@@ -3,10 +3,9 @@ brand: Monty Bojangles
 vegan: certified
 contains_alcohol: "no"
 online_only: true
-sizes:
-  - 100g bag
-  - 36g
-pieces_per_pack:
+packs:
+  - size: 100g bag
+  - size: 36g
 flavours:
   - flavour: Dark chocolate
     texture: [Soft filled, Crunchy]

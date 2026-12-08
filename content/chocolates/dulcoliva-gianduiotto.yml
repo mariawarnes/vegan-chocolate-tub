@@ -2,8 +2,7 @@ name: Gianduiotto
 brand: Dulcoliva
 vegan: accidentally
 contains_alcohol: "no"
-sizes: []
-pieces_per_pack:
+packs: []
 flavours:
   - flavour: Nut
     texture: [Solid]

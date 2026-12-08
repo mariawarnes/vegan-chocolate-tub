@@ -3,9 +3,8 @@ brand: Moser Roth
 vegan: check
 contains_alcohol: "no"
 discontinued: true
-sizes:
-  - 90g box
-pieces_per_pack:
+packs:
+  - size: 90g box
 flavours:
   - flavour: Strawberry
     texture: [Soft filled]

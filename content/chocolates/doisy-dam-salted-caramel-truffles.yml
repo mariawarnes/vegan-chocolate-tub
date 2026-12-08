@@ -3,9 +3,8 @@ brand: Doisy & Dam
 vegan: certified
 contains_alcohol: "no"
 discontinued: true
-sizes:
-  - 144g box
-pieces_per_pack:
+packs:
+  - size: 144g box
 flavours:
   - flavour: Caramel
     texture: [Soft filled]

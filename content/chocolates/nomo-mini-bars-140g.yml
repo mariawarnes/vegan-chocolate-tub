@@ -2,9 +2,9 @@ name: Mini Bars Sharing Box
 brand: NOMO
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 140g box
-pieces_per_pack: 12
+packs:
+  - size: 140g box
+    pieces: 12
 flavours:
   - flavour: Caramel
     texture: [Chewy filled]

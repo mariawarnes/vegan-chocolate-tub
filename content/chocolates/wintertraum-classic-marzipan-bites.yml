@@ -2,7 +2,9 @@ name: Classic Marzipan Bites
 brand: Wintertraum
 vegan: accidentally
 contains_alcohol: no
-pieces_per_pack: 10
+packs:
+  - pieces: 10
+    barcodes: ["4061463860729"]
 flavours:
   - flavour: Marzipan
     texture: [Chewy filled]
@@ -20,7 +22,6 @@ online_only: false
 discontinued: false
 last_seen: 2025-11
 seen_where: Sweet Pea's vegan Christmas tin (Facebook reel, 22 Nov 2025)
-barcode: "4061463860729"
 notes: >-
   Aldi's own Christmas brand, in stores in the run-up to Christmas. Not on
   Aldi's website in December 2026, so its pack size, price and ingredients

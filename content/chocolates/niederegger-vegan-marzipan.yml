@@ -3,9 +3,10 @@ brand: Niederegger
 vegan: certified
 contains_alcohol: "no"
 discontinued: true
-sizes:
-  - 100g
-pieces_per_pack: 8
+packs:
+  - size: 100g
+    pieces: 8
+    barcodes: ["4000161010203"]
 flavours:
   - flavour: Marzipan
     also: [Dark chocolate]
@@ -17,5 +18,4 @@ shops:
     auto_check: true
 last_seen:
 seen_where:
-barcode: "4000161010203"
 notes: The 8 pieces is worked out from the 200g box (16 pieces), not counted from a 100g pack.

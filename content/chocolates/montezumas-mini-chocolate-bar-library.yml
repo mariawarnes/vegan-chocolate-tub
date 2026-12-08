@@ -2,9 +2,10 @@ name: Mini Chocolate Bar Library
 brand: Montezuma's
 vegan: accidentally
 contains_alcohol: "no"
-sizes:
-  - 250g
-pieces_per_pack: 10
+packs:
+  - size: 250g
+    pieces: 10
+    barcodes: ["5060719920728"]
 flavours:
   - flavour: Dark chocolate
     texture: [Solid]
@@ -44,4 +45,3 @@ shops:
     stock_seen: 2026-12-07
 last_seen:
 seen_where:
-barcode: "5060719920728"

@@ -2,9 +2,9 @@ name: Mini Peanut Nougat Choc Bars
 brand: Buttermilk
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 5 x 25g
-pieces_per_pack: 5
+packs:
+  - size: 5 x 25g
+    pieces: 5
 flavours:
   - flavour: Peanut
     texture: [Chewy filled, Crunchy]

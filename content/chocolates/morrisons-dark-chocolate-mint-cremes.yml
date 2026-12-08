@@ -2,9 +2,8 @@ name: Dark Chocolate Mint Cremes
 brand: Morrisons
 vegan: accidentally
 contains_alcohol: "no"
-sizes:
-  - 155g bag
-pieces_per_pack:
+packs:
+  - size: 155g bag
 flavours:
   - flavour: Mint
     also: [Dark chocolate]

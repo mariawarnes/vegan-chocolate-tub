@@ -2,9 +2,9 @@ name: Boero Cherry Liqueur Chocolates
 brand: Zaini
 vegan: accidentally
 contains_alcohol: "yes"
-sizes:
-  - 187g
-pieces_per_pack:
+packs:
+  - size: 187g
+    barcodes: ["8004735124415"]
 flavours:
   - flavour: Cherry
     also: [Liqueur]
@@ -21,5 +21,4 @@ shops:
     stock_seen: 2026-12-04
 last_seen: 2026-12-04
 seen_where: Lakeland website
-barcode: "8004735124415"
 notes: Contains soya. May contain Tree nuts and Milk

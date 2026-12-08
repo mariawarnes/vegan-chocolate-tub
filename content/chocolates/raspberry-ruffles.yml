@@ -2,9 +2,9 @@ name: Raspberry Ruffles
 brand: Jameson's
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 135g pouch
-pieces_per_pack: 12
+packs:
+  - size: 135g pouch
+    pieces: 12
 flavours:
   - flavour: Raspberry
     texture: [Soft filled]

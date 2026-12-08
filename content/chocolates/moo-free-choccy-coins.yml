@@ -2,9 +2,9 @@ name: Choccy Coins
 brand: Moo Free
 vegan: certified
 contains_alcohol: "no"
-sizes:
-  - 49g
-pieces_per_pack: 7
+packs:
+  - size: 49g
+    pieces: 7
 flavours:
   - flavour: Milk chocolate
     texture: [Solid]

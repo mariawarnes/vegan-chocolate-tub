@@ -2,10 +2,10 @@ name: Mieszanka Krakowska
 brand: Wawel
 vegan: accidentally
 contains_alcohol: "no"
-sizes:
-  - 245g bag
-  - 280g
-pieces_per_pack: 16
+packs:
+  - size: 245g bag
+    pieces: 16
+  - size: 280g
 flavours:
   - flavour: Pineapple
     texture: [Chewy filled]
@@ -24,7 +24,6 @@ shops:
     url: https://www.asda.com/groceries/product/eastern-european-snacks-drinks/wawel-michalki-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g/7527916
     auto_check: true
     size: 245g bag
-    pieces: 16
     price: "2.74"
     price_seen: 2026-12-02
   - shop: Tesco

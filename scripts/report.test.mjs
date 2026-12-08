@@ -52,8 +52,8 @@ test('compares product links without www, query or trailing slash', () => {
 
 const FILE = `name: Test Coins
 brand: Test
-sizes:
-  - 49g bag
+packs:
+  - size: 49g bag
 shops:
   - shop: Sainsbury's
     url: https://www.sainsburys.co.uk/groceries/product/test
@@ -245,7 +245,7 @@ test("a report for the chocolate's only size updates that link as before", () =>
 });
 
 test('a report for another size adds a link for it, the size, and marks the old links', () => {
-  const file = FILE.replace('last_seen:', 'pieces_per_pack: 8\nlast_seen:');
+  const file = FILE.replace('  - size: 49g bag', '  - size: 49g bag\n    pieces: 8');
   const { text, index, change } = applyEntry(file, entry({ shop: "Sainsbury's", url: 'https://www.sainsburys.co.uk/groceries/product/test-big', size: '120g tub', pieces: '20', price: '5.00' }));
   const c = normaliseChocolate(yaml.load(text), 'test-coins');
   assert.deepEqual(c.sizes, ['49g bag', '120g tub']);
@@ -263,9 +263,10 @@ test('a report for another size adds a link for it, the size, and marks the old 
 
 test('with several sizes, a report goes to the link for its pack', () => {
   const multi = `name: Mints
-sizes:
-  - 200g carton (11 pieces)
-  - 400g carton
+packs:
+  - size: 200g carton (11 pieces)
+    pieces: 11
+  - size: 400g carton
 shops:
   - shop: Waitrose
     url: https://www.waitrose.com/small
@@ -365,4 +366,49 @@ test('a flavour row has textures from the fixed list, and the editor offers that
   const pages = yaml.load(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
   const row = pages.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields;
   assert.deepEqual(row.find((f) => f.name === 'texture').options.values, TEXTURES);
+});
+
+test('a report adds the page barcode to its pack, and fills in a pack', () => {
+  // The only pack: its barcode is added, once.
+  const one = applyEntry(FILE, entry({ shop: "Sainsbury's", price: '2.80', barcode: '5000000000017' }));
+  assert.deepEqual(normaliseChocolate(yaml.load(one.text), 'x').packs[0].barcodes, ['5000000000017']);
+  assert.match(one.change, /barcode 5000000000017/);
+  const twice = applyEntry(one.text, entry({ shop: 'Asda', price: '2.90', barcode: '5000000000017' }));
+  assert.equal(twice.text.split('5000000000017').length, 2);
+  // Several packs: to the one the report is for; a second code joins the list.
+  const multi = `name: Mints
+packs:
+  - size: 200g carton
+    barcodes: ["5000000000024"]
+  - size: 400g carton
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/big
+    size: 400g
+last_seen:
+`;
+  const big = applyEntry(multi, entry({ shop: 'Waitrose', url: 'https://www.waitrose.com/big', price: '9.00', barcode: '5000000000031' }));
+  const packs = normaliseChocolate(yaml.load(big.text), 'x').packs;
+  assert.deepEqual(packs.map((p) => p.barcodes), [['5000000000024'], ['5000000000031']]);
+  const more = applyEntry(multi, entry({ shop: 'Tesco', size: '200g', price: '5.00', barcode: '5000000000048' }));
+  assert.deepEqual(normaliseChocolate(yaml.load(more.text), 'x').packs[0].barcodes, ['5000000000024', '5000000000048']);
+  // No packs yet: one is made for it. A pack with no size takes the reported size and pieces.
+  const none = applyEntry(FILE.replace('packs:\n  - size: 49g bag\n', 'packs: []\n'), entry({ shop: 'Asda', price: '3.00', barcode: '5000000000055' }));
+  assert.deepEqual(normaliseChocolate(yaml.load(none.text), 'x').packs, [{ size: '', pieces: null, barcodes: ['5000000000055'] }]);
+  const named = applyEntry(FILE.replace('  - size: 49g bag', '  - pieces: 8'), entry({ shop: 'Asda', size: '49g bag', pieces: '8', price: '3.00' }));
+  assert.deepEqual(normaliseChocolate(yaml.load(named.text), 'x').packs, [{ size: '49g bag', pieces: 8, barcodes: [] }]);
+  const counted = applyEntry(FILE, entry({ shop: 'Asda', size: '49g', pieces: '9', price: '3.00' }));
+  assert.equal(normaliseChocolate(yaml.load(counted.text), 'x').packs[0].pieces, 9);
+});
+
+test('reads packs, and the old sizes, pieces and barcode', async () => {
+  const { normaliseChocolate: n } = await import('./lib.mjs');
+  const c = n({ packs: [{ size: '200g', pieces: 11, barcodes: ['5000000000017'] }, { size: '400g', barcodes: '5000000000024, 5000000000031' }], shops: [{ shop: 'A', size: '400g' }, { shop: 'B', size: '200g box' }, { shop: 'C' }] }, 'x');
+  assert.deepEqual(c.sizes, ['200g', '400g']);
+  assert.equal(c.pieces_per_pack, 11);
+  assert.deepEqual(c.barcodes, ['5000000000017', '5000000000024', '5000000000031']);
+  assert.deepEqual(c.shops.map((s) => s.pieces), [null, 11, null]);
+  const old = n({ sizes: ['49g bag'], pieces_per_pack: 8, barcode: '5000000000017', shops: [{ shop: 'A' }] }, 'y');
+  assert.deepEqual(old.packs, [{ size: '49g bag', pieces: 8, barcodes: ['5000000000017'] }]);
+  assert.equal(old.shops[0].pieces, 8);
 });

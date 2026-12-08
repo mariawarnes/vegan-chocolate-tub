@@ -2,9 +2,9 @@ name: Chocolate Flavour Treats, Figures
 brand: North Pole Candy Co.
 vegan: accidentally
 contains_alcohol: no
-sizes:
-  - 58g net bag
-pieces_per_pack: 8
+packs:
+  - size: 58g net bag
+    pieces: 8
 flavours:
   - flavour: Milk chocolate
     texture: [Solid]

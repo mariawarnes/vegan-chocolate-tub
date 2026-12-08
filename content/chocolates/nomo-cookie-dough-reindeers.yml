@@ -2,9 +2,10 @@ name: Mini Cookie Dough Reindeers
 brand: NOMO
 vegan: certified
 contains_alcohol: no
-sizes:
-  - 265g
-pieces_per_pack: 5
+packs:
+  - size: 265g
+    pieces: 5
+    barcodes: ["5010775204454"]
 flavours:
   - flavour: Cookie
     texture: [Soft filled]
@@ -36,7 +37,6 @@ shops:
     stock_seen: 2026-12-07
 online_only: false
 discontinued: false
-barcode: "5010775204454"
 notes: The two shops list the pack size differently.
 allergens: []
 may_contain: []

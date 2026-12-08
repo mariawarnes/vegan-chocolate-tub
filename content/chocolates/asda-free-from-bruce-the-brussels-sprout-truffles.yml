@@ -3,8 +3,7 @@ brand: Asda
 vegan: accidentally
 contains_alcohol: "no"
 discontinued: true
-sizes: []
-pieces_per_pack:
+packs: []
 flavours:
   - flavour: Milk chocolate
     texture: [Soft filled]
