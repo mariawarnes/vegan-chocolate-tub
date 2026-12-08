@@ -8,12 +8,15 @@ sizes:
 pieces_per_pack: 14
 flavours:
   - flavour: Dark chocolate
+    texture: [Soft filled, Crunchy]
     detail: Cocoa Nib Nights
     qty:
   - flavour: Raspberry
+    texture: [Soft filled]
     detail: Cocoberry Blush
     qty:
   - flavour: Caramel
+    texture: [Soft filled]
     detail: Caramel Haze
     qty:
 shops:

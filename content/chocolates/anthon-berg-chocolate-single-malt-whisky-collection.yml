@@ -7,18 +7,23 @@ sizes:
 pieces_per_pack: 10
 flavours:
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: The Singleton
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Dalwhinnie
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Oban
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Talisker
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Lagavulin
     qty: 2
 shops:

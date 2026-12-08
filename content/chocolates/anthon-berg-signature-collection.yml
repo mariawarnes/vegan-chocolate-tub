@@ -8,29 +8,37 @@ pieces_per_pack: 8
 flavours:
   - flavour: Liqueur
     also: [Orange]
+    texture: [Liquid filled]
     detail: Cointreau
     qty: 1
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Camus cognac
     qty: 1
   - flavour: Liqueur
     also: [Coffee]
+    texture: [Liquid filled]
     detail: Kahlúa
     qty: 1
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Sobieski vodka
     qty: 1
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Rémy Martin cognac
     qty: 1
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Metusalem rum
     qty: 1
   - flavour: Liqueur
     also: [Coconut]
+    texture: [Liquid filled]
     detail: Malibu
     qty: 1
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Licor 43
     qty: 1
 shops:

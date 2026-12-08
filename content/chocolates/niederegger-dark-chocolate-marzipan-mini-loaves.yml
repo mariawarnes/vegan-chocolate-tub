@@ -10,6 +10,7 @@ flavours:
   - flavour: Marzipan
     also:
       - Dark chocolate
+    texture: [Chewy filled]
     detail: Classic marzipan in dark chocolate
 shops:
   - shop: Waitrose

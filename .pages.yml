@@ -193,6 +193,13 @@ content:
                 - "Brownie"
                 - "Violet"
                 - "Fruit"
+          - name: texture
+            label: Texture
+            description: "How the piece feels to eat. Soft filled: creams, truffles, pralines. Chewy filled: caramel, nougat, marzipan, jelly. Liquid filled: liqueurs. Pick any that fit, e.g. Soft filled and Crunchy for a crunchy praline."
+            type: select
+            options:
+              multiple: true
+              values: [Solid, Soft filled, Chewy filled, Liquid filled, Crunchy]
           - { name: detail, label: "Detail (the product's own name, e.g. Caramel Haze)", type: string }
           - { name: qty, label: Quantity per pack, type: number }
           - { name: not_vegan, label: "Not vegan? Say why, e.g. Contains milk (leave blank if this flavour is vegan)", type: string }

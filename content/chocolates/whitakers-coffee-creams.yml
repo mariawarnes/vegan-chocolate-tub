@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack: 15
 flavours:
   - flavour: Coffee
+    texture: [Soft filled]
 shops:
   - shop: Card Factory
     url: https://www.cardfactory.co.uk/whitakers-coffee-creams-150g/89407.html

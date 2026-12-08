@@ -6,6 +6,7 @@ sizes: []
 pieces_per_pack:
 flavours:
   - flavour: Nut
+    texture: [Solid]
     detail: Gianduja
     qty:
 shops:

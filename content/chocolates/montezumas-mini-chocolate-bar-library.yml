@@ -7,19 +7,24 @@ sizes:
 pieces_per_pack: 10
 flavours:
   - flavour: Dark chocolate
+    texture: [Solid]
     detail: Fitzroy Dark
     qty: 2
   - flavour: Dark chocolate
     also: [Mint]
+    texture: [Solid]
     detail: Royal Mint Dark
     qty: 2
   - flavour: Dark chocolate
+    texture: [Solid]
     detail: Sea Dog Lime & Sea Salt
     qty: 2
   - flavour: Milk chocolate
+    texture: [Solid]
     detail: Smooth Operator Milk
     qty: 2
   - flavour: Milk chocolate
+    texture: [Solid]
     detail: Splotch Butterscotch
     qty: 2
 shops:

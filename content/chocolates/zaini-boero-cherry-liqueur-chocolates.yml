@@ -8,6 +8,7 @@ pieces_per_pack:
 flavours:
   - flavour: Cherry
     also: [Liqueur]
+    texture: [Liquid filled]
     qty:
 shops:
   - shop: Lakeland

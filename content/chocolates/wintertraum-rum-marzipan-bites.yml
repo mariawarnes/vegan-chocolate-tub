@@ -6,6 +6,7 @@ pieces_per_pack: 10
 flavours:
   - flavour: Marzipan
     also: [Liqueur]
+    texture: [Chewy filled]
     detail: Rum marzipan
     qty: 10
 shops:

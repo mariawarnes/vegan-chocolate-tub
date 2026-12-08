@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack: 15
 flavours:
   - flavour: Mint
+    texture: [Soft filled]
     detail: Peppermint
 shops:
   - shop: Card Factory

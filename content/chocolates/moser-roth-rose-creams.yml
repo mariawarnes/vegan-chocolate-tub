@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack:
 flavours:
   - flavour: Rose
+    texture: [Soft filled]
     qty:
 shops:
   - shop: Aldi

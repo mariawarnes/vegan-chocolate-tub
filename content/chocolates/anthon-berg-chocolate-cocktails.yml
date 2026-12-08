@@ -9,24 +9,30 @@ pieces_per_pack: 12
 flavours:
   - flavour: Liqueur
     also: [Coffee]
+    texture: [Liquid filled]
     detail: Espresso 43 with vodka
     qty: 2
   - flavour: Liqueur
     also: [Orange]
+    texture: [Liquid filled]
     detail: Cosmopolitan with vodka (Cointreau)
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Mojito (Mount Gay rum)
     qty: 2
   - flavour: Liqueur
     also: [Pineapple, Coconut]
+    texture: [Liquid filled]
     detail: Piña colada (Malibu)
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Vodka mule (Sobieski)
     qty: 2
   - flavour: Liqueur
     also: [Lemon]
+    texture: [Liquid filled]
     detail: Lemon drop (Danzka vodka)
     qty: 2
 shops:

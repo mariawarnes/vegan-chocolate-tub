@@ -20,12 +20,15 @@ flavours:
     qty: 2
     not_vegan: Contains milk
   - flavour: Ginger
+    texture: [Solid]
     detail: Smooth Dark Ginger
     qty: 2
   - flavour: Nut
+    texture: [Solid, Crunchy]
     detail: Smooth Dark Hazelnut & Currant
     qty: 2
   - flavour: Dark chocolate
+    texture: [Solid]
     detail: Intense Dark
     qty: 2
 shops:

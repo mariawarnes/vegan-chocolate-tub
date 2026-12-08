@@ -8,6 +8,7 @@ pieces_per_pack:
 flavours:
   - flavour: Mint
     also: [Dark chocolate]
+    texture: [Soft filled]
     detail: Peppermint fondant
     qty:
 shops:

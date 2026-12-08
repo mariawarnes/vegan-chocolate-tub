@@ -7,13 +7,17 @@ sizes:
 pieces_per_pack: 12
 flavours:
   - flavour: Caramel
+    texture: [Chewy filled]
     qty: 3
   - flavour: Mint
+    texture: [Solid]
     qty: 3
   - flavour: Orange
+    texture: [Solid, Crunchy]
     detail: Orange crunch
     qty: 3
   - flavour: Milk chocolate
+    texture: [Solid]
     detail: Creamy choc
     qty: 3
 shops:

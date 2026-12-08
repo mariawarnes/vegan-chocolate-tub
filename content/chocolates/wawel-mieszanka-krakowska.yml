@@ -8,12 +8,16 @@ sizes:
 pieces_per_pack: 16
 flavours:
   - flavour: Pineapple
+    texture: [Chewy filled]
     qty: 4
   - flavour: Lemon
+    texture: [Chewy filled]
     qty: 4
   - flavour: Raspberry
+    texture: [Chewy filled]
     qty: 4
   - flavour: Orange
+    texture: [Chewy filled]
     qty: 4
 shops:
   - shop: Asda

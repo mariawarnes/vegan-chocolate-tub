@@ -9,6 +9,7 @@ flavours:
     detail: Choccy Scoffy
     not_vegan: Contains milk
   - flavour: Caramel
+    texture: [Soft filled]
     detail: Caramel Haze
   - flavour:
     detail: Scrumple Nutty
@@ -26,6 +27,7 @@ flavours:
     detail: Cookie Moon
     not_vegan: Contains milk
   - flavour: Dark chocolate
+    texture: [Soft filled, Crunchy]
     detail: Cocoa Nib Nights
   - flavour:
     detail: Orange Angelical

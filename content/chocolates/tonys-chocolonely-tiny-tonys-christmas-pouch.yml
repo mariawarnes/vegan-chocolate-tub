@@ -23,9 +23,11 @@ flavours:
     qty: 2
     not_vegan: Contains milk
   - flavour: Nut
+    texture: [Solid, Crunchy]
     detail: Dark chocolate with almond and sea salt
     qty: 2
   - flavour: Dark chocolate
+    texture: [Solid]
     detail: Dark chocolate
     qty: 2
   - flavour:

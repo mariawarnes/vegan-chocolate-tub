@@ -7,6 +7,7 @@ sizes: []
 pieces_per_pack:
 flavours:
   - flavour: White chocolate
+    texture: [Solid]
     detail: Dairy-free white chocolate coins
     qty:
 shops:

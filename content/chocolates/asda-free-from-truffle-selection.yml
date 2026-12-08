@@ -5,14 +5,19 @@ contains_alcohol: no
 pieces_per_pack: 16
 flavours:
   - flavour: Milk chocolate
+    texture: [Soft filled]
     detail: Plain
   - flavour: Vanilla
+    texture: [Soft filled]
     detail: Vanilla
   - flavour: Orange
+    texture: [Soft filled]
     detail: Orange
   - flavour: Caramel
+    texture: [Soft filled]
     detail: Salted caramel
   - flavour: Strawberry
+    texture: [Soft filled]
     detail: Strawberry
 shops:
   - shop: Asda

@@ -4,6 +4,7 @@
 // an issue, which .github/workflows/report.yml saves into the chocolate's file.
 // It can also add a product or a shop the site doesn't have yet.
 import { detectStock, detectPrice, readTrolley } from './stock.mjs';
+import { TEXTURES } from './report.mjs';
 import { checkEntry, sameUrl, checkNewChocolate, checkNewShop, checkNewFlavour, slugify, squash, samePack, stripBrand, fullName } from './report.mjs';
 
 const REPO = 'mariawarnes/vegan-chocolate-tub';
@@ -249,6 +250,7 @@ function flavourRow(flavours, i) {
         <label class="report-field"><span>New flavour</span><input class="fl-new-name" placeholder="e.g. Banana"></label>
         <label class="report-field"><span>Its icon (one emoji, optional)</span><input class="fl-new-icon" placeholder="e.g. 🍌"></label>
       </div>
+      <fieldset class="report-field fl-texture"><legend>Texture (optional)</legend><span class="fl-texture-opts">${TEXTURES.map((t) => `<label class="check"><input type="checkbox" value="${t}"> ${t}</label>`).join('')}</span></fieldset>
       <label class="report-field"><span>Not vegan? Say why (leave blank if it is)</span><input class="fl-nv" placeholder="e.g. Contains milk"></label>
       <p class="small muted fl-nv-note" hidden>No need to choose a flavour: pieces that aren't vegan don't count in the site's flavour filter. Just type its name in “Its own name”.</p>
     </div>`;
@@ -333,11 +335,12 @@ function readNewProduct(chocs, flavours) {
   if (val('#choc') !== NEW) return { product: null, newFlavours: [] };
   const rows = [...main.querySelectorAll('.nc-flavour')].map((r) => ({
     ...rowFlavour(r, flavours), detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value, not_vegan: r.querySelector('.fl-nv').value, also: r.querySelector('.fl-also').value,
+    texture: [...r.querySelectorAll('.fl-texture input:checked')].map((x) => x.value),
   }));
   const c = checkNewChocolate({
     name: val('#nc-name'), brand: val('#nc-brand'), size: val('#nc-size'), pieces: val('#nc-pieces'),
     vegan: val('#nc-vegan'), contains_alcohol: val('#nc-alcohol'), barcode: val('#nc-barcode'), notes: val('#nc-notes'),
-    flavours: rows.map(({ flavour, detail, qty, not_vegan, also }) => ({ flavour, detail, qty, not_vegan, also: also ? [also] : [] })),
+    flavours: rows.map(({ flavour, detail, qty, not_vegan, also, texture }) => ({ flavour, detail, qty, not_vegan, also: also ? [also] : [], texture })),
   });
   const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(fullName(c)));
   if (same) throw new Error(`The site already has ${same.name}: choose it in the list instead.`);
@@ -501,7 +504,7 @@ const VEGAN_SAYS = { certified: 'labelled vegan', accidentally: 'vegan ingredien
 const ALCOHOL_SAYS = { no: 'no alcohol', some: 'alcohol in some flavours', yes: 'contains alcohol' };
 const describeProduct = (n) => [
   n.brand, n.size, n.pieces && `${n.pieces} pieces`, VEGAN_SAYS[n.vegan], ALCOHOL_SAYS[n.contains_alcohol], n.barcode && `barcode ${n.barcode}`,
-  n.flavours.length && `flavours: ${n.flavours.map((f) => `${[f.flavour, ...(f.also || [])].join(' + ')}${f.detail ? ` (${f.detail})` : ''}${f.qty ? ` ×${f.qty}` : ''}`).join(', ')}`,
+  n.flavours.length && `flavours: ${n.flavours.map((f) => `${[f.flavour, ...(f.also || [])].filter(Boolean).join(' + ')}${f.texture?.length ? ` [${f.texture.join(', ').toLowerCase()}]` : ''}${f.detail ? ` (${f.detail})` : ''}${f.qty ? ` ×${f.qty}` : ''}`).join(', ')}`,
 ].filter(Boolean).join(', ');
 
 function wireSave(chocs, flavours, entries, newShops, from) {

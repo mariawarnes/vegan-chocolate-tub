@@ -9,6 +9,7 @@ pieces_per_pack: 8
 flavours:
   - flavour: Marzipan
     also: [Dark chocolate]
+    texture: [Chewy filled]
     qty:
 shops:
   - shop: Lakeland

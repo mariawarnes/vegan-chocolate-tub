@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 15
 flavours:
   - flavour: Strawberry
+    texture: [Soft filled]
 shops:
   - shop: Grape Tree
     auto_check: false

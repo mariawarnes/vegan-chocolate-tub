@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 14
 flavours:
   - flavour: Caramel
+    texture: [Soft filled]
     detail: Caramel Haze
     qty:
 shops:

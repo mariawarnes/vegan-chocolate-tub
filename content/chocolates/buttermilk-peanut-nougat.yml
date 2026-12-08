@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 5
 flavours:
   - flavour: Peanut
+    texture: [Chewy filled, Crunchy]
     detail: Peanut nougat
     qty: 5
 shops:

@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 15
 flavours:
   - flavour: Violet
+    texture: [Soft filled]
 shops:
   - shop: Grape Tree
     url: https://www.grapetree.co.uk/whitakers-dark-chocolate-violet-fondant-creams-150g

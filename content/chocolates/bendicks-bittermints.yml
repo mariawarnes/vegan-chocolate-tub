@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack: 11
 flavours:
   - flavour: Mint
+    texture: [Soft filled]
     qty: 11
 shops:
   - shop: Tesco

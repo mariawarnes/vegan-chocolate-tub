@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 12
 flavours:
   - flavour: Milk chocolate
+    texture: [Soft filled]
     detail: Oat milk chocolate with a smooth chocolate filling
     qty: 12
 shops:

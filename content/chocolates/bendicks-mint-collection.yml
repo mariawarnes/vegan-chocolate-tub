@@ -8,15 +8,19 @@ sizes:
 pieces_per_pack: 17
 flavours:
   - flavour: Mint
+    texture: [Soft filled]
     detail: Bittermint
     qty: 3
   - flavour: Mint
+    texture: [Soft filled]
     detail: Dark English Mint
     qty: 6
   - flavour: Mint
+    texture: [Soft filled]
     detail: Elizabethan Mint
     qty: 4
   - flavour: Mint
+    texture: [Solid, Crunchy]
     detail: Chocolate Mint Crisp
     qty: 4
 shops:

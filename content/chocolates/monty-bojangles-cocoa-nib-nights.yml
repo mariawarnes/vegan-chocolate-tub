@@ -9,6 +9,7 @@ sizes:
 pieces_per_pack:
 flavours:
   - flavour: Dark chocolate
+    texture: [Soft filled, Crunchy]
     detail: Dark chocolate with cocoa nibs
     qty:
 shops:

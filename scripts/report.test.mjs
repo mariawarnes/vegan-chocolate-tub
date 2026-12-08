@@ -355,3 +355,14 @@ test("a flavour that isn't vegan needs no flavour, just its name", async () => {
   const { normaliseChocolate } = await import('./lib.mjs');
   assert.deepEqual(normaliseChocolate({ flavours: [{ detail: 'Milk Truffle', not_vegan: 'Contains milk' }, { detail: 'No flavour' }] }, 'x').flavours.map((f) => f.detail), ['Milk Truffle']);
 });
+
+test('a flavour row has textures from the fixed list, and the editor offers that list', async () => {
+  const { TEXTURES } = await import('./report.mjs');
+  const c = checkNewChocolate({ name: 'Liqueur Box', brand: '', vegan: 'check', contains_alcohol: 'yes', flavours: [{ flavour: 'Liqueur', texture: ['liquid filled', 'Gooey', 'Crunchy'] }] });
+  assert.deepEqual(c.flavours[0].texture, ['Liquid filled', 'Crunchy']);
+  const { normaliseChocolate } = await import('./lib.mjs');
+  assert.deepEqual(normaliseChocolate({ flavours: [{ flavour: 'Mint', texture: 'soft filled' }] }, 'x').flavours[0].texture, ['Soft filled']);
+  const pages = yaml.load(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const row = pages.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields;
+  assert.deepEqual(row.find((f) => f.name === 'texture').options.values, TEXTURES);
+});

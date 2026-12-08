@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack:
 flavours:
   - flavour: Caramel
+    texture: [Soft filled]
     detail: Salted caramel
     qty:
 shops:

@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack:
 flavours:
   - flavour: Liqueur
+    texture: [Soft filled]
     detail: Pink gin
     qty:
 shops:

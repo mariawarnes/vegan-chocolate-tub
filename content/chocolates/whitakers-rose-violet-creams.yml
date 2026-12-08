@@ -7,8 +7,10 @@ sizes:
 pieces_per_pack: 24
 flavours:
   - flavour: Rose
+    texture: [Soft filled]
     qty:
   - flavour: Violet
+    texture: [Soft filled]
     qty:
 shops:
   - shop: Lakeland

@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 9
 flavours:
   - flavour: Marzipan
+    texture: [Chewy filled]
     qty: 1
   - flavour:
     detail: Cornflakes
@@ -25,6 +26,7 @@ flavours:
     qty: 1
     not_vegan: Contains milk
   - flavour: Milk chocolate
+    texture: [Soft filled]
     detail: Praline
     qty: 1
 shops:

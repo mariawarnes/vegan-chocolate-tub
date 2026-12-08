@@ -75,7 +75,7 @@ for (const c of report.new_chocolates) {
     c.size ? `sizes:\n  - ${q(c.size)}` : 'sizes: []',
     `pieces_per_pack:${c.pieces ? ` ${c.pieces}` : ''}`,
     c.flavours.length
-      ? `flavours:\n${c.flavours.map((f) => `  - flavour:${f.flavour ? ` ${q(f.flavour)}` : ''}\n${f.also?.length ? `    also: [${f.also.map(q).join(', ')}]\n` : ''}${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}${f.not_vegan ? `\n    not_vegan: ${q(f.not_vegan)}` : ''}`).join('\n')}`
+      ? `flavours:\n${c.flavours.map((f) => `  - flavour:${f.flavour ? ` ${q(f.flavour)}` : ''}\n${f.also?.length ? `    also: [${f.also.map(q).join(', ')}]\n` : ''}${f.texture?.length ? `    texture: [${f.texture.join(', ')}]\n` : ''}${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}${f.not_vegan ? `\n    not_vegan: ${q(f.not_vegan)}` : ''}`).join('\n')}`
       : 'flavours: []',
     'shops: []',
     `last_seen:${seen ? ` ${seen}` : ''}`,

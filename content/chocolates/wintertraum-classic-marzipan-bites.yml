@@ -5,6 +5,7 @@ contains_alcohol: no
 pieces_per_pack: 10
 flavours:
   - flavour: Marzipan
+    texture: [Chewy filled]
     detail: Classic marzipan
     qty: 10
 shops:

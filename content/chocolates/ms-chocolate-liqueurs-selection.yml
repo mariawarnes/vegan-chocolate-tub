@@ -7,24 +7,30 @@ sizes:
 pieces_per_pack: 12
 flavours:
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Elderflower
     qty: 2
   - flavour: Cherry
     also: [Liqueur]
+    texture: [Liquid filled]
     detail: Cherry brandy
     qty: 2
   - flavour: Orange
     also: [Liqueur]
+    texture: [Liquid filled]
     detail: Orange brandy
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Amaretto
     qty: 2
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Crème de cassis de Dijon
     qty: 2
   - flavour: Coffee
     also: [Liqueur]
+    texture: [Liquid filled]
     detail: Coffee liqueur
     qty: 2
 shops:

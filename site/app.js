@@ -409,6 +409,12 @@
     for (const g of m.values()) if (!g.known) g.qty = null;
     return (c._stack = new Map([...m.entries()].sort((a, b) => byFlavourOrder(a[0], b[0]))));
   }
+  // Solid, the three kinds of filled, and Crunchy: from the vegan pieces, like flavours.
+  function textures(c) {
+    if (c._tex) return c._tex;
+    const has = new Set(c.flavours.filter((f) => !f.not_vegan).flatMap((f) => f.texture || []));
+    return (c._tex = ['Solid', 'Soft filled', 'Chewy filled', 'Liquid filled', 'Crunchy'].filter((t) => has.has(t)));
+  }
   // The flavours with vegan pieces: what the flavour filter, the box and swaps go by.
   // A flavour only in pieces that aren't vegan (not_vegan filled in) doesn't count.
   function veganStack(c) {
@@ -436,7 +442,7 @@
     const fields = {
       name: [c.name],
       brand: [c.brand],
-      flavour: c.flavours.flatMap((f) => [...rowTags(f), f.detail]),
+      flavour: c.flavours.flatMap((f) => [...rowTags(f), f.detail, ...(f.not_vegan ? [] : f.texture || [])]),
       size: [...c.sizes, ...c.shops.map((s) => s.size), c.pieces_per_pack ? `${c.pieces_per_pack} pieces` : ''],
       shop: c.shops.flatMap((s) => [s.shop, initials(s.shop || ''), data.shops[s.shop]?.domain || '', host(s.url)]),
       status: [STATUS[ev.status].label, STATUS[ev.status].short],
@@ -560,6 +566,7 @@
     { key: 'status', label: 'Stock', values: (c) => [c._ev.status], name: (v) => STATUS[v].short, order: Object.keys(STATUS) },
     { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
     { key: 'flavour', label: 'Flavour', values: (c) => [...veganStack(c).keys()], sortBy: byFlavourOrder, icon: 'flavour' },
+    { key: 'texture', label: 'Texture', values: textures, order: ['Solid', 'Soft filled', 'Chewy filled', 'Liquid filled', 'Crunchy'] },
     { key: 'brand', label: 'Brand', values: (c) => (c.brand ? [c.brand] : []) },
     { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan, ...(nonVegan(c).length ? ['mixed'] : [])], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
     {
@@ -887,8 +894,8 @@
         <section>
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
-            ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${rowTags(f).length ? '' : '<span class="muted">—</span>'}${rowTags(f).map((k) => `${flavourIcon(k) ? `<span aria-hidden="true">${flavourIcon(k)}</span> ` : ''}${esc(k)}`).join(' <span class="muted">+</span> ')}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
+            ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th>${c.flavours.some((f) => f.texture?.length) ? '<th scope="col">Texture</th>' : ''}<th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
+                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${rowTags(f).length ? '' : '<span class="muted">—</span>'}${rowTags(f).map((k) => `${flavourIcon(k) ? `<span aria-hidden="true">${flavourIcon(k)}</span> ` : ''}${esc(k)}`).join(' <span class="muted">+</span> ')}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td>${c.flavours.some((x) => x.texture?.length) ? `<td>${(f.texture || []).join(', ') || '<span class="muted">—</span>'}</td>` : ''}<td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>

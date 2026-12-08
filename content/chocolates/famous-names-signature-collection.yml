@@ -7,12 +7,15 @@ sizes:
 pieces_per_pack: 16
 flavours:
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Label 5
     qty: 4
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: St-Rémy XO
     qty: 3
   - flavour: Liqueur
+    texture: [Liquid filled]
     detail: Harvey's Bristol Cream
     qty: 3
   - flavour:
@@ -21,6 +24,7 @@ flavours:
     not_vegan: Contains milk
   - flavour: Liqueur
     also: [Orange]
+    texture: [Liquid filled]
     detail: Cointreau
     qty: 3
 shops:

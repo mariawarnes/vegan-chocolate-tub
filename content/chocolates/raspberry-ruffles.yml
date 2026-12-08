@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 12
 flavours:
   - flavour: Raspberry
+    texture: [Soft filled]
     detail: Raspberry & coconut
     qty:
 shops:

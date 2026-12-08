@@ -8,6 +8,7 @@ pieces_per_pack: 14
 flavours:
   - flavour: Marzipan
     also: [Dark chocolate]
+    texture: [Chewy filled]
     detail: Lübeck marzipan in dark chocolate
     qty: 14
 shops:

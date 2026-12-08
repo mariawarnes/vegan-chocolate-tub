@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 15
 flavours:
   - flavour: Caramel
+    texture: [Soft filled]
     detail: Salted caramel
 shops:
   - shop: Card Factory

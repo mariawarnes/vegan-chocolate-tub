@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 10
 flavours:
   - flavour: Milk chocolate
+    texture: [Solid]
     detail: Chocolate flavour
     qty: 10
 shops:

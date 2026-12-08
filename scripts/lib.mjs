@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { allergenList, barcodeList } from './allergens.mjs';
-import { fullName } from './report.mjs';
+import { fullName, textureList } from './report.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = path.join(ROOT, 'content', 'chocolates');
@@ -86,7 +86,8 @@ export function normaliseChocolate(raw, id) {
         // not_vegan, when filled in, says why this one flavour isn't vegan (e.g. Contains milk).
         const flavour = text(f.flavour);
         const also = [...new Set(list(f.also).map(text).filter((x) => x && x !== flavour))];
-        return { flavour, also, detail: text(f.detail), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null, not_vegan: text(f.not_vegan) };
+        // texture: Solid, Filled and/or Crunchy.
+        return { flavour, also, texture: textureList(f.texture), detail: text(f.detail), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null, not_vegan: text(f.not_vegan) };
       })
       .filter((f) => f.flavour || (f.not_vegan && f.detail)), // one that isn't vegan needs no flavour
     shops: list(raw.shops)

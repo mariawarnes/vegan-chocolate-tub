@@ -69,6 +69,10 @@ export function checkEntry(e, { today = new Date().toISOString().slice(0, 10) } 
 
 export const VEGAN = ['certified', 'accidentally', 'check'];
 export const ALCOHOL = ['no', 'some', 'yes'];
+/** How a piece feels to eat; a flavour row can have more than one. */
+export const TEXTURES = ['Solid', 'Soft filled', 'Chewy filled', 'Liquid filled', 'Crunchy'];
+/** A row's textures from the list, in its order, matched ignoring case. */
+export const textureList = (v) => TEXTURES.filter((t) => (Array.isArray(v) ? v : v ? [v] : []).some((x) => String(x || '').trim().toLowerCase() === t.toLowerCase()));
 const PLAIN = /^[^\u0000-\u001f\u007f<>{}[\]`|\\]*$/; // no control characters or markup
 const WEIGHT = /\d\s*(?:g|kg|grams?)\b/i;
 
@@ -164,6 +168,8 @@ export function checkNewChocolate(c) {
     const also = (Array.isArray(f?.also) ? f.also : [f?.also]).map((x) => str(x, 40, 'A flavour')).filter((x) => x && squash(x) !== squash(flavour));
     if (also.length > 3) throw new Error(`${flavour}: 3 other flavours at most`);
     if (also.length) row.also = [...new Set(also)];
+    const texture = textureList(f?.texture);
+    if (texture.length) row.texture = texture;
     if (nv) row.not_vegan = nv;
     out.flavours.push(row);
   }

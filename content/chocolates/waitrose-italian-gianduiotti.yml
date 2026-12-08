@@ -7,9 +7,11 @@ sizes:
 pieces_per_pack: 24
 flavours:
   - flavour: Nut
+    texture: [Solid]
     detail: Classic gianduja
     qty:
   - flavour: Nut
+    texture: [Solid]
     detail: Dark gianduja
     qty:
 shops:

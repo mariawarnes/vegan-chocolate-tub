@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 15
 flavours:
   - flavour: Ginger
+    texture: [Soft filled]
 shops:
   - shop: Card Factory
     url: https://www.cardfactory.co.uk/whitakers-ginger-creams-150g/91694.html

@@ -7,6 +7,7 @@ sizes: []
 pieces_per_pack:
 flavours:
   - flavour: Dark chocolate
+    texture: [Soft filled]
     detail: Dark oat milk chocolate
     qty:
 shops: []

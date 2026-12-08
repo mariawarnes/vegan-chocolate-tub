@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack:
 flavours:
   - flavour: Nut
+    texture: [Soft filled, Crunchy]
     detail: Nutty choc
     qty:
 shops:

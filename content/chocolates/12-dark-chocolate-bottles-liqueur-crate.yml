@@ -8,6 +8,7 @@ pieces_per_pack: 12
 flavours:
   - flavour: Liqueur
     also: [Dark chocolate]
+    texture: [Liquid filled]
     qty:
 shops:
   - shop: Lakeland
