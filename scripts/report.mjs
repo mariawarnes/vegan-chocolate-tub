@@ -157,12 +157,13 @@ export function checkNewChocolate(c) {
   if (fl.length > 12) throw new Error('12 flavours at most');
   for (const f of fl) {
     const flavour = str(f?.flavour, 40, 'A flavour');
-    if (!flavour) continue;
+    const nv = str(f?.not_vegan, 60, "Why a flavour isn't vegan");
+    // A row that isn't vegan needs no flavour, just its own name.
+    if (!flavour && !(nv && str(f?.detail, 80, 'A flavour detail'))) continue;
     const row = { flavour, detail: str(f?.detail, 80, 'A flavour detail'), qty: count(f?.qty, `The quantity of ${flavour}`) };
     const also = (Array.isArray(f?.also) ? f.also : [f?.also]).map((x) => str(x, 40, 'A flavour')).filter((x) => x && squash(x) !== squash(flavour));
     if (also.length > 3) throw new Error(`${flavour}: 3 other flavours at most`);
     if (also.length) row.also = [...new Set(also)];
-    const nv = str(f?.not_vegan, 60, "Why a flavour isn't vegan");
     if (nv) row.not_vegan = nv;
     out.flavours.push(row);
   }

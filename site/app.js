@@ -380,7 +380,7 @@
   let FLAVOUR_ORDER = [];
   const flavourIcon = (name) => FLAVOUR_ICON[name] || '';
   // A row's flavours: its flavour, and any others the same pieces have.
-  const rowTags = (f) => [f.flavour, ...(f.also || [])];
+  const rowTags = (f) => [f.flavour, ...(f.also || [])].filter(Boolean);
   const flavourText = (f) => (f.detail ? `${rowTags(f).join(' + ')} (${f.detail})` : rowTags(f).join(' + '));
   const byFlavourOrder = (a, b) => {
     const i = FLAVOUR_ORDER.indexOf(a), j = FLAVOUR_ORDER.indexOf(b);
@@ -888,7 +888,7 @@
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
             ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${rowTags(f).map((k) => `${flavourIcon(k) ? `<span aria-hidden="true">${flavourIcon(k)}</span> ` : ''}${esc(k)}`).join(' <span class="muted">+</span> ')}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
+                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${rowTags(f).length ? '' : '<span class="muted">—</span>'}${rowTags(f).map((k) => `${flavourIcon(k) ? `<span aria-hidden="true">${flavourIcon(k)}</span> ` : ''}${esc(k)}`).join(' <span class="muted">+</span> ')}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>

@@ -15,7 +15,7 @@ flavours:
   - flavour: Liqueur
     detail: Harvey's Bristol Cream
     qty: 3
-  - flavour: Liqueur
+  - flavour:
     detail: Irish Cream
     qty: 3
     not_vegan: Contains milk

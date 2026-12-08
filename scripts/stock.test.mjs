@@ -223,7 +223,7 @@ test('every chocolate flavour is from the shared flavour list, and the editor of
   const { readFile } = await import('node:fs/promises');
   const yaml = (await import('js-yaml')).default;
   const names = (await loadFlavours()).map((f) => f.name);
-  for (const c of await loadChocolates()) for (const f of c.flavours) for (const k of [f.flavour, ...f.also]) assert.ok(names.includes(k), `${c.id}: "${k}" is not in content/flavours.yml`);
+  for (const c of await loadChocolates()) for (const f of c.flavours) for (const k of [f.flavour, ...f.also].filter(Boolean)) assert.ok(names.includes(k), `${c.id}: "${k}" is not in content/flavours.yml`);
   const cms = yaml.load(await readFile(new URL('../.pages.yml', import.meta.url), 'utf8'));
   const row = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields;
   assert.deepEqual(row.find((f) => f.name === 'flavour').options.values, names);

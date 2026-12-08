@@ -88,7 +88,7 @@ export function normaliseChocolate(raw, id) {
         const also = [...new Set(list(f.also).map(text).filter((x) => x && x !== flavour))];
         return { flavour, also, detail: text(f.detail), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null, not_vegan: text(f.not_vegan) };
       })
-      .filter((f) => f.flavour),
+      .filter((f) => f.flavour || (f.not_vegan && f.detail)), // one that isn't vegan needs no flavour
     shops: list(raw.shops)
       .map((s) => (typeof s === 'string' ? { shop: s } : s || {}))
       .map((s) => ({

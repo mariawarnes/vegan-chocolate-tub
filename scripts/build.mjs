@@ -95,7 +95,7 @@ async function build() {
   const flavours = await loadFlavours();
   const flavourNames = new Set(flavours.map((f) => f.name));
   for (const c of chocolates) {
-    for (const f of c.flavours) for (const k of [f.flavour, ...f.also]) if (!flavourNames.has(k)) console.warn(`${c.id}: flavour "${k}" isn't in content/flavours.yml.`);
+    for (const f of c.flavours) for (const k of [f.flavour, ...f.also].filter(Boolean)) if (!flavourNames.has(k)) console.warn(`${c.id}: flavour "${k}" isn't in content/flavours.yml.`);
     for (const s of c.shops) {
       const r = (s.url && s.auto_check && links[s.url]) || null;
       const prices = mergePrice(r, s);

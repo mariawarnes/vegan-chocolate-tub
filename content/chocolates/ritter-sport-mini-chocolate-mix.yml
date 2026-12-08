@@ -8,19 +8,19 @@ pieces_per_pack: 9
 flavours:
   - flavour: Marzipan
     qty: 1
-  - flavour: Milk chocolate
+  - flavour:
     detail: Cornflakes
     qty: 2
     not_vegan: Contains milk
-  - flavour: Milk chocolate
+  - flavour:
     detail: Alpine Milk
     qty: 2
     not_vegan: Contains milk
-  - flavour: Milk chocolate
+  - flavour:
     detail: Butter Biscuit
     qty: 2
     not_vegan: Contains milk
-  - flavour: Milk chocolate
+  - flavour:
     detail: Hazelnut
     qty: 1
     not_vegan: Contains milk

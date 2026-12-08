@@ -250,7 +250,7 @@ function flavourRow(flavours, i) {
         <label class="report-field"><span>Its icon (one emoji, optional)</span><input class="fl-new-icon" placeholder="e.g. 🍌"></label>
       </div>
       <label class="report-field"><span>Not vegan? Say why (leave blank if it is)</span><input class="fl-nv" placeholder="e.g. Contains milk"></label>
-      <p class="small muted fl-nv-note" hidden>Pieces that aren't vegan don't count in the site's flavour filter, so choose the nearest flavour from the list rather than a new one, and type its name in “Its own name”.</p>
+      <p class="small muted fl-nv-note" hidden>No need to choose a flavour: pieces that aren't vegan don't count in the site's flavour filter. Just type its name in “Its own name”.</p>
     </div>`;
 }
 
@@ -258,7 +258,7 @@ function flavourRow(flavours, i) {
 function rowFlavour(r, flavours) {
   const v = r.querySelector('.fl-name').value;
   if (v !== NEW) return { flavour: v, fresh: null };
-  if (r.querySelector('.fl-nv').value.trim()) throw new Error("A flavour that isn't vegan can't be a new flavour: choose the nearest one from the list, and type its name in “Its own name”.");
+  if (r.querySelector('.fl-nv').value.trim()) throw new Error("A flavour that isn't vegan doesn't need a new flavour: leave Flavour empty and type its name in “Its own name”.");
   if (!r.querySelector('.fl-new-name').value.trim()) throw new Error("Type the new flavour's name, or choose one from the list.");
   const f = checkNewFlavour({ name: r.querySelector('.fl-new-name').value, icon: r.querySelector('.fl-new-icon').value });
   const known = flavours.find((x) => squash(x.name) === squash(f.name));

@@ -348,3 +348,10 @@ test('a flavour row can also taste of others', async () => {
   assert.equal(row.find((f) => f.name === 'flavour').options.values.at(-1), 'Banana');
   assert.equal(row.find((f) => f.name === 'also').options.values.at(-1), 'Banana');
 });
+
+test("a flavour that isn't vegan needs no flavour, just its name", async () => {
+  const c = checkNewChocolate({ name: 'Mixed Box', brand: '', vegan: 'check', contains_alcohol: 'no', flavours: [{ flavour: '', detail: 'Milk Truffle', not_vegan: 'Contains milk' }, { flavour: '', detail: 'Nameless' }, { flavour: 'Mint' }] });
+  assert.deepEqual(c.flavours.map((f) => f.flavour || f.detail), ['Milk Truffle', 'Mint']);
+  const { normaliseChocolate } = await import('./lib.mjs');
+  assert.deepEqual(normaliseChocolate({ flavours: [{ detail: 'Milk Truffle', not_vegan: 'Contains milk' }, { detail: 'No flavour' }] }, 'x').flavours.map((f) => f.detail), ['Milk Truffle']);
+});

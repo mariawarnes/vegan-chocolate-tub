@@ -132,6 +132,7 @@ content:
         fields:
           - name: flavour
             label: Flavour
+            description: Leave empty for one that isn't vegan (fill in Not vegan and Detail instead); it doesn't count as a flavour on the site.
             type: select
             options:
               values:
