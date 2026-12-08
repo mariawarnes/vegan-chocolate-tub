@@ -5,6 +5,7 @@ contains_alcohol: "no"
 packs:
   - size: 140g box
     pieces: 12
+    barcodes: ["5010775204409"]
 flavours:
   - flavour: Caramel
     texture: [Chewy filled]

@@ -5,8 +5,10 @@ contains_alcohol: no
 packs:
   - size: 200g
     pieces: 17
+    barcodes: ["5014491582971"]
   - size: 400g
     pieces: 32
+    barcodes: ["5014491582988"]
 flavours:
   - flavour: Mint
     texture: [Soft filled]

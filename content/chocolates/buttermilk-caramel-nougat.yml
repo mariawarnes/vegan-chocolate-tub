@@ -7,6 +7,7 @@ packs:
     pieces: 5
   - size: 25g
     pieces: 5
+    barcodes: ["5036854002957"]
 flavours:
   - flavour: Caramel
     texture: [Chewy filled]

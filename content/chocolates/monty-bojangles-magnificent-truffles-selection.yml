@@ -4,6 +4,7 @@ vegan: certified
 contains_alcohol: no
 packs:
   - size: 248g
+    barcodes: ["5060980960881"]
 flavours:
   - flavour:
     detail: Choccy Scoffy

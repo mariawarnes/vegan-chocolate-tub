@@ -4,6 +4,7 @@ vegan: accidentally
 contains_alcohol: "no"
 packs:
   - size: 155g bag
+    barcodes: ["5010251536512"]
 flavours:
   - flavour: Mint
     also: [Dark chocolate]

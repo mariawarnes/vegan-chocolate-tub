@@ -5,6 +5,7 @@ contains_alcohol: "no"
 online_only: true
 packs:
   - size: 100g bag
+    barcodes: ["5060413268492"]
 flavours:
   - flavour: Raspberry
     texture: [Soft filled]

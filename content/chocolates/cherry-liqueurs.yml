@@ -5,6 +5,7 @@ contains_alcohol: "yes"
 packs:
   - size: 250g
     pieces: 20
+    barcodes: ["00360388"]
 flavours:
   - flavour: Cherry
     also: [Liqueur]

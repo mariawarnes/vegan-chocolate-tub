@@ -6,6 +6,7 @@ packs:
   - size: 125g
     pieces: 12
   - size: 250g
+    barcodes: ["5774540820507"]
 flavours:
   - flavour: Liqueur
     also: [Coffee]

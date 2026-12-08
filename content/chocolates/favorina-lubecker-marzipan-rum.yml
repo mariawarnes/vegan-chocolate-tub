@@ -5,6 +5,7 @@ contains_alcohol: "yes"
 packs:
   - size: 125g (14 pieces)
     pieces: 14
+    barcodes: ["20601812"]
 flavours:
   - flavour: Marzipan
     also: [Liqueur]
