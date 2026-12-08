@@ -8,6 +8,8 @@ sizes:
 pieces_per_pack: 16
 flavours:
   - flavour: Marzipan
+    also:
+      - Dark chocolate
     detail: Classic marzipan in dark chocolate
 shops:
   - shop: Waitrose
