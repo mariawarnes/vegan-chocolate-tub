@@ -1,17 +1,16 @@
 name: Publish site
 
 # Builds and publishes the site on GitHub's servers. Stock is checked by the
-# "Check stock" workflow on a computer at home; this one rebuilds whenever that
-# finishes, on every push to main, and every 3 hours to collect new posts.
+# "Check stock" workflow on a computer at home, which starts this one after a
+# real check. It also runs on every push to main, and every 3 hours to collect
+# new posts. Barcodes the stock checker read from shop pages are added to the
+# chocolate files here (scripts/adopt-barcodes.mjs) and committed.
 
 on:
   push:
     branches: [main]
   schedule:
     - cron: "17 */3 * * *"
-  workflow_run:
-    workflows: ["Check stock"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +37,25 @@ jobs:
 
       - name: Load saved stock results, posts and allergens
         run: node scripts/results-branch.mjs load availability.json sightings.json allergens.json
+
+      - name: Add barcodes from shop pages
+        # New barcodes the stock checker read go on their pack in the chocolate
+        # files, committed to main, so the editor shows them. Never stops publishing.
+        continue-on-error: true
+        run: |
+          node scripts/adopt-barcodes.mjs > barcodes.txt
+          cat barcodes.txt
+          git add content/chocolates
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          { echo "Barcodes from shop pages"; echo; cat barcodes.txt; } > message.txt
+          git commit -q -F message.txt
+          for i in 1 2 3; do
+            if git pull -q --rebase && git push -q; then exit 0; fi
+            sleep 5
+          done
+          exit 1
 
       - name: Read allergens from Open Food Facts
         # Each barcode at most once a day. A failure keeps the last results.

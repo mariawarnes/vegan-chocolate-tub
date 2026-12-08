@@ -272,8 +272,30 @@ export function interpretResponse({ status, finalUrl, requestedUrl, body }) {
   if (result.status !== 'blocked') {
     const price = detectPrice(body);
     if (price) result.price = price;
+    const barcode = detectBarcode(body);
+    if (barcode) result.barcode = barcode;
   }
   return result;
+}
+
+/**
+ * The product's barcode from the page's product data (JSON-LD gtin13 and the
+ * like, or a gtin meta tag), or ''. Only the first product on the page.
+ */
+export function detectBarcode(html) {
+  html = String(html || '');
+  const ok = (v) => (/^\d{8,14}$/.test(String(v ?? '').trim()) ? String(v).trim() : '');
+  const blocks = [];
+  for (const m of html.matchAll(/<script[^>]*type=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { blocks.push(JSON.parse(m[1].trim())); } catch { /* ignore malformed JSON-LD */ }
+  }
+  const products = [];
+  findProducts(blocks, products);
+  const p = products[0];
+  if (p) for (const k of ['gtin13', 'gtin', 'gtin12', 'gtin14', 'gtin8', 'ean']) if (ok(p[k])) return ok(p[k]);
+  const meta = /<meta\b[^>]*(?:itemprop|property|name)=["'](?:product:)?(?:gtin13|gtin|ean)["'][^>]*>/i.exec(html);
+  const v = meta && /\bcontent=["']([^"']+)["']/i.exec(meta[0]);
+  return v ? ok(v[1]) : '';
 }
 
 // ---------------------------------------------------------------------------
@@ -318,6 +340,7 @@ export function applyResult(prev, result, now = new Date()) {
   delete rec.throttled_runs; // a result was recorded, so the throttle count starts again
 
   if (result.price) recordPrice(rec, result.price, at);
+  if (result.barcode) rec.barcode = result.barcode;
   if (DEFINITIVE.includes(result.status)) {
     const changed = prev.last_known?.status !== result.status;
     rec.fails = 0;

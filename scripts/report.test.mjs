@@ -412,3 +412,31 @@ test('reads packs, and the old sizes, pieces and barcode', async () => {
   assert.deepEqual(old.packs, [{ size: '49g bag', pieces: 8, barcodes: ['5000000000017'] }]);
   assert.equal(old.shops[0].pieces, 8);
 });
+
+test("a shop page's barcode goes on the pack its link sells", async () => {
+  const { addLinkBarcode } = await import('./report.mjs');
+  const { detectBarcode } = await import('./stock.mjs');
+  assert.equal(detectBarcode('<script type="application/ld+json">{"@type":"Product","name":"X","gtin13":"5000000000017"}</script>'), '5000000000017');
+  assert.equal(detectBarcode('<meta itemprop="gtin13" content="5000000000024">'), '5000000000024');
+  assert.equal(detectBarcode('<p>no data</p>'), '');
+  const multi = `name: Mints
+packs:
+  - size: 200g carton
+  - size: 400g carton
+shops:
+  - shop: Waitrose
+    url: https://www.waitrose.com/big
+    size: 400g
+  - shop: Tesco
+    url: https://www.tesco.com/x
+last_seen:
+`;
+  const r = addLinkBarcode(multi, 'https://waitrose.com/big/', '5000000000031');
+  assert.deepEqual(normaliseChocolate(yaml.load(r.text), 'x').packs.map((p) => p.barcodes), [[], ['5000000000031']]);
+  assert.match(r.change, /for the 400g carton pack/);
+  assert.equal(addLinkBarcode(r.text, 'https://www.waitrose.com/big', '5000000000031'), null); // already there
+  assert.equal(addLinkBarcode(multi, 'https://www.tesco.com/x', '5000000000048'), null); // which pack isn't known
+  assert.equal(addLinkBarcode(multi, 'https://example.com/none', '5000000000048'), null); // no such link
+  const one = addLinkBarcode(FILE, 'https://www.asda.com/groceries/product/test/123', '5000000000055');
+  assert.deepEqual(normaliseChocolate(yaml.load(one.text), 'x').packs[0].barcodes, ['5000000000055']);
+});

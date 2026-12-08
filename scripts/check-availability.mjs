@@ -82,7 +82,7 @@ async function main() {
         const priceBefore = state.links[url]?.price?.amount;
         const result = await checkUrl(url);
         if (result.throttled) {
-          // Leave the rest of this shop for the next run (3 hours later), but only
+          // Leave the rest of this shop for the next run (the next day), but only
           // a few times: after that, wait for the next weekly or monthly slot like
           // any other blocked check, so a shop isn't visited all week.
           let retrying = 0;

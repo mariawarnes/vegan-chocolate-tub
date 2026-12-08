@@ -306,6 +306,54 @@ function readPackLines(lines) {
   }
   return packs;
 }
+/**
+ * Put a barcode on the pack of this size (or the only pack; with none, a new
+ * one), unless the file has it already or the pack isn't known. Says what it
+ * did, or ''.
+ */
+function barcodeInto(lines, code, size) {
+  if (!code || lines.some((l) => l.includes(code))) return '';
+  const all = readPackLines(lines);
+  if (!all.length) {
+    const pe = lines.findIndex((l) => /^packs:\s*\[\s*\]\s*$/.test(l));
+    if (pe >= 0) lines.splice(pe, 1);
+    lines.splice(lines.findIndex((l) => /^shops:/.test(l)), 0, 'packs:', `  - barcodes: ["${code}"]`);
+    return `barcode ${code}`;
+  }
+  const p = all.length === 1 ? all[0] : all.find((x) => x.size && size && samePack(x.size, size));
+  if (!p) return '';
+  addBarcode(lines, p, code);
+  return `barcode ${code}${all.length > 1 ? ` for the ${p.size} pack` : ''}`;
+}
+
+/**
+ * A barcode read from a shop link's page, into the chocolate file's text: on
+ * the pack that link sells. Returns { text, change }, or null when there's
+ * nothing to add (already there, no such link, or its pack isn't known).
+ */
+export function addLinkBarcode(text, url, code) {
+  const crlf = text.includes('\r\n');
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const si = lines.findIndex((l) => /^shops:\s*$/.test(l));
+  if (si < 0) return null;
+  let size = null;
+  let found = false;
+  for (let i = si + 1; i < lines.length && (lines[i].startsWith('  ') || lines[i] === ''); i++) {
+    if (lines[i].startsWith('  - ')) {
+      if (found) break;
+      size = '';
+    }
+    const l = lines[i].replace(/^ {2}- /, '    ');
+    if (l.startsWith('    url:') && sameUrl(l.slice(8).trim().replace(/^(["'])(.*)\1$/, '$2'), url)) found = true;
+    if (l.startsWith('    size:')) size = l.slice(9).trim().replace(/^(["'])(.*)\1$/, '$2');
+  }
+  if (!found) return null;
+  const change = barcodeInto(lines, code, size);
+  if (!change) return null;
+  const out = lines.join('\n');
+  return { text: crlf ? out.replace(/\n/g, '\r\n') : out, change };
+}
+
 /** Add a barcode to a pack: to its barcodes list (inline or one per line), or as a new list. */
 function addBarcode(lines, p, code) {
   for (let i = p.start; i < p.end; i++) {
@@ -473,20 +521,8 @@ export function applyEntry(text, e) {
     if (p && nameOnly) { packLine(lines, p, 'size', yamlText(e.size)); did.push(`its pack is ${e.size}`); }
     if (p && e.pieces && !p.pieces) { packLine(lines, readPackLines(lines).find((x) => x.start === p.start), 'pieces', e.pieces); did.push(`${e.pieces} pieces in the ${e.size || p.size} pack`); }
   }
-  if (e.barcode && !lines.some((l) => l.includes(e.barcode))) {
-    // A barcode not in the file yet goes on the pack this entry is for.
-    const all = readPackLines(lines);
-    const p = all.length === 1 ? all[0] : all.find((x) => x.size && samePack(x.size, e.size || packOf(b)));
-    if (!all.length) {
-      lines.splice(lines.findIndex((l) => /^shops:/.test(l)), 0, 'packs:', `  - barcodes: ["${e.barcode}"]`);
-      const pe = lines.findIndex((l) => /^packs:\s*\[\s*\]\s*$/.test(l));
-      if (pe >= 0) lines.splice(pe, 1);
-      did.push(`barcode ${e.barcode}`);
-    } else if (p) {
-      addBarcode(lines, p, e.barcode);
-      did.push(`barcode ${e.barcode}${all.length > 1 ? ` for the ${p.size} pack` : ''}`);
-    }
-  }
+  const bc = e.barcode && barcodeInto(lines, e.barcode, e.size || packOf(b));
+  if (bc) did.push(bc);
   const out = lines.join('\n');
   return { text: crlf ? out.replace(/\n/g, '\r\n') : out, index: blocks.includes(b) ? blocks.indexOf(b) : blocks.length, change: did.length ? `${e.id} at ${e.shop}: ${did.join(', ')} on ${e.seen} (link ${how})` : `${e.id} at ${e.shop}: link ${how}` };
 }

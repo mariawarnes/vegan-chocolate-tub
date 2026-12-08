@@ -13,11 +13,15 @@ name: Bittermints           # without the brand or weight: the site shows "Bendi
 brand: Bendick's
 vegan: certified            # certified (labelled) | accidentally (by ingredients) | check (not verified)
 contains_alcohol: "no"      # "no" | "some" | "yes"
-sizes:
-  - 200g carton (11 pieces)
-pieces_per_pack: 11         # individually wrapped pieces in one pack (blank if unknown)
+packs:                      # each size it comes in; the main one first
+  - size: 200g carton
+    pieces: 11              # individually wrapped pieces in this pack (blank if unknown)
+    barcodes: ["5014491000017"]   # the number under the barcode; more than one is fine
+  - size: 400g carton
 flavours:
   - flavour: Mint           # from content/flavours.yml
+    also: [Dark chocolate]  # other flavours the same pieces have (optional)
+    texture: [Soft filled]  # Solid, Soft filled, Chewy filled, Liquid filled, Crunchy
     detail:                 # the product's own name for it, if different
     qty: 11                 # how many of this flavour per pack (blank if unknown)
                             # if blank and the pieces left over split evenly between
@@ -26,6 +30,7 @@ shops:
   - shop: Tesco
     url: https://www.tesco.com/groceries/en-GB/products/255579074
     auto_check: true        # check this link for stock automatically
+    size: 200g              # which pack this link sells (only needed with several)
 last_seen: 2025-12          # optional sighting: 2025-12-03, 2025-12 or just 2025
 seen_where: Tesco Extra
 notes: Registered with The Vegan Society.
@@ -43,23 +48,25 @@ flavours:
     qty: 5
 ```
 
-If one flavour in a mixed box isn't vegan, say why in `not_vegan`. The card shows a red
+If one flavour in a mixed box isn't vegan, say why in `not_vegan`; it needs no
+`flavour`, just its `detail`, since it doesn't count as a flavour on the site. The card shows a red
 "⚠ 1 flavour not vegan" label, the popup opens with a warning and highlights that row,
 and the box builder warns too (and can leave such boxes out):
 
 ```yaml
-  - flavour: Liqueur
-    detail: Irish Cream
+  - detail: Irish Cream
     not_vegan: Contains milk
 ```
 
 ### Allergens
 
 Allergens come from [Open Food Facts](https://world.openfoodfacts.org), a free,
-crowdsourced database of food products, looked up by the barcode on the pack:
+crowdsourced database of food products, looked up by each pack's barcodes (above).
+The stock checker also reads the barcode a shop's page gives, and a price report
+sends the one on the page it was read from: either is added to that link's pack
+when it's new.
 
 ```yaml
-barcode: "5014491000017"           # the number under the barcode; several: "5055037001150, 5055037003758"
 allergens: [Soya]                  # optional: what the pack says it contains
 may_contain: [Tree nuts]           # optional: what the pack says it may contain
 ```
@@ -142,13 +149,17 @@ Two GitHub Actions workflows share the work:
   runs on a computer at home, through a *self-hosted runner* labelled `stock-check`.
   Most supermarkets block GitHub's own servers but not a home connection. It gets no
   secrets, and its only permission is saving results to the `availability-data` branch.
-  It runs every 3 hours but only checks links that are due, so if the computer is
-  off or asleep on Monday morning, the next run while it is on does that week's check.
-  A queued job waits up to a day and then lapses. The computer is kept awake while
-  a check runs, but it isn't woken up for one.
+  It runs once a day, but a quick job on GitHub's servers first looks whether any
+  link is due ([`scripts/stock-due.mjs`](scripts/stock-due.mjs)); on most days none
+  is, and the computer at home isn't used. If the computer is off or asleep on
+  Monday morning, the next day's run does that week's check. A queued job waits up
+  to a day and then lapses. The computer is kept awake while a check runs, but it
+  isn't woken up for one. The checker also reads each page's barcode.
 - **Publish site** ([`.github/workflows/site.yml`](.github/workflows/site.yml)) runs on
   GitHub's servers every 3 hours to collect `#VeganSelectionBox` posts, after every
-  stock check, and on every push to `main`.
+  real stock check, and on every push to `main`. It adds any new barcode the checker
+  read to the pack its link sells, and commits that
+  ([`scripts/adopt-barcodes.mjs`](scripts/adopt-barcodes.mjs)).
 
 Asda, Tesco, Boots and Holland & Barrett block automated visits from anywhere, so
 those links rely on sightings (below).
@@ -163,8 +174,8 @@ Shop links are only checked when they're **due**, on a fixed calendar:
 All links share the same slots, so each stock check is a single run. A link checked
 in late September is picked up on the season's first Monday. If a shop blocks the
 checker, it's tried again at the next slot and the last good result is kept. If a
-shop asks the checker to slow down, its remaining links are tried again 3 hours
-later, up to 3 times, and then wait for the next slot too.
+shop asks the checker to slow down, its remaining links are tried again the next
+day, up to 3 times, and then wait for the next slot too.
 
 GitHub switches off scheduled workflows in a public repository after 60 quiet
 days, so *Publish site* re-enables both workflows on each scheduled run. To check
