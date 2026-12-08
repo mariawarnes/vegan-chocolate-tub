@@ -6,7 +6,9 @@ sizes:
   - 200g box (24 pieces)
 pieces_per_pack: 24
 flavours:
-  - flavour: Rose & violet
+  - flavour: Rose
+    qty:
+  - flavour: Violet
     qty:
 shops:
   - shop: Lakeland

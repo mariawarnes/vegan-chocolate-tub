@@ -7,8 +7,7 @@ sizes:
   - 90g box
 pieces_per_pack:
 flavours:
-  - flavour: Rose & violet
-    detail: Violet
+  - flavour: Violet
     qty:
 shops:
   - shop: Aldi
