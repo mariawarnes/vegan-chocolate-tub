@@ -160,7 +160,7 @@ content:
                 - "Nougat"
                 - "Brownie"
                 - "Violet"
-                - "Fruit & Nut"
+                - "Fruit"
           - name: also
             label: Also tastes of
             description: Optional. Other flavours the same pieces have, e.g. Liqueur for a cherry liqueur (Cherry above). The piece counts under each.
@@ -192,7 +192,7 @@ content:
                 - "Nougat"
                 - "Brownie"
                 - "Violet"
-                - "Fruit & Nut"
+                - "Fruit"
           - { name: detail, label: "Detail (the product's own name, e.g. Caramel Haze)", type: string }
           - { name: qty, label: Quantity per pack, type: number }
           - { name: not_vegan, label: "Not vegan? Say why, e.g. Contains milk (leave blank if this flavour is vegan)", type: string }
