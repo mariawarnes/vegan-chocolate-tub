@@ -6,7 +6,7 @@ sizes:
   - 65g net bag
 pieces_per_pack: 10
 flavours:
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Chocolate flavour
     qty: 10
 shops:

@@ -5,29 +5,29 @@ contains_alcohol: no
 sizes:
   - 248g
 flavours:
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Choccy Scoffy
     not_vegan: Contains milk
   - flavour: Caramel
     detail: Caramel Haze
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Scrumple Nutty
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Berry Bubbly
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Flutter Scotch
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Popcorn Carousel
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Cookie Moon
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Dark chocolate
     detail: Cocoa Nib Nights
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Orange Angelical
     not_vegan: Contains milk
 shops:

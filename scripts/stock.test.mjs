@@ -113,7 +113,7 @@ test('normalises loosely-written chocolate files', () => {
   );
   assert.equal(c.contains_alcohol, 'no');
   assert.deepEqual(c.sizes, ['100g']);
-  assert.deepEqual(c.flavours, [{ flavour: 'Mint', detail: '', qty: null, not_vegan: '' }, { flavour: 'Orange', detail: '', qty: 3, not_vegan: '' }]);
+  assert.deepEqual(c.flavours, [{ flavour: 'Mint', also: [], detail: '', qty: null, not_vegan: '' }, { flavour: 'Orange', also: [], detail: '', qty: 3, not_vegan: '' }]);
   assert.equal(c.shops[0].url, '');
   assert.equal(c.pieces_per_pack, null);
   assert.equal(normaliseChocolate({ pieces_per_pack: '14' }, 'y').pieces_per_pack, 14);
@@ -223,10 +223,13 @@ test('every chocolate flavour is from the shared flavour list, and the editor of
   const { readFile } = await import('node:fs/promises');
   const yaml = (await import('js-yaml')).default;
   const names = (await loadFlavours()).map((f) => f.name);
-  for (const c of await loadChocolates()) for (const f of c.flavours) assert.ok(names.includes(f.flavour), `${c.id}: "${f.flavour}" is not in content/flavours.yml`);
+  for (const c of await loadChocolates()) for (const f of c.flavours) for (const k of [f.flavour, ...f.also]) assert.ok(names.includes(k), `${c.id}: "${k}" is not in content/flavours.yml`);
   const cms = yaml.load(await readFile(new URL('../.pages.yml', import.meta.url), 'utf8'));
-  const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields.find((f) => f.name === 'flavour');
-  assert.deepEqual(field.options.values, names);
+  const row = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields;
+  assert.deepEqual(row.find((f) => f.name === 'flavour').options.values, names);
+  // "Also tastes of" offers the same list, several at once.
+  assert.deepEqual(row.find((f) => f.name === 'also').options.values, names);
+  assert.equal(row.find((f) => f.name === 'also').options.multiple, true);
 });
 
 // ---------------------------------------------------------------------------

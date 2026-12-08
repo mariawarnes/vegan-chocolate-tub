@@ -82,8 +82,11 @@ export function normaliseChocolate(raw, id) {
       .map((f) => {
         const qty = Number(f.qty);
         // flavour is one of content/flavours.yml; detail is the product's own name for it;
+        // also lists other flavours the same pieces have (Cherry, also Liqueur);
         // not_vegan, when filled in, says why this one flavour isn't vegan (e.g. Contains milk).
-        return { flavour: text(f.flavour), detail: text(f.detail), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null, not_vegan: text(f.not_vegan) };
+        const flavour = text(f.flavour);
+        const also = [...new Set(list(f.also).map(text).filter((x) => x && x !== flavour))];
+        return { flavour, also, detail: text(f.detail), qty: Number.isFinite(qty) && text(f.qty) !== '' ? qty : null, not_vegan: text(f.not_vegan) };
       })
       .filter((f) => f.flavour),
     shops: list(raw.shops)

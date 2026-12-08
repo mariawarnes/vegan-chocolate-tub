@@ -10,9 +10,11 @@ flavours:
     detail: Elderflower
     qty: 2
   - flavour: Cherry
+    also: [Liqueur]
     detail: Cherry brandy
     qty: 2
   - flavour: Orange
+    also: [Liqueur]
     detail: Orange brandy
     qty: 2
   - flavour: Liqueur
@@ -22,6 +24,7 @@ flavours:
     detail: Crème de cassis de Dijon
     qty: 2
   - flavour: Coffee
+    also: [Liqueur]
     detail: Coffee liqueur
     qty: 2
 shops:

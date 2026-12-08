@@ -13,7 +13,7 @@ flavours:
   - flavour: Orange
     detail: Orange crunch
     qty: 3
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Creamy choc
     qty: 3
 shops:

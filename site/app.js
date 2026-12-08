@@ -379,7 +379,9 @@
   let FLAVOUR_ICON = {};
   let FLAVOUR_ORDER = [];
   const flavourIcon = (name) => FLAVOUR_ICON[name] || '';
-  const flavourText = (f) => (f.detail ? `${f.flavour} (${f.detail})` : f.flavour);
+  // A row's flavours: its flavour, and any others the same pieces have.
+  const rowTags = (f) => [f.flavour, ...(f.also || [])];
+  const flavourText = (f) => (f.detail ? `${rowTags(f).join(' + ')} (${f.detail})` : rowTags(f).join(' + '));
   const byFlavourOrder = (a, b) => {
     const i = FLAVOUR_ORDER.indexOf(a), j = FLAVOUR_ORDER.indexOf(b);
     return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || a.localeCompare(b);
@@ -396,11 +398,13 @@
     if (c._stack) return c._stack;
     const m = new Map();
     for (const f of c.flavours) {
-      if (!m.has(f.flavour)) m.set(f.flavour, { name: f.flavour, qty: 0, known: true, details: [] });
-      const g = m.get(f.flavour);
-      if (f.qty == null) g.known = false;
-      else g.qty += f.qty;
-      if (f.detail) g.details.push(f.detail);
+      for (const k of rowTags(f)) {
+        if (!m.has(k)) m.set(k, { name: k, qty: 0, known: true, details: [] });
+        const g = m.get(k);
+        if (f.qty == null) g.known = false;
+        else g.qty += f.qty;
+        if (f.detail) g.details.push(f.detail);
+      }
     }
     for (const g of m.values()) if (!g.known) g.qty = null;
     return (c._stack = new Map([...m.entries()].sort((a, b) => byFlavourOrder(a[0], b[0]))));
@@ -409,7 +413,7 @@
   // A flavour only in pieces that aren't vegan (not_vegan filled in) doesn't count.
   function veganStack(c) {
     if (c._vstack) return c._vstack;
-    const vegan = new Set(c.flavours.filter((f) => !f.not_vegan).map((f) => f.flavour));
+    const vegan = new Set(c.flavours.filter((f) => !f.not_vegan).flatMap(rowTags));
     return (c._vstack = new Map([...flavourStack(c)].filter(([k]) => vegan.has(k))));
   }
   const flavourBadge = (name, extra = '') => {
@@ -432,7 +436,7 @@
     const fields = {
       name: [c.name],
       brand: [c.brand],
-      flavour: c.flavours.flatMap((f) => [f.flavour, f.detail]),
+      flavour: c.flavours.flatMap((f) => [...rowTags(f), f.detail]),
       size: [...c.sizes, ...c.shops.map((s) => s.size), c.pieces_per_pack ? `${c.pieces_per_pack} pieces` : ''],
       shop: c.shops.flatMap((s) => [s.shop, initials(s.shop || ''), data.shops[s.shop]?.domain || '', host(s.url)]),
       status: [STATUS[ev.status].label, STATUS[ev.status].short],
@@ -884,7 +888,7 @@
           <h3 class="section-label">Flavours</h3>
           ${c.flavours.length
             ? `<table class="data mini"><thead><tr><th scope="col">Flavour</th><th scope="col">Detail</th><th scope="col" class="num">Per pack</th></tr></thead><tbody>${c.flavours
-                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${flavourIcon(f.flavour) ? `<span aria-hidden="true">${flavourIcon(f.flavour)}</span> ` : ''}${esc(f.flavour)}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
+                .map((f) => `<tr class="${f.not_vegan ? 'nv-row' : ''}"><td>${rowTags(f).map((k) => `${flavourIcon(k) ? `<span aria-hidden="true">${flavourIcon(k)}</span> ` : ''}${esc(k)}`).join(' <span class="muted">+</span> ')}</td><td>${esc(f.detail) || '<span class="muted">—</span>'}${f.not_vegan ? ` <span class="nv-text">${WARN}Not vegan: ${esc(f.not_vegan.toLowerCase())}</span>` : ''}</td><td class="num">${f.qty == null ? '—' : f.qty_even ? `<span title="Worked out: the pack's pieces shared evenly between its flavours"><span aria-hidden="true">≈</span><span class="sr-only">about </span>${f.qty}</span>` : f.qty}</td></tr>`)
                 .join('')}</tbody></table>`
             : '<p class="muted">Not recorded.</p>'}
         </section>
@@ -1050,7 +1054,7 @@
     const out = new Map();
     for (const g of stack.values()) {
       let n = null;
-      if (stack.size === 1) n = x.pieces ?? null;
+      if (stack.size === 1 || x.c.flavours.length === 1) n = x.pieces ?? null;
       else if (g.qty != null && x.pieces != null && x.pieces === base) n = g.qty;
       out.set(g.name, n);
     }

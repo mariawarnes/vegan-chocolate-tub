@@ -7,15 +7,15 @@ sizes:
   - 2 x 180g
 pieces_per_pack: 12
 flavours:
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Milk
     qty: 2
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Almond
     qty: 2
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Butterscotch
     qty: 2
     not_vegan: Contains milk
@@ -25,7 +25,7 @@ flavours:
   - flavour: Nut
     detail: Smooth Dark Hazelnut & Currant
     qty: 2
-  - flavour: Chocolate
+  - flavour: Dark chocolate
     detail: Intense Dark
     qty: 2
 shops:

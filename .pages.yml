@@ -135,7 +135,40 @@ content:
             type: select
             options:
               values:
-                - "Chocolate"
+                - "Milk chocolate"
+                - "Dark chocolate"
+                - "White chocolate"
+                - "Vanilla"
+                - "Mint"
+                - "Orange"
+                - "Lemon"
+                - "Pineapple"
+                - "Strawberry"
+                - "Raspberry"
+                - "Cherry"
+                - "Caramel"
+                - "Coffee"
+                - "Nut"
+                - "Peanut"
+                - "Coconut"
+                - "Marzipan"
+                - "Ginger"
+                - "Rose & violet"
+                - "Cookie"
+                - "Liqueur"
+                - "Nougat"
+                - "Brownie"
+                - "Violet"
+                - "Fruit & Nut"
+          - name: also
+            label: Also tastes of
+            description: Optional. Other flavours the same pieces have, e.g. Liqueur for a cherry liqueur (Cherry above). The piece counts under each.
+            type: select
+            options:
+              multiple: true
+              values:
+                - "Milk chocolate"
+                - "Dark chocolate"
                 - "White chocolate"
                 - "Vanilla"
                 - "Mint"

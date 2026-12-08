@@ -7,12 +7,14 @@ sizes:
 pieces_per_pack: 8
 flavours:
   - flavour: Liqueur
+    also: [Orange]
     detail: Cointreau
     qty: 1
   - flavour: Liqueur
     detail: Camus cognac
     qty: 1
   - flavour: Liqueur
+    also: [Coffee]
     detail: Kahlúa
     qty: 1
   - flavour: Liqueur
@@ -25,6 +27,7 @@ flavours:
     detail: Metusalem rum
     qty: 1
   - flavour: Liqueur
+    also: [Coconut]
     detail: Malibu
     qty: 1
   - flavour: Liqueur

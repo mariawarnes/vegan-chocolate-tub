@@ -6,7 +6,7 @@ sizes:
   - 65g (15 coins)
 pieces_per_pack: 15
 flavours:
-  - flavour: Chocolate
+  - flavour: Dark chocolate
     detail: 70% dark chocolate
     qty: 15
 shops:

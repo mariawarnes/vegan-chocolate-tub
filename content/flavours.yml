@@ -1,6 +1,8 @@
 flavours:
-  - name: Chocolate
+  - name: Milk chocolate
     icon: 🍫
+  - name: Dark chocolate
+    icon: 🖤
   - name: White chocolate
     icon: 🤍
   - name: Vanilla

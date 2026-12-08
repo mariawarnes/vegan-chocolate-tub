@@ -49,7 +49,8 @@ for (const f of report.new_flavours) {
   changes.push(`New flavour: ${f.name}${f.icon ? ` ${f.icon}` : ''}`);
 }
 // A product's flavours use the list's spelling.
-for (const c of report.new_chocolates) for (const f of c.flavours) f.flavour = flavourName.get(squash(f.flavour)) || f.flavour;
+const spell = (k) => flavourName.get(squash(k)) || k;
+for (const c of report.new_chocolates) for (const f of c.flavours) { f.flavour = spell(f.flavour); if (f.also) f.also = f.also.map(spell); }
 
 // New products.
 const existing = await loadChocolates();
@@ -59,7 +60,7 @@ for (const c of report.new_chocolates) {
   const file = path.join(CONTENT_DIR, `${c.id}.yml`);
   const same = existing.find((x) => x.id === c.id || squash(fullName(x)) === squash(fullName(c)));
   if (same || existsSync(file)) throw new Error(`There's already a chocolate called ${same ? fullName(same) : c.id}: report it as that one`);
-  for (const f of c.flavours) if (!flavours.includes(f.flavour)) throw new Error(`"${f.flavour}" isn't in the flavour list (content/flavours.yml)`);
+  for (const f of c.flavours) for (const k of [f.flavour, ...(f.also || [])]) if (!flavours.includes(k)) throw new Error(`"${k}" isn't in the flavour list (content/flavours.yml)`);
   const mine = report.entries.filter((e) => e.id === c.id);
   if (!mine.length) throw new Error(`The new product ${c.name} has no shop in the report`);
   // Seen where it was listed and not out of stock; an out-of-stock report isn't a sighting.
@@ -74,7 +75,7 @@ for (const c of report.new_chocolates) {
     c.size ? `sizes:\n  - ${q(c.size)}` : 'sizes: []',
     `pieces_per_pack:${c.pieces ? ` ${c.pieces}` : ''}`,
     c.flavours.length
-      ? `flavours:\n${c.flavours.map((f) => `  - flavour: ${q(f.flavour)}\n${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}${f.not_vegan ? `\n    not_vegan: ${q(f.not_vegan)}` : ''}`).join('\n')}`
+      ? `flavours:\n${c.flavours.map((f) => `  - flavour: ${q(f.flavour)}\n${f.also?.length ? `    also: [${f.also.map(q).join(', ')}]\n` : ''}${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}${f.not_vegan ? `\n    not_vegan: ${q(f.not_vegan)}` : ''}`).join('\n')}`
       : 'flavours: []',
     'shops: []',
     `last_seen:${seen ? ` ${seen}` : ''}`,

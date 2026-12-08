@@ -20,6 +20,7 @@ flavours:
     qty: 3
     not_vegan: Contains milk
   - flavour: Liqueur
+    also: [Orange]
     detail: Cointreau
     qty: 3
 shops:

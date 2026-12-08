@@ -336,3 +336,15 @@ test("a flavour only in pieces that aren't vegan isn't added as a new flavour", 
   const ok = parseReportAll(report([{ flavour: 'Toffee', not_vegan: 'Contains milk' }, { flavour: 'Toffee', detail: 'Vegan toffee' }]), TODAY);
   assert.deepEqual(ok.new_chocolates[0].flavours.map((f) => f.not_vegan || ''), ['Contains milk', '']);
 });
+
+test('a flavour row can also taste of others', async () => {
+  const c = checkNewChocolate({ name: 'Cherry Bites', brand: '', vegan: 'check', contains_alcohol: 'yes', flavours: [{ flavour: 'Cherry', also: ['Liqueur', 'cherry', ''] }, { flavour: 'Milk chocolate' }] });
+  assert.deepEqual(c.flavours.map((f) => f.also || []), [['Liqueur'], []]);
+  const { normaliseChocolate } = await import('./lib.mjs');
+  assert.deepEqual(normaliseChocolate({ flavours: [{ flavour: 'Cherry', also: 'Liqueur' }, { flavour: 'Mint', also: ['Mint', 'Dark chocolate'] }] }, 'x').flavours.map((f) => f.also), [['Liqueur'], ['Dark chocolate']]);
+  // A new flavour goes into both of the editor's flavour pickers.
+  const pages = readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8');
+  const row = yaml.load(addFlavourToEditor(pages, { name: 'Banana' })).content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'flavours').fields;
+  assert.equal(row.find((f) => f.name === 'flavour').options.values.at(-1), 'Banana');
+  assert.equal(row.find((f) => f.name === 'also').options.values.at(-1), 'Banana');
+});

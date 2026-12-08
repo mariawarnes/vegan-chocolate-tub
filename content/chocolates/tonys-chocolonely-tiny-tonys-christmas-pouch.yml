@@ -6,29 +6,29 @@ sizes:
   - 126g
 pieces_per_pack: 14
 flavours:
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Milk chocolate with almond honey
     qty: 2
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Milk chocolate with hazelnut
     qty: 2
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Milk chocolate with caramel pieces and sea salt
     qty: 2
     not_vegan: Contains milk
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: Milk chocolate with pretzel pieces and toffee
     qty: 2
     not_vegan: Contains milk
   - flavour: Nut
     detail: Dark chocolate with almond and sea salt
     qty: 2
-  - flavour: Chocolate
+  - flavour: Dark chocolate
     detail: Dark chocolate
     qty: 2
-  - flavour: Chocolate
+  - flavour: Milk chocolate
     detail: White chocolate with freeze-dried rasberry and popping candy
     qty: 2
     not_vegan: Contains milk

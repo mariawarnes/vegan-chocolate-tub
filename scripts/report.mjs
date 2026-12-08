@@ -159,6 +159,9 @@ export function checkNewChocolate(c) {
     const flavour = str(f?.flavour, 40, 'A flavour');
     if (!flavour) continue;
     const row = { flavour, detail: str(f?.detail, 80, 'A flavour detail'), qty: count(f?.qty, `The quantity of ${flavour}`) };
+    const also = (Array.isArray(f?.also) ? f.also : [f?.also]).map((x) => str(x, 40, 'A flavour')).filter((x) => x && squash(x) !== squash(flavour));
+    if (also.length > 3) throw new Error(`${flavour}: 3 other flavours at most`);
+    if (also.length) row.also = [...new Set(also)];
     const nv = str(f?.not_vegan, 60, "Why a flavour isn't vegan");
     if (nv) row.not_vegan = nv;
     out.flavours.push(row);
@@ -193,7 +196,7 @@ export function parseReportAll(body, opts) {
   // A flavour only the non-vegan pieces have isn't worth adding to the list: the
   // site's flavour filter leaves those pieces out, so nothing would turn up for it.
   for (const f of out.new_flavours) {
-    const uses = out.new_chocolates.flatMap((c) => c.flavours).filter((x) => squash(x.flavour) === squash(f.name));
+    const uses = out.new_chocolates.flatMap((c) => c.flavours).filter((x) => [x.flavour, ...(x.also || [])].some((k) => squash(k) === squash(f.name)));
     if (uses.length && uses.every((x) => x.not_vegan)) {
       throw new Error(`${f.name} is only in pieces that aren't vegan, so it isn't added as a new flavour: choose the nearest one from the list and type its name in “Its own name”`);
     }
@@ -233,7 +236,8 @@ function addEditorOption(text, label, value) {
 export const addShopToEditor = (text, shop) => addEditorOption(text, 'Shop', shop.name);
 
 /** Add a flavour to the editor's flavour options in .pages.yml. */
-export const addFlavourToEditor = (text, flavour) => addEditorOption(text, 'Flavour', flavour.name);
+// Both flavour pickers: a row's flavour, and the others it also tastes of.
+export const addFlavourToEditor = (text, flavour) => addEditorOption(addEditorOption(text, 'Flavour', flavour.name), 'Also tastes of', flavour.name);
 
 /** Add a flavour to flavours.yml's text, after the last one. */
 export function addFlavourToList(text, flavour) {

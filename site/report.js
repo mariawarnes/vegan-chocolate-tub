@@ -241,6 +241,7 @@ function flavourRow(flavours, i) {
   return `<div class="nc-flavour">
       <div class="report-row">
         <label class="report-field"><span>Flavour ${i}</span><select class="fl-name"><option value="">Choose…</option><option value="${NEW}">➕ New flavour…</option>${flavours.map((f) => `<option>${esc(f.name)}</option>`).join('')}</select></label>
+        <label class="report-field"><span>Also tastes of (optional)</span><select class="fl-also"><option value="">—</option>${flavours.map((f) => `<option>${esc(f.name)}</option>`).join('')}</select></label>
         <label class="report-field"><span>Its own name (optional)</span><input class="fl-detail" placeholder="e.g. Caramel Haze"></label>
         <label class="report-field"><span>How many</span><input class="fl-qty" inputmode="numeric"></label>
       </div>
@@ -331,12 +332,12 @@ function wireNewProduct(chocs, flavours) {
 function readNewProduct(chocs, flavours) {
   if (val('#choc') !== NEW) return { product: null, newFlavours: [] };
   const rows = [...main.querySelectorAll('.nc-flavour')].map((r) => ({
-    ...rowFlavour(r, flavours), detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value, not_vegan: r.querySelector('.fl-nv').value,
+    ...rowFlavour(r, flavours), detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value, not_vegan: r.querySelector('.fl-nv').value, also: r.querySelector('.fl-also').value,
   }));
   const c = checkNewChocolate({
     name: val('#nc-name'), brand: val('#nc-brand'), size: val('#nc-size'), pieces: val('#nc-pieces'),
     vegan: val('#nc-vegan'), contains_alcohol: val('#nc-alcohol'), barcode: val('#nc-barcode'), notes: val('#nc-notes'),
-    flavours: rows.map(({ flavour, detail, qty, not_vegan }) => ({ flavour, detail, qty, not_vegan })),
+    flavours: rows.map(({ flavour, detail, qty, not_vegan, also }) => ({ flavour, detail, qty, not_vegan, also: also ? [also] : [] })),
   });
   const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(fullName(c)));
   if (same) throw new Error(`The site already has ${same.name}: choose it in the list instead.`);
@@ -500,7 +501,7 @@ const VEGAN_SAYS = { certified: 'labelled vegan', accidentally: 'vegan ingredien
 const ALCOHOL_SAYS = { no: 'no alcohol', some: 'alcohol in some flavours', yes: 'contains alcohol' };
 const describeProduct = (n) => [
   n.brand, n.size, n.pieces && `${n.pieces} pieces`, VEGAN_SAYS[n.vegan], ALCOHOL_SAYS[n.contains_alcohol], n.barcode && `barcode ${n.barcode}`,
-  n.flavours.length && `flavours: ${n.flavours.map((f) => `${f.flavour}${f.detail ? ` (${f.detail})` : ''}${f.qty ? ` ×${f.qty}` : ''}`).join(', ')}`,
+  n.flavours.length && `flavours: ${n.flavours.map((f) => `${[f.flavour, ...(f.also || [])].join(' + ')}${f.detail ? ` (${f.detail})` : ''}${f.qty ? ` ×${f.qty}` : ''}`).join(', ')}`,
 ].filter(Boolean).join(', ');
 
 function wireSave(chocs, flavours, entries, newShops, from) {

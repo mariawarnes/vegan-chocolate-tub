@@ -7,6 +7,7 @@ sizes:
 pieces_per_pack: 20
 flavours:
   - flavour: Cherry
+    also: [Liqueur]
     qty:
 shops:
   - shop: M&S
