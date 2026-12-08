@@ -198,12 +198,15 @@ button.card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px;
 }
 /* Glyphs sit on the darker "ink" shade so the white ✓ / ✕ is readable (4.5:1);
    the warning glyph stays yellow with a black mark. */
+/* One badge per pack the shop sells, side by side along the bottom corner. */
+.shop-icon .glyphs { position: absolute; right: -6px; bottom: -6px; display: flex; }
+.shop-icon .glyphs .glyph + .glyph { margin-left: -3px; }
 .shop-icon .glyph {
-  position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px; border-radius: 50%;
+  width: 16px; height: 16px; border-radius: 50%;
   display: grid; place-items: center; font-size: .62rem; font-weight: 900; line-height: 1;
   background: var(--tone-ink); color: #fff; border: 2px solid var(--cream);
 }
-.shop-icon.tone-warn .glyph { background: var(--tone); color: #0b0b0b; }
+.shop-icon .glyph.tone-warn { background: var(--tone); color: #0b0b0b; }
 .shop-icon.small { width: 24px; height: 24px; border-radius: 7px; }
 .shop-icon.small img { width: 16px; height: 16px; }
 .shop-icon.small .mono { border-radius: 7px; font-size: .56rem; }

@@ -363,17 +363,25 @@
     for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return SHOP_COLOURS[h % SHOP_COLOURS.length];
   }
+  // kind: one link's check result, or a list of { kind, size } when the shop
+  // sells several packs: one icon for the shop, with a badge for each pack.
   function shopIcon(name, kind, size = '') {
     const info = data.shops[name] || {};
-    const st = kind ? LINK[kind] : null;
+    const each = (Array.isArray(kind) ? kind : kind ? [{ kind }] : []).map((x) => ({ ...x, st: LINK[x.kind] }));
+    const tones = each.map((x) => x.st.tone);
+    // The ring says whether the shop has it at all: any pack in stock is good.
+    const tone = !tones.length ? '' : ['good', 'warn', 'bad', 'none'].find((t) => tones.includes(t) && (t !== 'bad' || tones.every((u) => u === 'bad' || u === 'none')));
     const face = info.icon
       ? `<img src="${esc(info.icon)}" alt="" loading="lazy">`
       : `<span class="mono" style="--shop:${shopColour(name)}">${esc(initials(name))}</span>`;
-    const title = st ? `${name}: ${st.label}` : name;
+    const title = !each.length ? name
+      : each.length === 1 ? `${name}: ${each[0].st.label}`
+      : `${name}: ${each.map((x, i) => `${x.size || `pack ${i + 1}`} ${x.st.label.toLowerCase()}`).join(', ')}`;
     // With a check result the icon is the only place that says it, so it's an image
     // with a name. Without one it always sits next to the shop's name: decoration.
-    const a11y = st ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"';
-    return `<span class="shop-icon ${size} ${st ? `tone-${st.tone}` : ''}" title="${esc(title)}" ${a11y}>${face}${st ? `<span class="glyph" aria-hidden="true">${st.glyph}</span>` : ''}</span>`;
+    const a11y = each.length ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"';
+    const glyphs = each.map((x) => `<span class="glyph tone-${x.st.tone}">${x.st.glyph}</span>`).join('');
+    return `<span class="shop-icon ${size} ${tone ? `tone-${tone}` : ''}" title="${esc(title)}" ${a11y}>${face}${glyphs ? `<span class="glyphs" aria-hidden="true">${glyphs}</span>` : ''}</span>`;
   }
 
   // Flavours come from the shared list in content/flavours.yml, so the same
@@ -674,7 +682,16 @@
     return `<span class="status tone-${s.tone}"><span class="dot" aria-hidden="true"></span><span><span class="status-label">${esc(s.label)}</span>${ev.detail ? `<small>${esc(ev.detail)}</small>` : ''}</span></span>`;
   }
 
-  const shopStrip = (c) => c._ev.links.map((l) => shopIcon(l.s.shop || 'Shop', l.st.kind)).join('');
+  // One icon per shop; a shop with several packs gets a badge for each.
+  const shopStrip = (c) => {
+    const by = new Map();
+    for (const l of c._ev.links) {
+      const shop = l.s.shop || 'Shop';
+      if (!by.has(shop)) by.set(shop, []);
+      by.get(shop).push({ kind: l.st.kind, size: l.s.size });
+    }
+    return [...by].map(([shop, xs]) => shopIcon(shop, xs.length > 1 ? xs : xs[0].kind)).join('');
+  };
 
   // Cards stay minimal: brand and name, stock, price, flavour icons and shop icons.
   // Everything else is in the popup.
