@@ -158,7 +158,10 @@ export function checkNewChocolate(c) {
   for (const f of fl) {
     const flavour = str(f?.flavour, 40, 'A flavour');
     if (!flavour) continue;
-    out.flavours.push({ flavour, detail: str(f?.detail, 80, 'A flavour detail'), qty: count(f?.qty, `The quantity of ${flavour}`) });
+    const row = { flavour, detail: str(f?.detail, 80, 'A flavour detail'), qty: count(f?.qty, `The quantity of ${flavour}`) };
+    const nv = str(f?.not_vegan, 60, "Why a flavour isn't vegan");
+    if (nv) row.not_vegan = nv;
+    out.flavours.push(row);
   }
   out.id = slugify(fullName(out)); // brand and name, as the existing files are
   if (out.id.length < 3) throw new Error(`Can't make a file name from "${out.name}"`);
@@ -181,12 +184,21 @@ export function parseReportAll(body, opts) {
   const chocs = Array.isArray(d.new_chocolates) ? d.new_chocolates : [];
   const flavours = Array.isArray(d.new_flavours) ? d.new_flavours : [];
   if (shops.length > 5 || chocs.length > 3 || flavours.length > 5) throw new Error('5 new shops, 3 new products and 5 new flavours at most in one report');
-  return {
+  const out = {
     entries: d.entries.map((e) => checkEntry(e, opts)),
     new_shops: shops.map(checkNewShop),
     new_chocolates: chocs.map(checkNewChocolate),
     new_flavours: flavours.map(checkNewFlavour),
   };
+  // A flavour only the non-vegan pieces have isn't worth adding to the list: the
+  // site's flavour filter leaves those pieces out, so nothing would turn up for it.
+  for (const f of out.new_flavours) {
+    const uses = out.new_chocolates.flatMap((c) => c.flavours).filter((x) => squash(x.flavour) === squash(f.name));
+    if (uses.length && uses.every((x) => x.not_vegan)) {
+      throw new Error(`${f.name} is only in pieces that aren't vegan, so it isn't added as a new flavour: choose the nearest one from the list and type its name in “Its own name”`);
+    }
+  }
+  return out;
 }
 
 /** Just the entries (kept for the price-only reports). */

@@ -405,6 +405,13 @@
     for (const g of m.values()) if (!g.known) g.qty = null;
     return (c._stack = new Map([...m.entries()].sort((a, b) => byFlavourOrder(a[0], b[0]))));
   }
+  // The flavours with vegan pieces: what the flavour filter, the box and swaps go by.
+  // A flavour only in pieces that aren't vegan (not_vegan filled in) doesn't count.
+  function veganStack(c) {
+    if (c._vstack) return c._vstack;
+    const vegan = new Set(c.flavours.filter((f) => !f.not_vegan).map((f) => f.flavour));
+    return (c._vstack = new Map([...flavourStack(c)].filter(([k]) => vegan.has(k))));
+  }
   const flavourBadge = (name, extra = '') => {
     const icon = flavourIcon(name);
     return icon ? `<span class="ficon" title="${esc(name + extra)}" role="img" aria-label="${esc(name + extra)}">${icon}</span>` : `<span class="ftext" title="${esc(name + extra)}">${esc(name)}</span>`;
@@ -548,7 +555,7 @@
   const FACETS = [
     { key: 'status', label: 'Stock', values: (c) => [c._ev.status], name: (v) => STATUS[v].short, order: Object.keys(STATUS) },
     { key: 'shop', label: 'Shop', values: (c) => unique(c.shops.map((s) => s.shop).filter(Boolean)), icon: true },
-    { key: 'flavour', label: 'Flavour', values: (c) => [...flavourStack(c).keys()], sortBy: byFlavourOrder, icon: 'flavour' },
+    { key: 'flavour', label: 'Flavour', values: (c) => [...veganStack(c).keys()], sortBy: byFlavourOrder, icon: 'flavour' },
     { key: 'brand', label: 'Brand', values: (c) => (c.brand ? [c.brand] : []) },
     { key: 'vegan', label: 'Vegan', values: (c) => [c.vegan, ...(nonVegan(c).length ? ['mixed'] : [])], name: (v) => VEGAN[v].short, order: Object.keys(VEGAN) },
     {
@@ -1028,10 +1035,10 @@
   // Build your own box: pick shops, a budget and flavours
   // ---------------------------------------------------------------------------
   // The box works on the shared flavours, so pieces of the same flavour add up.
-  const flavourTags = (c) => flavourStack(c);
+  const flavourTags = (c) => veganStack(c);
   function flavourOptions() {
     const count = new Map();
-    for (const c of data.chocolates) for (const g of flavourStack(c).keys()) count.set(g, (count.get(g) || 0) + 1);
+    for (const c of data.chocolates) for (const g of veganStack(c).keys()) count.set(g, (count.get(g) || 0) + 1);
     return [...count.keys()].sort(byFlavourOrder).map((k) => ({ key: k, label: k, products: count.get(k) }));
   }
   // Pieces of each flavour in the pack this pick buys (null when unknown). The
@@ -1054,23 +1061,26 @@
   // variety, fewestShops, onlyFlavours: the "Fill the box for" options on the last step.
   const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, free: [], traces: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
-  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, source: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
-  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, source: null, hidePrices: false })); } catch { /* no storage */ } };
+  try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, source: null, post: null, postMode: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
+  const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, source: null, post: null, postMode: null, hidePrices: false })); } catch { /* no storage */ } };
   let lastPlan = null;
   let lastTotals = null;
   const boxShops = () => unique(data.chocolates.flatMap((c) => c.shops.map((s) => s.shop)).filter(Boolean)).sort();
 
   // Each product's cheapest pack at the chosen shops, skipping links that are out of stock.
+  // Exactly a post's box: only stock swaps it, not your allergy, alcohol or vegan choices.
+  const boxFilters = () => (box.fixed && box.postMode === 'exact' ? { noAlcohol: false, veganOnly: false, allVegan: false, free: [], traces: false } : box);
   function boxCandidates() {
+    const f = boxFilters();
     const shops = new Set(box.shops || boxShops());
     const priced = [];
     const unpriced = [];
     for (const c of data.chocolates) {
       if (c.discontinued || c.online_only) continue;
-      if (box.noAlcohol && c.contains_alcohol !== 'no') continue;
-      if (box.veganOnly && c.vegan !== 'certified') continue;
-      if (box.allVegan && nonVegan(c).length) continue;
-      if (box.free.length && !box.free.every((k) => freeFrom(c, k, box.traces))) continue;
+      if (f.noAlcohol && c.contains_alcohol !== 'no') continue;
+      if (f.veganOnly && c.vegan !== 'certified') continue;
+      if (f.allVegan && nonVegan(c).length) continue;
+      if (f.free.length && !f.free.every((k) => freeFrom(c, k, f.traces))) continue;
       const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !l.s.unwrapped && !['out_of_stock', 'gone'].includes(l.st.kind));
       if (!links.length) continue;
       // Every priced link, cheapest first: "Fewest shops" may use a dearer one
@@ -1097,11 +1107,12 @@
     if (!c) return 'no longer on the site';
     if (c.discontinued) return 'discontinued';
     if (c.online_only) return 'online only, not in high street shops';
-    if (box.noAlcohol && c.contains_alcohol !== 'no') return 'it has alcohol, which you left out';
-    if (box.veganOnly && c.vegan !== 'certified') return "it isn't labelled vegan";
-    if (box.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
-    const has = box.free.filter((k) => !freeFrom(c, k, box.traces));
-    if (has.length) return `it has ${box.traces ? 'or may have ' : ''}${allergenText(has).toLowerCase()}`;
+    const f = boxFilters();
+    if (f.noAlcohol && c.contains_alcohol !== 'no') return 'it has alcohol, which you left out';
+    if (f.veganOnly && c.vegan !== 'certified') return "it isn't labelled vegan";
+    if (f.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
+    const has = f.free.filter((k) => !freeFrom(c, k, f.traces));
+    if (has.length) return `it has ${f.traces ? 'or may have ' : ''}${allergenText(has).toLowerCase()}`;
     const shops = new Set(box.shops || boxShops());
     const links = c._ev.links.filter((l) => shops.has(l.s.shop));
     if (!links.length) return box.shops ? "it isn't sold at your shops" : 'no shop link yet';
@@ -1118,7 +1129,7 @@
   const KINDS = ['truffle', 'cream', 'coin', 'praline', 'liqueur', 'gianduiott', 'thin', 'crisp', 'bar', 'bauble', 'caramel'];
   const kindsOf = (c) => new Set(KINDS.filter((w) => c.name.toLowerCase().includes(w)));
   function nearestMatch(c, pool) {
-    const mine = new Set(flavourStack(c).keys());
+    const mine = new Set(veganStack(c).keys());
     const myKinds = kindsOf(c);
     const myWords = [c.name, ...c.flavours.map((f) => f.detail)].join(' ').toLowerCase();
     const pieces = piecesOf(c);
@@ -1219,9 +1230,28 @@
     // A box being filled: its picks, the flavours and shops in it, and what's left to spend.
     // It starts with the products you set a quantity for.
     const add = (b, x, count) => { b.picks.push({ ...x, count }); x.tags.forEach((_, k) => b.covered.add(k)); b.used.add(x.s.shop); b.left -= x.price * count; };
+    const kept = [];
+    const swaps = [];
+    const missing = [];
+    for (const [id, n] of Object.entries(qty)) {
+      const x = priced.find((p) => p.c.id === id);
+      if (x) kept.push({ x, n });
+    }
+    for (const [id, n] of Object.entries(qty)) {
+      if (kept.some((k) => k.x.c.id === id)) continue;
+      const c = data.chocolates.find((y) => y.id === id);
+      const why = whyNotInBox(c);
+      const taken = new Set([...Object.keys(qty), ...kept.map((k) => k.x.c.id)]);
+      const alt = c && nearestMatch(c, pool.filter((p) => !taken.has(p.c.id)));
+      if (alt) {
+        const swap = { from: c, to: alt.c, why };
+        swaps.push(swap);
+        kept.push({ x: alt, n, fixedId: id });
+      } else missing.push({ name: c?.name || 'A chocolate no longer on the site', why });
+    }
     const start = () => {
       const b = { picks: [], covered: new Set(), used: new Set(), left: box.budget };
-      for (const x of pool) if (qty[x.c.id]) add(b, x, qty[x.c.id]);
+      for (const k of kept) { add(b, k.x, k.n); if (k.fixedId) b.picks[b.picks.length - 1].fixedId = k.fixedId; }
       return b;
     };
     const adds = (b, x) => [...x.tags.keys()].filter((k) => wanted.has(k) && !b.covered.has(k)).length;
@@ -1236,7 +1266,7 @@
     // pieces or grams per pound first when they're level), so the box doesn't pile
     // up on one. Any you set a quantity for are left alone.
     const topUp = (b, m) => {
-      const more = b.picks.filter((x) => !qty[x.c.id]);
+      const more = b.picks.filter((x) => !qty[x.fixedId || x.c.id]);
       for (;;) {
         const fit = more.filter((x) => x.price <= b.left + 1e-9);
         if (!fit.length) return b;
@@ -1333,7 +1363,7 @@
     const pushedOut = Object.keys(qty).length && !bare
       ? planBox({}, true).picks.filter((x) => !picks.some((p) => p.c === x.c)).map((x) => x.c.name)
       : [];
-    return (lastPlan = { picks, left, extras, pushedOut, missing: [], pricedCount: priced.length });
+    return (lastPlan = { picks, left, extras, pushedOut, missing, swaps, pricedCount: priced.length });
   }
 
   // ---------------------------------------------------------------------------
@@ -1597,10 +1627,14 @@
     const missingNote = plan.missing.length ? `<p class="box-note">Not available right now, with nothing close enough to swap in, so left out: ${plan.missing.map((m) => `${esc(m.name)} (${esc(m.why)})`).join(', ')}.</p>` : '';
     const swapNote = plan.swaps?.length ? `<div class="box-swaps" role="note"><b>${plan.swaps.length === 1 ? "One chocolate isn't" : `${plan.swaps.length} chocolates aren't`} available right now, so ${plan.swaps.length === 1 ? "it's" : "they're"} swapped for the nearest match:</b>
         <ul>${plan.swaps.map((s) => `<li><s>${esc(s.from.name)}</s> <span class="muted">(${esc(s.why)})</span> <span aria-hidden="true">→</span><span class="sr-only">swapped for</span> <b>${esc(s.to.name)}</b></li>`).join('')}</ul></div>` : '';
-    const fromPost = box.source ? `<p class="box-saved-note">The box from the ${esc(box.source.network)} post${box.source.author ? ` by ${esc(box.source.author)}` : ''}, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : '';
+    const postName = box.post ? `the ${esc(box.post.network)} post${box.post.author ? ` by ${esc(box.post.author)}` : ''}` : '';
+    const fromPost = !box.post ? '' : plan.fixed
+      ? `<p class="box-saved-note">Exactly the box from ${postName}: one of each, at today's prices from any shop. Only stock swaps anything. <button type="button" class="linkish" data-box-post="refine">Make it fit my shops and budget</button></p>`
+      : `<p class="box-saved-note">Built from ${postName}: its chocolates go in first, then your budget fills the rest. <button type="button" class="linkish" data-box-post="exact">Use exactly the post's box</button></p>`;
+    const exactPost = plan.fixed && box.postMode === 'exact';
     if (!picks.length && plan.fixed) {
       return `<h3>None of this box is available right now</h3>
-        <p>None of its chocolates, or anything close to them, has a price at these shops, or they're out of stock there. Start again to build a new one.</p>${missingNote}`;
+        <p>None of its chocolates, or anything close to them, has a price at these shops, or they're out of stock there. Start again to build a new one.</p>${missingNote}${box.post ? `<p><button type="button" class="btn ghost" data-box-post="refine">Make it fit my shops and budget</button></p>` : ''}`;
     }
     if (!picks.length) {
       return `<h3>Nothing fits yet</h3>
@@ -1613,7 +1647,7 @@
     return `${box.hidePrices ? `<p class="box-saved-note">A box shared with you, with prices hidden. <button type="button" class="linkish" data-box-show-prices="1">Show prices</button></p>` : fromPost || (plan.fixed ? `<p class="box-saved-note">A saved box: the same chocolates, with today's prices and stock. Change a quantity or an option below, or start again to build your own.</p>` : '')}
       ${swapNote}
       ${missingNote}
-      ${boxModePanel()}
+      ${exactPost ? '' : boxModePanel()}
       <div class="tiles box-tiles">
         ${tile('Total', money(total), plan.left < -1e-9 ? `${money(-plan.left)} over £${box.budget}` : `${money(plan.left)} left of £${box.budget}`, 'pv')}
         ${tile('Pieces', pieces || '—', [plural(packs, 'pack'), unknownPieces ? `${unknownPieces} with an unknown count` : ''].filter(Boolean).join(' · '))}
@@ -1916,11 +1950,36 @@
       </section>`;
   }
 
+  function postChoice() {
+    const p = box.post;
+    const names = p.chocolates.map((id) => data.chocolates.find((c) => c.id === id)?.name).filter(Boolean);
+    return `<h3>The box from the ${esc(p.network)} post${p.author ? ` by ${esc(p.author)}` : ''}</h3>
+      <p class="muted">${plural(names.length, 'chocolate')}: ${names.map(esc).join(', ')}.</p>
+      <div class="box-fork">
+        <button type="button" class="box-fork-card" data-box-post="exact"><b>Exactly this box</b>
+          <span>One of each, at today's prices from any shop. Only something out of stock or no longer sold is swapped for the nearest match.</span></button>
+        <button type="button" class="box-fork-card" data-box-post="refine"><b>Make it fit me</b>
+          <span>Go through your shops, budget and flavours. Its chocolates go in first, swapped for the nearest match where your shops don't sell them, and the rest of your budget fills the box.</span></button>
+      </div>`;
+  }
+
   let shownStep = null;
   function renderBox() {
     const key = focusKey(document.activeElement);
-    const moved = shownStep !== box.step;
-    shownStep = box.step;
+    const choosing = !!box.post && !box.postMode;
+    const moved = shownStep !== (choosing ? 'post' : box.step);
+    shownStep = choosing ? 'post' : box.step;
+    if (choosing) {
+      $('#box-content').innerHTML = `
+      <div class="detail-foil" style="--foil:var(--gold)"></div>
+      <div class="detail-body">
+        <header><h2 id="box-title">Build your own box</h2></header>
+        <div class="box-step">${postChoice().replace('<h3>', '<h3 tabindex="-1">')}</div>
+        <footer class="box-nav"><span></span><button type="button" class="btn ghost" data-box-restart="1">Build my own box instead</button></footer>
+      </div>`;
+      if ($('#box').open && moved) $('#box .box-step h3')?.focus();
+      return;
+    }
     $('#box-content').innerHTML = `
       <div class="detail-foil" style="--foil:var(--gold)"></div>
       <div class="detail-body">
@@ -1929,7 +1988,7 @@
         <div class="box-step${box.step === 3 && box.hidePrices ? ' prices-hidden' : ''}">${boxStep().replace('<h3>', '<h3 tabindex="-1">')}</div>
         <footer class="box-nav">
           ${box.step ? '<button type="button" class="btn ghost" data-box-go="-1">Back</button>' : '<span></span>'}
-          ${box.step < 3 ? `<span class="muted small">${boxSummary()}</span><button type="button" class="btn" data-box-go="1" ${boxStepValid() ? '' : 'disabled'}>${box.step === 2 ? 'Build my box' : 'Next'}</button>` : '<button type="button" class="btn" data-box-step="0">Start again</button>'}
+          ${box.step < 3 ? `<span class="muted small">${boxSummary()}</span><button type="button" class="btn" data-box-go="1" ${boxStepValid() ? '' : 'disabled'}>${box.step === 2 ? 'Build my box' : 'Next'}</button>` : '<button type="button" class="btn" data-box-restart="1">Start again</button>'}
         </footer>
       </div>`;
     // A new step moves focus to its heading so it is read out; otherwise focus
@@ -1970,28 +2029,52 @@
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
     box.free = (box.free || []).filter((k) => ALLERGEN_KEYS().includes(k));
-    const open = () => { box.step = 0; box.qty = {}; box.fixed = null; box.source = null; box.hidePrices = false; renderBox(); if (!dlg.open) dlg.showModal(); };
-    // A post's chocolates as a box, one of each, at any shop. Your allergy and
-    // alcohol choices still apply, so anything they rule out is swapped too. The
-    // budget goes up to fit the box if it has to.
+    const restart = () => { Object.assign(box, { step: 0, qty: {}, fixed: null, source: null, post: null, postMode: null, hidePrices: false }); };
+    const open = () => { restart(); renderBox(); if (!dlg.open) dlg.showModal(); };
+    // A post's box: first you choose between exactly that box, or one made to fit
+    // your shops, budget and flavours (going through each step again).
     buildFromPost = (p) => {
       if (!p?.chocolates?.length) return;
-      Object.assign(box, { fixed: Object.fromEntries(p.chocolates.map((id) => [id, 1])), source: { network: p.network, author: p.author }, shops: null, step: 3, qty: {}, hidePrices: false });
-      const total = planBox().picks.reduce((n, x) => n + x.price * x.count, 0);
-      if (total > box.budget) box.budget = Math.ceil(total / 5) * 5;
+      restart();
+      box.post = { chocolates: [...p.chocolates], network: p.network, author: p.author };
       shownStep = null;
       if (!dlg.open) dlg.showModal();
       renderBox();
       dlg.scrollTop = 0;
     };
+    // Exactly: one of each, at any shop; the budget goes up to fit it if it has to.
+    // Fit me: its chocolates kept as quantities of one, starting at your shops.
+    const choosePost = (mode, counts) => {
+      const one = counts || Object.fromEntries(box.post.chocolates.map((id) => [id, 1]));
+      box.postMode = mode;
+      box.hidePrices = false;
+      if (mode === 'exact') {
+        Object.assign(box, { fixed: one, qty: {}, step: 3, savedShops: box.shops, shops: null });
+        const total = planBox().picks.reduce((n, x) => n + x.price * x.count, 0);
+        if (total > box.budget) box.budget = Math.ceil(total / 5) * 5;
+      } else {
+        Object.assign(box, { qty: one, fixed: null, step: 0, shops: box.savedShops !== undefined ? box.savedShops : box.shops });
+        delete box.savedShops;
+      }
+    };
     // A box link (shared, saved or bookmarked) opens straight on that box.
     const openLink = (hash) => {
       const saved = readBoxHash(hash);
       if (!saved) return open();
-      Object.assign(box, saved, { step: 3, qty: {}, source: null });
+      Object.assign(box, saved, { step: 3, qty: {}, source: null, post: null, postMode: null });
       shownStep = null;
       if (!dlg.open) dlg.showModal();
       renderBox();
+    };
+    // A saved, shared or post box becomes your own, keeping every quantity.
+    const leaveFixed = () => {
+      if (box.post) {
+        const step = box.step;
+        choosePost('refine', { ...box.fixed });
+        box.step = step;
+        return;
+      }
+      Object.assign(box, { qty: { ...box.fixed }, fixed: null, source: null, hidePrices: false });
     };
     dlg.addEventListener('close', () => { if (isBoxHash()) history.replaceState(null, '', location.pathname + location.search); });
     addEventListener('hashchange', () => { if (isBoxHash()) openLink(location.hash); });
@@ -2016,7 +2099,7 @@
         const pick = lastPlan?.picks.find((x) => x.c.id === id);
         const n = Math.max(1, (pick?.count || 1) + (d.boxInc ? 1 : -1));
         if (box.fixed) box.fixed[pick?.fixedId || id] = n;
-        else box.qty[id] = n; // kept even at 1, so the box doesn't top it up again
+        else box.qty[pick?.fixedId || id] = n; // kept even at 1, so the box doesn't top it up again
       }
       else if (d.boxFlavour) {
         const set = new Set(box.flavours);
@@ -2027,19 +2110,16 @@
         set.has(d.boxFree) ? set.delete(d.boxFree) : set.add(d.boxFree);
         box.free = ALLERGEN_KEYS().filter((k) => set.has(k));
       } else if (d.boxGo) box.step = Math.max(0, Math.min(3, box.step + Number(d.boxGo)));
-      else if (d.boxStep) { box.step = Number(d.boxStep); if (box.step === 0) box.qty = {}; }
+      else if (d.boxStep) box.step = Number(d.boxStep);
+      else if (d.boxRestart) restart();
+      else if (d.boxPost && box.post) choosePost(d.boxPost, d.boxPost === 'exact' ? null : box.fixed && { ...box.fixed });
       else if (d.open) return openDetail(d.open);
       else if (d.boxShare) return shareBox(d.boxShare);
       else if (d.boxShowPrices) box.hidePrices = false;
       else if (d.boxForget) storeSaved(savedBoxes().filter((_, i) => i !== Number(d.boxForget)));
       else return;
       // Leaving a saved box's result goes back to building: its quantities carry over.
-      if (box.fixed && box.step < 3) {
-        box.qty = box.step === 0 ? {} : Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
-        box.fixed = null;
-        box.source = null;
-        box.hidePrices = false;
-      }
+      if (box.fixed && box.step < 3) leaveFixed();
       saveBox();
       renderBox();
       $('.box-step', dlg)?.scrollIntoView?.({ block: 'nearest' });
@@ -2064,12 +2144,7 @@
         else if (id === 'box-fewest') box.fewestShops = e.target.checked;
         else box.onlyFlavours = e.target.checked;
         // A saved or shared box becomes your own again, keeping its quantities.
-        if (box.fixed) {
-          box.qty = Object.fromEntries(Object.entries(box.fixed).filter(([, n]) => n > 1));
-          box.fixed = null;
-          box.source = null;
-          box.hidePrices = false;
-        }
+        if (box.fixed) leaveFixed();
       } else if (id === 'box-share-prices') {
         sharePrices = e.target.checked;
         try { localStorage.setItem('share-prices', sharePrices ? '1' : '0'); } catch { /* no storage */ }

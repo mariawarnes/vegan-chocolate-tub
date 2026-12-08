@@ -6,11 +6,11 @@ picked_posts:
       chocolates, Vegolino, Monty Bojangles vegan truffles, Elizabeth Shaw
       mints, mini NOMO bars and chocolate cherry liqueurs.
     chocolates:
-      - whitakers-peppermint-creams
-      - vegolino
-      - monty-bojangles-vegan
-      - elizabeth-shaw-dark-mint-crisp
-      - nomo-mini-bars-140g
+      - content/chocolates/whitakers-peppermint-creams.yml
+      - content/chocolates/vegolino.yml
+      - content/chocolates/monty-bojangles-vegan.yml
+      - content/chocolates/elizabeth-shaw-dark-mint-crisp.yml
+      - content/chocolates/nomo-mini-bars-140g.yml
     image: /images/posts/reddit-veganuk-lvdfnd4.jpg
     image_alt: >-
       Two open tins filled with foil-wrapped vegan chocolates, including Monty
@@ -22,11 +22,11 @@ picked_posts:
       Monty Bojangles Cocoberry Blush and Cocoa Nib truffles, Lindor oat milk
       and dark, and Elizabeth Shaw Mint Crisp.
     chocolates:
-      - monty-bojangles-cocoberry-blush
-      - monty-bojangles-cocoa-nib-nights
-      - lindt-lindor-oat-milk
-      - lindt-lindor-oat-milk-dark
-      - elizabeth-shaw-dark-mint-crisp
+      - content/chocolates/monty-bojangles-cocoberry-blush.yml
+      - content/chocolates/monty-bojangles-cocoa-nib-nights.yml
+      - content/chocolates/lindt-lindor-oat-milk.yml
+      - content/chocolates/lindt-lindor-oat-milk-dark.yml
+      - content/chocolates/elizabeth-shaw-dark-mint-crisp.yml
     image: /images/posts/tiktok-rachelsdiary87-7316808455640075553.jpg
     image_alt: >-
       An open tin of Lindor and Monty Bojangles chocolates, captioned "vegan
@@ -41,12 +41,12 @@ picked_posts:
       Raspberry Ruffles, B&M's North Pole baubles and figures, Whitakers
       strawberry creams and Aldi's Wintertraum Classic Marzipan Bites.
     chocolates:
-      - morrisons-dark-chocolate-mint-cremes
-      - raspberry-ruffles
-      - north-pole-chocolate-treats-baubles
-      - north-pole-chocolate-treats-figures
-      - whitakers-strawberry-creams
-      - wintertraum-classic-marzipan-bites
+      - content/chocolates/morrisons-dark-chocolate-mint-cremes.yml
+      - content/chocolates/raspberry-ruffles.yml
+      - content/chocolates/north-pole-chocolate-treats-baubles.yml
+      - content/chocolates/north-pole-chocolate-treats-figures.yml
+      - content/chocolates/whitakers-strawberry-creams.yml
+      - content/chocolates/wintertraum-classic-marzipan-bites.yml
     image: /images/posts/facebook-sweet-peas-1270137121814953.jpg
     image_alt: A hand taking a chocolate from a tin of foil-wrapped chocolates.
     box: true
@@ -58,11 +58,11 @@ picked_posts:
       Gianduiotto and NOMO caramels (both since discontinued), with Whitakers
       strawberry, orange and rose creams.
     chocolates:
-      - morrisons-gianduiotto
-      - nomo-caramels
-      - whitakers-strawberry-creams
-      - whitakers-orange-creams
-      - whitakers-rose-creams
+      - content/chocolates/morrisons-gianduiotto.yml
+      - content/chocolates/nomo-caramels.yml
+      - content/chocolates/whitakers-strawberry-creams.yml
+      - content/chocolates/whitakers-orange-creams.yml
+      - content/chocolates/whitakers-rose-creams.yml
     image: /images/posts/facebook-vegan-food-uk-2884074188506511.jpg
     image_alt: >-
       A round tin full of brightly foil-wrapped chocolates, with the Quality
@@ -71,13 +71,21 @@ picked_posts:
   - url: https://www.instagram.com/p/CV_O8B9Me_D
     author: "@thestrongersnowboarder"
     date: 2021-11-07
+    says: >-
+      A homemade vegan tub of foil-wrapped chocolates: Morrisons Gianduiotto,
+      Raspberry Ruffles, Sainsbury's Free From chocolate coins (milk-style and
+      white), Favorina marzipan (dark chocolate and rum) and Asda's Bruce the
+      Brussels Sprout truffles.
     chocolates:
-      - morrisons-gianduiotto
-      - raspberry-ruffles
-      - free-from-white-choc-coins
-      - free-from-choc-choc-coins
-      - favorina-lubecker-marzipan-dark-chocolate
-      - favorina-lubecker-marzipan-rum
-      - asda-free-from-bruce-the-brussels-sprout-truffles
+      - content/chocolates/morrisons-gianduiotto.yml
+      - content/chocolates/raspberry-ruffles.yml
+      - content/chocolates/sainsburys-free-from-white-choc-coins.yml
+      - content/chocolates/sainsburys-free-from-choc-coins.yml
+      - content/chocolates/favorina-lubecker-marzipan-dark-chocolate.yml
+      - content/chocolates/favorina-lubecker-marzipan-rum.yml
+      - content/chocolates/asda-free-from-bruce-the-brussels-sprout-truffles.yml
     image: /images/SaveClip.App_662713870_18455167885128880_6156824137141077051_n.jpg
+    image_alt: >-
+      A round tin full of foil-wrapped chocolates: gold and silver coins, purple
+      Favorina bars, red Raspberry Ruffles and green Brussels sprout truffles.
     box: true

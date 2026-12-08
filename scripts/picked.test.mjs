@@ -17,6 +17,8 @@ test('tidies a picked post', () => {
   assert.equal(p.says, 'Mint crisp');
   assert.deepEqual(p.chocolates, ['mint']);
   assert.deepEqual(p.unknown, ['nope']);
+  // The editor's chocolate picker stores the file's path.
+  assert.deepEqual(pickedPost({ url: 'https://x.com/a/status/1', chocolates: ['content/chocolates/mint.yml', ' mint '] }, ['mint']).chocolates, ['mint', 'mint']);
   assert.equal(pickedPost({ url: 'not a link' }, []), null);
   assert.equal(pickedPost({ url: 'https://www.facebook.com/reel/1/', box: true }, []).box, true);
   assert.equal(p.box, false);

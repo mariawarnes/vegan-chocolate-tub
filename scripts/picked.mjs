@@ -51,7 +51,9 @@ export function pickedPost(raw, chocolateIds) {
   if (!/^https?:\/\//.test(url)) return null;
   const ids = new Set(chocolateIds);
   const listed = (Array.isArray(raw.chocolates) ? raw.chocolates : String(raw.chocolates || '').split(','))
-    .map((s) => String(s || '').trim()).filter(Boolean);
+    // The editor's picker stores the file's path (content/chocolates/vegolino.yml);
+    // typed by hand it's the file name (vegolino). Either gives the chocolate's id.
+    .map((s) => String(s || '').trim().replace(/^.*\//, '').replace(/\.ya?ml$/i, '')).filter(Boolean);
   return {
     url,
     network: networkOf(url),

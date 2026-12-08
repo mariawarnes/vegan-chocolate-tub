@@ -248,6 +248,8 @@ function flavourRow(flavours, i) {
         <label class="report-field"><span>New flavour</span><input class="fl-new-name" placeholder="e.g. Banana"></label>
         <label class="report-field"><span>Its icon (one emoji, optional)</span><input class="fl-new-icon" placeholder="e.g. 🍌"></label>
       </div>
+      <label class="report-field"><span>Not vegan? Say why (leave blank if it is)</span><input class="fl-nv" placeholder="e.g. Contains milk"></label>
+      <p class="small muted fl-nv-note" hidden>Pieces that aren't vegan don't count in the site's flavour filter, so choose the nearest flavour from the list rather than a new one, and type its name in “Its own name”.</p>
     </div>`;
 }
 
@@ -255,6 +257,7 @@ function flavourRow(flavours, i) {
 function rowFlavour(r, flavours) {
   const v = r.querySelector('.fl-name').value;
   if (v !== NEW) return { flavour: v, fresh: null };
+  if (r.querySelector('.fl-nv').value.trim()) throw new Error("A flavour that isn't vegan can't be a new flavour: choose the nearest one from the list, and type its name in “Its own name”.");
   if (!r.querySelector('.fl-new-name').value.trim()) throw new Error("Type the new flavour's name, or choose one from the list.");
   const f = checkNewFlavour({ name: r.querySelector('.fl-new-name').value, icon: r.querySelector('.fl-new-icon').value });
   const known = flavours.find((x) => squash(x.name) === squash(f.name));
@@ -298,6 +301,16 @@ function wireNewProduct(chocs, flavours) {
     list.insertAdjacentHTML('beforeend', flavourRow(flavours, list.children.length + 1));
     list.lastElementChild.querySelector('select').focus();
   });
+  // A flavour that isn't vegan picks from the list: no new flavour for it.
+  main.querySelector('#nc-flavours').addEventListener('input', (ev) => {
+    if (!ev.target.matches('.fl-nv')) return;
+    const row = ev.target.closest('.nc-flavour');
+    const nv = !!ev.target.value.trim();
+    const sel = row.querySelector('.fl-name');
+    sel.querySelector(`option[value="${NEW}"]`).disabled = nv;
+    if (nv && sel.value === NEW) { sel.value = ''; row.querySelector('.fl-new').hidden = true; }
+    row.querySelector('.fl-nv-note').hidden = !nv;
+  });
   main.querySelector('#nc-flavours').addEventListener('change', (ev) => {
     if (!ev.target.matches('.fl-name')) return;
     const fresh = ev.target.closest('.nc-flavour').querySelector('.fl-new');
@@ -318,12 +331,12 @@ function wireNewProduct(chocs, flavours) {
 function readNewProduct(chocs, flavours) {
   if (val('#choc') !== NEW) return { product: null, newFlavours: [] };
   const rows = [...main.querySelectorAll('.nc-flavour')].map((r) => ({
-    ...rowFlavour(r, flavours), detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value,
+    ...rowFlavour(r, flavours), detail: r.querySelector('.fl-detail').value, qty: r.querySelector('.fl-qty').value, not_vegan: r.querySelector('.fl-nv').value,
   }));
   const c = checkNewChocolate({
     name: val('#nc-name'), brand: val('#nc-brand'), size: val('#nc-size'), pieces: val('#nc-pieces'),
     vegan: val('#nc-vegan'), contains_alcohol: val('#nc-alcohol'), barcode: val('#nc-barcode'), notes: val('#nc-notes'),
-    flavours: rows.map(({ flavour, detail, qty }) => ({ flavour, detail, qty })),
+    flavours: rows.map(({ flavour, detail, qty, not_vegan }) => ({ flavour, detail, qty, not_vegan })),
   });
   const same = chocs.find((x) => x.id === c.id || squash(x.name) === squash(fullName(c)));
   if (same) throw new Error(`The site already has ${same.name}: choose it in the list instead.`);

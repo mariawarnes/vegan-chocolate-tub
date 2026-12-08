@@ -58,9 +58,13 @@ content:
           - { name: says, label: What it shows, in your own words, type: text }
           - name: chocolates
             label: Chocolates it mentions
-            description: The chocolate's file name, without .yml (e.g. vegolino).
-            type: string
-            list: true
+            description: Pick each chocolate the post shows; type to search by name or brand.
+            type: reference
+            options:
+              collection: chocolates
+              multiple: true
+              label: "{brand} {name}"
+              search: name,brand
           - name: image
             label: Picture
             description: A picture from the post (its photo, or a screenshot), shown on the card. It's saved on this site, so showing it doesn't contact the network.
@@ -153,6 +157,8 @@ content:
                 - "Liqueur"
                 - "Nougat"
                 - "Brownie"
+                - "Violet"
+                - "Fruit & Nut"
           - { name: detail, label: "Detail (the product's own name, e.g. Caramel Haze)", type: string }
           - { name: qty, label: Quantity per pack, type: number }
           - { name: not_vegan, label: "Not vegan? Say why, e.g. Contains milk (leave blank if this flavour is vegan)", type: string }
@@ -186,7 +192,6 @@ content:
                 - "Grape Tree"
                 - "B&M"
                 - "One Beyond"
-                - "Selfridges"
                 - "Co-op"
                 - "Wilko"
                 - "Home Bargains"

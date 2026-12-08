@@ -74,7 +74,7 @@ for (const c of report.new_chocolates) {
     c.size ? `sizes:\n  - ${q(c.size)}` : 'sizes: []',
     `pieces_per_pack:${c.pieces ? ` ${c.pieces}` : ''}`,
     c.flavours.length
-      ? `flavours:\n${c.flavours.map((f) => `  - flavour: ${q(f.flavour)}\n${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}`).join('\n')}`
+      ? `flavours:\n${c.flavours.map((f) => `  - flavour: ${q(f.flavour)}\n${f.detail ? `    detail: ${q(f.detail)}\n` : ''}    qty:${f.qty ? ` ${f.qty}` : ''}${f.not_vegan ? `\n    not_vegan: ${q(f.not_vegan)}` : ''}`).join('\n')}`
       : 'flavours: []',
     'shops: []',
     `last_seen:${seen ? ` ${seen}` : ''}`,

@@ -207,14 +207,14 @@ test('reads new shops and products from a report, and refuses too many', () => {
 test('adds a shop to the shop list and to the editor, which still match', () => {
   const shops = readFileSync(new URL('../content/shops.yml', import.meta.url), 'utf8');
   const pages = readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8');
-  const shop = { name: 'Home Bargains', website: 'https://www.homebargains.co.uk' };
+  const shop = { name: 'Example Sweet Shop', website: 'https://example.com' }; // not a real shop, so never already listed
   const list = yaml.load(addShopToList(shops, shop)).shops;
   assert.deepEqual(list.at(-1), shop);
   const cms = yaml.load(addShopToEditor(pages, shop));
   const field = cms.content.find((x) => x.name === 'chocolates').fields.find((f) => f.name === 'shops').fields.find((f) => f.name === 'shop');
   assert.deepEqual(field.options.values, list.map((s) => s.name));
   // Nothing else in the editor changed.
-  assert.equal(addShopToEditor(pages, shop).replace(/ {16}- "Home Bargains"\r?\n/, ''), pages);
+  assert.equal(addShopToEditor(pages, shop).replace(/ {16}- "Example Sweet Shop"\r?\n/, ''), pages);
   assert.equal(yaml.load(addShopToList(shops, { name: 'Trolley Shop', website: '' })).shops.at(-1).website, null);
 });
 
@@ -323,4 +323,16 @@ test('a new product is named without its brand, and its file from both', () => {
   assert.equal(c.name, 'Banana Creams');
   assert.equal(c.id, 'whitakers-banana-creams');
   assert.equal(checkNewChocolate({ name: 'Banana Creams', brand: '', vegan: 'check', contains_alcohol: 'no' }).id, 'banana-creams');
+});
+
+test("a flavour only in pieces that aren't vegan isn't added as a new flavour", () => {
+  const report = (rows) => '```json\n' + JSON.stringify({
+    v: 1,
+    entries: [{ id: 'a-box', shop: 'Tesco', price: '1', seen: '2026-12-04' }],
+    new_chocolates: [{ name: 'A Box', brand: '', vegan: 'check', contains_alcohol: 'no', flavours: rows }],
+    new_flavours: [{ name: 'Toffee' }],
+  }) + '\n```';
+  assert.throws(() => parseReportAll(report([{ flavour: 'Toffee', not_vegan: 'Contains milk' }]), TODAY), /only in pieces that aren't vegan/);
+  const ok = parseReportAll(report([{ flavour: 'Toffee', not_vegan: 'Contains milk' }, { flavour: 'Toffee', detail: 'Vegan toffee' }]), TODAY);
+  assert.deepEqual(ok.new_chocolates[0].flavours.map((f) => f.not_vegan || ''), ['Contains milk', '']);
 });
