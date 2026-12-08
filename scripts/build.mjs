@@ -96,6 +96,8 @@ async function build() {
   const flavourNames = new Set(flavours.map((f) => f.name));
   for (const c of chocolates) {
     for (const f of c.flavours) for (const k of [f.flavour, ...f.also].filter(Boolean)) if (!flavourNames.has(k)) console.warn(`${c.id}: flavour "${k}" isn't in content/flavours.yml.`);
+    // A product named as dark chocolate should have the Dark chocolate flavour.
+    if (/dark choc/i.test(fullName(c)) && !c.flavours.some((f) => [f.flavour, ...f.also].includes('Dark chocolate'))) console.warn(`${c.id}: its name says dark chocolate, but it doesn't have the Dark chocolate flavour (add it under Also tastes of).`);
     for (const s of c.shops) {
       const r = (s.url && s.auto_check && links[s.url]) || null;
       const prices = mergePrice(r, s);

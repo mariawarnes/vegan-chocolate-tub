@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack: 8
 flavours:
   - flavour: Marzipan
+    also: [Dark chocolate]
     qty:
 shops:
   - shop: Lakeland

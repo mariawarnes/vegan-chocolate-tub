@@ -8,6 +8,7 @@ sizes:
 pieces_per_pack: 26
 flavours:
   - flavour: Mint
+    also: [Dark chocolate]
     detail: Mint honeycomb crisp
     qty: 26
 shops:
