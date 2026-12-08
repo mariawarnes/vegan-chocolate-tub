@@ -8,6 +8,7 @@ packs:
   - size: 200g
 flavours:
   - flavour: Coffee
+    also: [Dark chocolate]
     texture: [Soft filled]
 shops:
   - shop: Card Factory

@@ -12,6 +12,7 @@ flavours:
     detail: Classic gianduja
     qty:
   - flavour: Nut
+    also: [Dark chocolate]
     texture: [Solid]
     detail: Dark gianduja
     qty:

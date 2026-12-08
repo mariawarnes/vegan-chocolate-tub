@@ -7,6 +7,7 @@ packs:
   - size: 144g box
 flavours:
   - flavour: Caramel
+    also: [Salt]
     texture: [Soft filled]
     detail: Salted caramel
     qty:

@@ -13,6 +13,8 @@ flavours:
     icon: 🍊
   - name: Lemon
     icon: 🍋
+  - name: Lime
+    icon: 🍋‍🟩
   - name: Pineapple
     icon: 🍍
   - name: Strawberry
@@ -22,6 +24,8 @@ flavours:
     icon: 🍒
   - name: Caramel
     icon: 🍮
+  - name: Salt
+    icon: 🧂
   - name: Coffee
     icon: ☕
   - name: Nut

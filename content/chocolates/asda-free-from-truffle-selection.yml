@@ -15,6 +15,7 @@ flavours:
     texture: [Soft filled]
     detail: Orange
   - flavour: Caramel
+    also: [Salt]
     texture: [Soft filled]
     detail: Salted caramel
   - flavour: Strawberry

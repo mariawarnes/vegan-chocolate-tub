@@ -38,6 +38,7 @@ flavours:
     detail: Malibu
     qty: 1
   - flavour: Liqueur
+    also: [Vanilla]
     texture: [Liquid filled]
     detail: Licor 43
     qty: 1

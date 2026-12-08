@@ -17,6 +17,7 @@ flavours:
     detail: Royal Mint Dark
     qty: 2
   - flavour: Dark chocolate
+    also: [Lime, Salt]
     texture: [Solid]
     detail: Sea Dog Lime & Sea Salt
     qty: 2
@@ -25,6 +26,7 @@ flavours:
     detail: Smooth Operator Milk
     qty: 2
   - flavour: Milk chocolate
+    also: [Caramel]
     texture: [Solid]
     detail: Splotch Butterscotch
     qty: 2

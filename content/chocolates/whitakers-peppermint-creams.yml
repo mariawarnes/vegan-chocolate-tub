@@ -8,6 +8,7 @@ packs:
   - size: 200g
 flavours:
   - flavour: Mint
+    also: [Dark chocolate]
     texture: [Soft filled]
     detail: Peppermint
 shops:

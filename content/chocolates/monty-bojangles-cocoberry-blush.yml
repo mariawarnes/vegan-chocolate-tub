@@ -8,6 +8,7 @@ packs:
     barcodes: ["5060413268492"]
 flavours:
   - flavour: Raspberry
+    also: [Coconut]
     texture: [Soft filled]
     detail: Raspberry with toasted coconut
     qty:

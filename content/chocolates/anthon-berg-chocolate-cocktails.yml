@@ -14,11 +14,12 @@ flavours:
     detail: Espresso 43 with vodka
     qty: 2
   - flavour: Liqueur
-    also: [Orange]
+    also: [Orange, Fruit]
     texture: [Liquid filled]
     detail: Cosmopolitan with vodka (Cointreau)
     qty: 2
   - flavour: Liqueur
+    also: [Mint, Lime]
     texture: [Liquid filled]
     detail: Mojito (Mount Gay rum)
     qty: 2
@@ -28,6 +29,7 @@ flavours:
     detail: Piña colada (Malibu)
     qty: 2
   - flavour: Liqueur
+    also: [Ginger]
     texture: [Liquid filled]
     detail: Vodka mule (Sobieski)
     qty: 2

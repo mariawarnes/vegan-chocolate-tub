@@ -21,10 +21,12 @@ flavours:
     detail: Orange brandy
     qty: 2
   - flavour: Liqueur
+    also: [Nut]
     texture: [Liquid filled]
     detail: Amaretto
     qty: 2
   - flavour: Liqueur
+    also: [Fruit]
     texture: [Liquid filled]
     detail: Crème de cassis de Dijon
     qty: 2

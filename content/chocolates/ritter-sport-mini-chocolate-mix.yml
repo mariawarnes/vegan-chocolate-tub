@@ -26,6 +26,7 @@ flavours:
     qty: 1
     not_vegan: Contains milk
   - flavour: Milk chocolate
+    also: [Nut]
     texture: [Soft filled]
     detail: Praline
     qty: 1

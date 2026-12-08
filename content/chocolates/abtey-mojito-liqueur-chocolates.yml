@@ -8,6 +8,7 @@ packs:
     barcodes: ["3120470121689"]
 flavours:
   - flavour: Liqueur
+    also: [Mint, Lime]
     texture: [Liquid filled]
     detail: Mojito (rum)
 shops:

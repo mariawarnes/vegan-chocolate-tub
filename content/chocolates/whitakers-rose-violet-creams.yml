@@ -7,9 +7,11 @@ packs:
     pieces: 24
 flavours:
   - flavour: Rose
+    also: [Dark chocolate]
     texture: [Soft filled]
     qty:
   - flavour: Violet
+    also: [Dark chocolate]
     texture: [Soft filled]
     qty:
 shops:

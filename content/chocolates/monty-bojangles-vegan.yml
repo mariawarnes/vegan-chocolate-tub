@@ -12,6 +12,7 @@ flavours:
     detail: Cocoa Nib Nights
     qty:
   - flavour: Raspberry
+    also: [Coconut]
     texture: [Soft filled]
     detail: Cocoberry Blush
     qty:

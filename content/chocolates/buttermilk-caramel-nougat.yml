@@ -10,6 +10,7 @@ packs:
     barcodes: ["5036854002957"]
 flavours:
   - flavour: Caramel
+    also: [Nougat]
     texture: [Chewy filled]
     detail: Caramel nougat
     qty: 5

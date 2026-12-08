@@ -11,10 +11,12 @@ flavours:
     detail: Coconut choc
     qty: 2
   - flavour: Caramel
+    also: [Nougat]
     texture: [Chewy filled]
     detail: Caramel nougat
     qty: 2
   - flavour: Peanut
+    also: [Nougat]
     texture: [Chewy filled, Crunchy]
     detail: Peanut nougat
     qty: 2
