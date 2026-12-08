@@ -40,6 +40,10 @@ flavours:
   - name: Liqueur
     icon: 🍸
   - name: Nougat
+    icon: 🍬
   - name: Brownie
+    icon: 🟫
   - name: Violet
+    icon: 🪻
   - name: Fruit & Nut
+    icon: 🍇
