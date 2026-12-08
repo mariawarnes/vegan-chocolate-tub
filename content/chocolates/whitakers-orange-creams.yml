@@ -15,7 +15,7 @@ shops:
     offer_ends: 2026-12-07
     price_seen: 2026-12-07
     stock_seen: 2026-12-07
-    wrapped: true
+    wrapped: false
 online_only: false
 discontinued: true
 notes: >-
