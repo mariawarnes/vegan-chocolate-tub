@@ -423,8 +423,11 @@
   function textures(c) {
     if (c._tex) return c._tex;
     const has = new Set(c.flavours.filter((f) => !f.not_vegan).flatMap((f) => f.texture || []));
-    return (c._tex = ['Solid', 'Soft filled', 'Chewy filled', 'Liquid filled', 'Crunchy'].filter((t) => has.has(t)));
+    return (c._tex = TEXTURES.filter((t) => has.has(t)));
   }
+  const TEXTURES = ['Solid', 'Soft filled', 'Chewy filled', 'Liquid filled', 'Crunchy'];
+  // One letter each for box links.
+  const TEXTURE_CODES = { Solid: 's', 'Soft filled': 'f', 'Chewy filled': 'c', 'Liquid filled': 'l', Crunchy: 'k' };
   // The flavours with vegan pieces: what the flavour filter, the box and swaps go by.
   // A flavour only in pieces that aren't vegan (not_vegan filled in) doesn't count.
   function veganStack(c) {
@@ -1095,7 +1098,7 @@
 
   // qty: how many of a product to buy, set with − / + (anything not set is 1).
   // variety, fewestShops, onlyFlavours: the "Fill the box for" options on the last step.
-  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, free: [], traces: false, qty: {} };
+  const BOX_DEFAULTS = { step: 0, shops: null, budget: 20, flavours: [], noAlcohol: false, veganOnly: false, allVegan: false, loyalty: false, variety: false, byWeight: false, fewestShops: false, onlyFlavours: false, free: [], textures: [], traces: false, qty: {} };
   const box = { ...BOX_DEFAULTS };
   try { Object.assign(box, JSON.parse(localStorage.getItem('box') || '{}'), { step: 0, qty: {}, fixed: null, source: null, post: null, postMode: null, hidePrices: false }); delete box.quantity; delete box.counts; delete box.excluded; } catch { /* no storage */ }
   const saveBox = () => { try { localStorage.setItem('box', JSON.stringify({ ...box, step: 0, qty: {}, fixed: null, source: null, post: null, postMode: null, hidePrices: false })); } catch { /* no storage */ } };
@@ -1105,7 +1108,9 @@
 
   // Each product's cheapest pack at the chosen shops, skipping links that are out of stock.
   // Exactly a post's box: only stock swaps it, not your allergy, alcohol or vegan choices.
-  const boxFilters = () => (box.fixed && box.postMode === 'exact' ? { noAlcohol: false, veganOnly: false, allVegan: false, free: [], traces: false } : box);
+  const boxFilters = () => (box.fixed && box.postMode === 'exact' ? { noAlcohol: false, veganOnly: false, allVegan: false, free: [], textures: [], traces: false } : box);
+  // Picked textures: a pack needs a piece with at least one of them.
+  const textureOk = (c, f) => !f.textures?.length || textures(c).some((t) => f.textures.includes(t));
   function boxCandidates() {
     const f = boxFilters();
     const shops = new Set(box.shops || boxShops());
@@ -1117,6 +1122,7 @@
       if (f.veganOnly && c.vegan !== 'certified') continue;
       if (f.allVegan && nonVegan(c).length) continue;
       if (f.free.length && !f.free.every((k) => freeFrom(c, k, f.traces))) continue;
+      if (!textureOk(c, f)) continue;
       const links = c._ev.links.filter((l) => shops.has(l.s.shop) && !l.s.unwrapped && !['out_of_stock', 'gone'].includes(l.st.kind));
       if (!links.length) continue;
       // Every priced link, cheapest first: "Fewest shops" may use a dearer one
@@ -1149,6 +1155,7 @@
     if (f.allVegan && nonVegan(c).length) return "one of its flavours isn't vegan";
     const has = f.free.filter((k) => !freeFrom(c, k, f.traces));
     if (has.length) return `it has ${f.traces ? 'or may have ' : ''}${allergenText(has).toLowerCase()}`;
+    if (!textureOk(c, f)) return `none of its pieces are ${listText(f.textures.map((t) => t.toLowerCase()), 'or')}`;
     const shops = new Set(box.shops || boxShops());
     const links = c._ev.links.filter((l) => shops.has(l.s.shop));
     if (!links.length) return box.shops ? "it isn't sold at your shops" : 'no shop link yet';
@@ -1434,6 +1441,7 @@
     }
     if (box.flavours.length) parts.push(`f${box.flavours.map((fl) => codes.flavours[fl] || '').join('')}`);
     if (box.free.length) parts.push(`a${box.free.map((k) => ALLERGEN_CODES[k] || '').join('')}`);
+    if (box.textures.length) parts.push(`t${box.textures.map((t) => TEXTURE_CODES[t]).join('')}`);
     const o = Object.entries(BOX_OPTS).filter(([, k]) => box[k]).map(([l]) => l).join('');
     if (o) parts.push(`o${o}`);
     return `#box=${parts.join('-')}`;
@@ -1461,6 +1469,7 @@
       shops: shops.length ? shops : null,
       flavours: names(field('f'), reverse(codes.flavours)).filter((k) => FLAVOUR_ORDER.includes(k)),
       free: unique([...(field('a') || '')].map((ch) => reverse(ALLERGEN_CODES)[ch]).filter((k) => ALLERGEN_KEYS().includes(k))),
+      textures: TEXTURES.filter((t) => (field('t') || '').includes(TEXTURE_CODES[t])),
       ...Object.fromEntries(Object.entries(BOX_OPTS).map(([l, k]) => [k, opts.includes(l)])),
     };
   }
@@ -1486,6 +1495,7 @@
       shops: shops.length ? shops : null,
       flavours: (p.f || '').split('|').filter((k) => FLAVOUR_ORDER.includes(k)),
       free: [],
+      textures: [],
       ...Object.fromEntries(Object.entries(BOX_OPTS).map(([l, k]) => [k, (p.o || '').includes(l)])),
     };
   }
@@ -1539,6 +1549,7 @@
       return `<h3>Which flavours?</h3>
         <p class="muted">Pick the ones you like, or none for any flavour. The numbers are how many chocolates have that flavour.</p>
         <div class="facet-chips">${chips}</div>
+        ${boxTextures()}
         <label class="check"><input type="checkbox" id="box-noalcohol" ${box.noAlcohol ? 'checked' : ''}> Leave out chocolates with alcohol</label>
         <label class="check"><input type="checkbox" id="box-vegan" ${box.veganOnly ? 'checked' : ''}> Only ones labelled vegan</label>
         <label class="check"><input type="checkbox" id="box-allvegan" ${box.allVegan ? 'checked' : ''}> Leave out boxes where any flavour isn't vegan</label>
@@ -1625,7 +1636,8 @@
       'one of each chocolate, skipping links that are out of stock',
       o.fewest ? 'from as few of your shops as it can: it fills from one shop, and adds another (whichever gives the best box) only when nothing more fits' : 'from whichever of your shops is cheapest',
     ];
-    const flav = box.flavours.length ? (o.only ? 'Only packs where every flavour is one you picked. ' : 'Packs that add a flavour you asked for come first. ') : '';
+    const tex = box.textures.length ? `Only packs with ${listText(box.textures.map((t) => t.toLowerCase()), 'or')} pieces. ` : '';
+    const flav = tex + (box.flavours.length ? (o.only ? 'Only packs where every flavour is one you picked. ' : 'Packs that add a flavour you asked for come first. ') : '');
     const lead = flav ? 'Then' : 'It fills with';
     const unit = o.weight ? 'grams' : 'pieces';
     const goal = o.variety ? `${lead} packs that add a flavour not yet in the box, then cheaper packs so more different chocolates fit.` : `${lead} the mix of chocolates that comes to the most ${unit} in total for your budget.`;
@@ -1723,7 +1735,7 @@
   // the builder are collected under "Boxes people built", not as sightings.
   // ---------------------------------------------------------------------------
   const BLUESKY_LIMIT = 300;
-  const listText = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] || '');
+  const listText = (xs, and = 'and') => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ${and} ${xs.at(-1)}` : xs[0] || '');
   const chars = (s) => [...s].length;
   // Bluesky shows long links shortened (host + 13 characters + …), and counts them that way.
   const blueskyLength = (text) => chars(text.replace(/https?:\/\/\S+/g, (u) => {
@@ -2040,6 +2052,16 @@
   const boxStepValid = () => (box.shops || boxShops()).length > 0 && box.budget > 0;
   // The flavour step's allergy choice: chips for each allergen to leave out, with
   // how many chocolates are known to be free from it.
+  // The flavour step's texture choice: optional, any of the picked ones.
+  function boxTextures() {
+    const on = new Set(box.textures);
+    const chips = TEXTURES.map((t) => `<button type="button" class="fchip-btn ${on.has(t) ? 'on' : ''}" data-box-texture="${esc(t)}" aria-pressed="${on.has(t)}">${esc(t)}<span class="n">${data.chocolates.filter((c) => textures(c).includes(t)).length}</span></button>`).join('');
+    return `<fieldset class="box-free">
+        <legend>Which textures? <span class="muted small">(optional)</span></legend>
+        <p class="muted small">Pick any you'd like, or none for every texture. A pack goes in if it has pieces of at least one you picked. Soft filled is creams, truffles and pralines; chewy filled is caramel, nougat or marzipan; liquid filled is liqueurs.</p>
+        <div class="facet-chips">${chips}</div>
+      </fieldset>`;
+  }
   function boxAllergens() {
     const keys = ALLERGEN_KEYS();
     if (!keys.length) return '';
@@ -2065,6 +2087,7 @@
     // Drop remembered flavours that are no longer on the shared list.
     box.flavours = (box.flavours || []).filter((k) => FLAVOUR_ORDER.includes(k));
     box.free = (box.free || []).filter((k) => ALLERGEN_KEYS().includes(k));
+    box.textures = (box.textures || []).filter((t) => TEXTURES.includes(t));
     const restart = () => { Object.assign(box, { step: 0, qty: {}, fixed: null, source: null, post: null, postMode: null, hidePrices: false }); };
     const open = () => { restart(); renderBox(); if (!dlg.open) dlg.showModal(); };
     // A post's box: first you choose between exactly that box, or one made to fit
@@ -2141,6 +2164,10 @@
         const set = new Set(box.flavours);
         set.has(d.boxFlavour) ? set.delete(d.boxFlavour) : set.add(d.boxFlavour);
         box.flavours = [...set];
+      } else if (d.boxTexture) {
+        const set = new Set(box.textures);
+        set.has(d.boxTexture) ? set.delete(d.boxTexture) : set.add(d.boxTexture);
+        box.textures = TEXTURES.filter((t) => set.has(t));
       } else if (d.boxFree) {
         const set = new Set(box.free);
         set.has(d.boxFree) ? set.delete(d.boxFree) : set.add(d.boxFree);
