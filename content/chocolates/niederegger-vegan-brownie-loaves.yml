@@ -7,7 +7,7 @@ sizes:
 pieces_per_pack: 8
 flavours:
   - flavour: Brownie
-    texture: [Chewy filled]
+    texture: [Soft filled, Crunchy]
 shops:
   - shop: Grape Tree
     url: https://www.grapetree.co.uk/niederegger-vegan-brownie-loaves-100g
