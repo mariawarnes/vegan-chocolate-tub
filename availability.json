@@ -38,13 +38,14 @@
         "at": "2026-12-07T12:03:55.412Z"
       },
       "last_in_stock_at": "2026-12-07T12:03:55.412Z",
-      "changed_at": "2026-12-03T08:41:44.259Z"
+      "changed_at": "2026-12-03T08:41:44.259Z",
+      "throttled_runs": 1
     },
     "https://www.sainsburys.co.uk/gol-ui/product/bendicks-bittermints-200g": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:03:58.270Z",
+      "checked_at": "2026-12-14T12:44:37.661Z",
       "history": [
         {
           "status": "in_stock",
@@ -52,12 +53,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 4.75,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:03:58.270Z"
+        "at": "2026-12-14T12:44:37.661Z"
       },
       "price_history": [
         {
@@ -75,19 +76,19 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:03:58.270Z"
+        "at": "2026-12-14T12:44:37.661Z"
       },
-      "last_in_stock_at": "2026-12-07T12:03:58.270Z",
+      "last_in_stock_at": "2026-12-14T12:44:37.661Z",
       "changed_at": "2026-12-03T08:41:36.093Z"
     },
     "https://www.tesco.com/groceries/en-GB/products/255579074": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:03:55.466Z",
+      "checked_at": "2026-12-14T12:44:36.378Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/bendicks-bittermints/11314011": {
       "status": "in_stock",
@@ -127,13 +128,14 @@
         "at": "2026-12-07T12:04:05.733Z"
       },
       "last_in_stock_at": "2026-12-07T12:04:05.733Z",
-      "changed_at": "2026-12-03T08:41:34.450Z"
+      "changed_at": "2026-12-03T08:41:34.450Z",
+      "throttled_runs": 1
     },
     "https://www.sainsburys.co.uk/groceries/product/elizabeth-shaw-dark-chocolate-mint-crisp": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:09.125Z",
+      "checked_at": "2026-12-14T12:44:49.165Z",
       "history": [
         {
           "status": "in_stock",
@@ -141,12 +143,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 4,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:09.125Z"
+        "at": "2026-12-14T12:44:49.165Z"
       },
       "price_history": [
         {
@@ -164,19 +166,19 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:09.125Z"
+        "at": "2026-12-14T12:44:49.165Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:09.125Z",
+      "last_in_stock_at": "2026-12-14T12:44:49.165Z",
       "changed_at": "2026-12-03T08:41:54.733Z"
     },
     "https://www.tesco.com/groceries/en-GB/products/311796549": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:04:05.586Z",
+      "checked_at": "2026-12-14T12:44:46.460Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/elizabeth-shaw-dark-mint-crisp-chocolates/21474011": {
       "status": "in_stock",
@@ -216,7 +218,8 @@
         "at": "2026-12-07T19:22:16.431Z"
       },
       "last_in_stock_at": "2026-12-07T19:22:16.431Z",
-      "changed_at": "2026-12-07T19:22:16.431Z"
+      "changed_at": "2026-12-07T19:22:16.431Z",
+      "throttled_runs": 1
     },
     "https://www.sainsburys.co.uk/groceries/product/moo-free-49g-choccy-coins": {
       "status": "in_stock",
@@ -262,10 +265,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:04:15.745Z",
+      "checked_at": "2026-12-14T12:44:56.598Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/famous-names-signature-collection-liqueurs/21550011": {
       "status": "in_stock",
@@ -305,7 +308,8 @@
         "at": "2026-12-07T19:22:26.752Z"
       },
       "last_in_stock_at": "2026-12-07T19:22:26.752Z",
-      "changed_at": "2026-12-03T08:41:27.794Z"
+      "changed_at": "2026-12-03T08:41:27.794Z",
+      "throttled_runs": 1
     },
     "https://www.sainsburys.co.uk/groceries/product/nomo-5-x-10-6g-caramel-chocolate-bars": {
       "status": "in_stock",
@@ -440,10 +444,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:04:42.691Z",
+      "checked_at": "2026-12-14T12:45:10.047Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.tesco.com/groceries/en-GB/products/316803949": {
       "status": "blocked",
@@ -458,7 +462,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:56.872Z",
+      "checked_at": "2026-12-14T12:45:17.336Z",
       "history": [
         {
           "status": "in_stock",
@@ -469,7 +473,7 @@
         "amount": 7.5,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:56.872Z"
+        "at": "2026-12-14T12:45:17.336Z"
       },
       "price_history": [
         {
@@ -488,11 +492,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:56.872Z"
+        "at": "2026-12-14T12:45:17.336Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:56.872Z",
+      "last_in_stock_at": "2026-12-14T12:45:17.336Z",
       "changed_at": "2026-12-02T22:37:30.420Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/nomo-mixed-sharing-box/640120011": {
       "status": "blocked",
@@ -590,13 +594,14 @@
       "checked_at": "2026-12-08T09:26:10.387Z",
       "history": [],
       "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/whitakers-orange-creams/696624011": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-03T08:41:31.127Z",
+      "checked_at": "2026-12-14T12:45:28.075Z",
       "history": [
         {
           "status": "in_stock",
@@ -604,12 +609,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-07T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 4,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-03T08:41:31.127Z"
+        "at": "2026-12-14T12:45:28.075Z"
       },
       "price_history": [
         {
@@ -627,11 +632,10 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-03T08:41:31.127Z"
+        "at": "2026-12-14T12:45:28.075Z"
       },
-      "last_in_stock_at": "2026-12-03T08:41:31.127Z",
-      "changed_at": "2026-12-03T08:41:31.127Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-14T12:45:28.075Z",
+      "changed_at": "2026-12-03T08:41:31.127Z"
     },
     "https://www.boots.com/monty-bojangles-midnight-prince-cat-tin-gift-with-caramel-haze-vegan-cocoa-dusted-truffles-135g-10387318": {
       "status": "blocked",
@@ -748,14 +752,13 @@
       "next_check_at": "2026-12-14T06:00:00.000Z"
     },
     "https://www.hollandandbarrett.com/shop/product/vego-vegolino-pralines-60034133": {
-      "status": "unknown",
-      "method": "page text",
-      "detail": "No stock information found on the page",
-      "checked_at": "2026-12-03T08:41:27.675Z",
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 202)",
+      "checked_at": "2026-12-14T12:44:36.133Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-07T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.asda.com/groceries/product/eastern-european-snacks-drinks/wawel-michalki-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g/7527916": {
       "status": "blocked",
@@ -770,7 +773,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:25.756Z",
+      "checked_at": "2026-12-14T12:44:47.006Z",
       "history": [
         {
           "status": "in_stock",
@@ -778,12 +781,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 5.25,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:25.756Z"
+        "at": "2026-12-14T12:44:47.006Z"
       },
       "price_history": [
         {
@@ -801,9 +804,9 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:25.756Z"
+        "at": "2026-12-14T12:44:47.006Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:25.756Z",
+      "last_in_stock_at": "2026-12-14T12:44:47.006Z",
       "changed_at": "2026-12-03T08:41:59.104Z"
     },
     "https://www.cardfactory.co.uk/whitakers-coffee-creams-150g/89407.html": {
@@ -849,8 +852,8 @@
     "https://www.lakeland.co.uk/75370/whitakers-dark-chocolate-coffee-fondant-creams-150g": {
       "status": "blocked",
       "method": "http",
-      "detail": "Shop refused the checker (HTTP 429)",
-      "checked_at": "2026-12-03T08:41:43.135Z",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-14T12:44:36.181Z",
       "history": [
         {
           "status": "in_stock",
@@ -878,21 +881,20 @@
         "amount": 2.33,
         "at": "2026-12-02T22:37:41.325Z"
       },
-      "fails": 1,
+      "fails": 2,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-02T22:37:41.325Z"
       },
       "last_in_stock_at": "2026-12-02T22:37:41.325Z",
       "changed_at": "2026-12-02T22:37:41.325Z",
-      "next_check_at": "2026-12-07T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.lakeland.co.uk/42492/whitakers-dark-chocolate-mint-cremes-150g": {
       "status": "blocked",
       "method": "http",
-      "detail": "Shop refused the checker (HTTP 429)",
-      "checked_at": "2026-12-03T08:41:46.257Z",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-14T12:44:36.181Z",
       "history": [],
       "price": {
         "amount": 4.99,
@@ -914,9 +916,8 @@
         "amount": 4.99,
         "at": "2026-12-02T22:37:44.760Z"
       },
-      "fails": 2,
-      "next_check_at": "2026-12-07T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.cardfactory.co.uk/whitakers-ginger-creams-150g/91694.html": {
       "status": "in_stock",
@@ -961,8 +962,8 @@
     "https://www.lakeland.co.uk/products/whitakers-rose-violet-creams": {
       "status": "blocked",
       "method": "http",
-      "detail": "Shop refused the checker (HTTP 429)",
-      "checked_at": "2026-12-03T08:41:49.306Z",
+      "detail": "Shop asked the checker to slow down (HTTP 429)",
+      "checked_at": "2026-12-14T12:44:36.181Z",
       "history": [
         {
           "status": "in_stock",
@@ -990,15 +991,14 @@
         "amount": 4.66,
         "at": "2026-12-02T22:37:48.004Z"
       },
-      "fails": 1,
+      "fails": 2,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-02T22:37:48.004Z"
       },
       "last_in_stock_at": "2026-12-02T22:37:48.004Z",
       "changed_at": "2026-12-02T22:37:48.004Z",
-      "next_check_at": "2026-12-07T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.cardfactory.co.uk/whitakers-peppermint-creams-150g/89406.html": {
       "status": "in_stock",
@@ -1081,23 +1081,27 @@
       "next_check_at": "2026-12-14T06:00:00.000Z"
     },
     "https://www.waitrose.com/ecom/products/bendicks-bittermints/829632-767209-767210": {
-      "status": "in_stock",
-      "method": "structured data",
-      "detail": "",
-      "checked_at": "2026-12-07T12:04:36.083Z",
+      "status": "out_of_stock",
+      "method": "page text",
+      "detail": "Page says “sold out”",
+      "checked_at": "2026-12-14T12:44:57.299Z",
       "history": [
         {
           "status": "in_stock",
           "at": "2026-12-03T08:41:55.800Z"
+        },
+        {
+          "status": "out_of_stock",
+          "at": "2026-12-14T12:44:57.299Z"
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 7.5,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:36.083Z"
+        "at": "2026-12-14T12:44:57.299Z"
       },
       "price_history": [
         {
@@ -1114,17 +1118,17 @@
         "at": "2026-12-03T08:41:55.800Z"
       },
       "last_known": {
-        "status": "in_stock",
-        "at": "2026-12-07T12:04:36.083Z"
+        "status": "out_of_stock",
+        "at": "2026-12-14T12:44:57.299Z"
       },
       "last_in_stock_at": "2026-12-07T12:04:36.083Z",
-      "changed_at": "2026-12-03T08:41:55.800Z"
+      "changed_at": "2026-12-14T12:44:57.299Z"
     },
     "https://www.waitrose.com/ecom/products/elizabeth-shaw-dark-chocolate-mint-crisp/009826-4868-4869": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:46.781Z",
+      "checked_at": "2026-12-14T12:45:07.577Z",
       "history": [
         {
           "status": "in_stock",
@@ -1132,12 +1136,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 3.75,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:46.781Z"
+        "at": "2026-12-14T12:45:07.577Z"
       },
       "price_history": [
         {
@@ -1155,16 +1159,16 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:46.781Z"
+        "at": "2026-12-14T12:45:07.577Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:46.781Z",
+      "last_in_stock_at": "2026-12-14T12:45:07.577Z",
       "changed_at": "2026-12-03T08:42:02.350Z"
     },
     "https://www.waitrose.com/ecom/products/famous-names-signature-liqueur-collection/030034-14657-14658": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:57.171Z",
+      "checked_at": "2026-12-14T12:45:17.898Z",
       "history": [
         {
           "status": "in_stock",
@@ -1172,12 +1176,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 6.5,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:57.171Z"
+        "at": "2026-12-14T12:45:17.898Z"
       },
       "price_history": [
         {
@@ -1195,9 +1199,9 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:57.171Z"
+        "at": "2026-12-14T12:45:17.898Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:57.171Z",
+      "last_in_stock_at": "2026-12-14T12:45:17.898Z",
       "changed_at": "2026-12-03T08:41:52.569Z"
     },
     "https://www.waitrose.com/ecom/products/waitrose-italian-gianduiotti-box/635794-674620-674621": {
@@ -1278,7 +1282,8 @@
         "at": "2026-12-07T12:04:16.018Z"
       },
       "last_in_stock_at": "2026-12-07T12:04:16.018Z",
-      "changed_at": "2026-12-07T12:04:16.018Z"
+      "changed_at": "2026-12-07T12:04:16.018Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/buttermilk-vegan-dairy-free-mini-choc-bar-favourites-selection-pack/668617011": {
       "status": "in_stock",
@@ -1318,7 +1323,8 @@
         "at": "2026-12-07T12:04:26.391Z"
       },
       "last_in_stock_at": "2026-12-07T12:04:26.391Z",
-      "changed_at": "2026-12-07T12:04:26.391Z"
+      "changed_at": "2026-12-07T12:04:26.391Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-peanut-nougat-multipack/697069011": {
       "status": "in_stock",
@@ -1358,7 +1364,8 @@
         "at": "2026-12-07T12:04:36.732Z"
       },
       "last_in_stock_at": "2026-12-07T12:04:36.732Z",
-      "changed_at": "2026-12-07T12:04:36.732Z"
+      "changed_at": "2026-12-07T12:04:36.732Z",
+      "throttled_runs": 1
     },
     "https://www.waitrose.com/ecom/products/niederegger-dark-chocolate-marzipan-mini-loaves/324108-1-2": {
       "status": "in_stock",
@@ -1404,19 +1411,19 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:04:52.778Z",
+      "checked_at": "2026-12-14T12:45:20.117Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.tesco.com/groceries/en-GB/products/302379222": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:04:25.845Z",
+      "checked_at": "2026-12-14T12:45:16.873Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/divine-70-dark-chocolate-coins/423454011": {
       "status": "in_stock",
@@ -1456,13 +1463,14 @@
       },
       "last_in_stock_at": "2026-12-07T12:04:47.092Z",
       "changed_at": "2026-12-03T11:53:10.638Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.lidl.co.uk/p/favorina-lubecker-marzipan-dark-chocolate/p10055330": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:57.614Z",
+      "checked_at": "2026-12-14T12:45:17.637Z",
       "history": [
         {
           "status": "in_stock",
@@ -1473,7 +1481,7 @@
         "amount": 1.99,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:57.614Z"
+        "at": "2026-12-14T12:45:17.637Z"
       },
       "price_history": [
         {
@@ -1492,11 +1500,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:57.614Z"
+        "at": "2026-12-14T12:45:17.637Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:57.614Z",
+      "last_in_stock_at": "2026-12-14T12:45:17.637Z",
       "changed_at": "2026-12-03T11:53:10.647Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.waitrose.com/ecom/products/mummy-meegz-choccy-balls-gift-box/364779-1-2": {
       "status": "out_of_stock",
@@ -1541,7 +1549,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:05:07.941Z",
+      "checked_at": "2026-12-14T12:45:27.846Z",
       "history": [
         {
           "status": "in_stock",
@@ -1552,7 +1560,7 @@
         "amount": 1.99,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:05:07.941Z"
+        "at": "2026-12-14T12:45:27.846Z"
       },
       "price_history": [
         {
@@ -1571,11 +1579,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:05:07.941Z"
+        "at": "2026-12-14T12:45:27.846Z"
       },
-      "last_in_stock_at": "2026-12-07T12:05:07.941Z",
+      "last_in_stock_at": "2026-12-14T12:45:27.846Z",
       "changed_at": "2026-12-03T11:53:21.060Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.lakeland.co.uk/products/12-dark-chocolate-bottles-liqueur-crate-155g": {
       "status": "blocked",
@@ -1584,23 +1592,23 @@
       "checked_at": "2026-12-08T09:26:09.782Z",
       "history": [],
       "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.lakeland.co.uk/products/zaini-boero-cherry-liqueur-chocolates": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-05T17:35:04.696Z",
+      "checked_at": "2026-12-14T12:44:36.181Z",
       "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-07T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 2,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.bmstores.co.uk/products/anthon-berg-chocolate-liqueurs-8pk-404665": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:03:55.151Z",
+      "checked_at": "2026-12-14T12:44:36.502Z",
       "history": [
         {
           "status": "in_stock",
@@ -1611,7 +1619,7 @@
         "amount": 5.25,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:03:55.151Z"
+        "at": "2026-12-14T12:44:36.502Z"
       },
       "price_history": [
         {
@@ -1630,11 +1638,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:03:55.151Z"
+        "at": "2026-12-14T12:44:36.502Z"
       },
-      "last_in_stock_at": "2026-12-07T12:03:55.151Z",
+      "last_in_stock_at": "2026-12-14T12:44:36.502Z",
       "changed_at": "2026-12-04T18:24:42.929Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://onebeyond.co.uk/products/elizabeth-shaw-dark-mint-crisp-137g?pr_prod_strat=e5_desc&pr_rec_id=215b43c78&pr_rec_pid=16368591995215&pr_ref_pid=16368591896911&pr_request_id=bd9fee24-97bf-441d-a6c8-19713dbc405d-1796392657&pr_seq=uniform": {
       "status": "blocked",
@@ -1643,7 +1651,8 @@
       "checked_at": "2026-12-08T09:26:10.242Z",
       "history": [],
       "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://onebeyond.co.uk/products/jamesons-rasperry-ruffles-135g?_pos=1&_psq=raspberry+riffles&_psid=43430a2a5&_ss=e": {
       "status": "blocked",
@@ -1652,13 +1661,14 @@
       "checked_at": "2026-12-08T09:26:10.242Z",
       "history": [],
       "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html": {
       "status": "out_of_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:03:55.314Z",
+      "checked_at": "2026-12-14T12:44:36.430Z",
       "history": [
         {
           "status": "out_of_stock",
@@ -1668,10 +1678,10 @@
       "fails": 0,
       "last_known": {
         "status": "out_of_stock",
-        "at": "2026-12-07T12:03:55.314Z"
+        "at": "2026-12-14T12:44:36.430Z"
       },
       "changed_at": "2026-12-04T18:24:43.099Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.tesco.com/shop/en-GB/products/330771564": {
       "status": "blocked",
@@ -1720,7 +1730,8 @@
       },
       "last_in_stock_at": "2026-12-07T19:22:47.380Z",
       "changed_at": "2026-12-04T18:24:43.487Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://groceries.morrisons.com/products/morrisons-dark-chocolate-mint-cremes-155g/105420888": {
       "status": "in_stock",
@@ -1775,7 +1786,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:05.241Z",
+      "checked_at": "2026-12-14T12:44:46.643Z",
       "history": [
         {
           "status": "in_stock",
@@ -1786,7 +1797,7 @@
         "amount": 5.49,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:05.241Z"
+        "at": "2026-12-14T12:44:46.643Z"
       },
       "price_history": [
         {
@@ -1805,11 +1816,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:05.241Z"
+        "at": "2026-12-14T12:44:46.643Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:05.241Z",
+      "last_in_stock_at": "2026-12-14T12:44:46.643Z",
       "changed_at": "2026-12-04T18:24:53.094Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.tesco.com/shop/en-GB/products/262288033?srsltid=AY6E962jY3-LMzHFx6KIrrLaShOumIw7y2MwoVS713H5Mql0lm5XqJND": {
       "status": "blocked",
@@ -1827,7 +1838,8 @@
       "checked_at": "2026-12-08T09:26:10.329Z",
       "history": [],
       "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://shop.coop.co.uk/product/wawel-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g--5900102025602": {
       "status": "blocked",
@@ -1931,19 +1943,19 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T12:04:56.531Z",
+      "checked_at": "2026-12-14T12:45:17.028Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.marksandspencer.com/food/cherry-liqueurs/p/fdp21053505": {
       "status": "unknown",
       "method": "page text",
       "detail": "No stock information found on the page",
-      "checked_at": "2026-12-07T12:05:08.259Z",
+      "checked_at": "2026-12-14T12:45:20.520Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/m-s-cherry-liqueurs/512405011?srsltid=AY6E963Ppu31Z3zZPK6SJik4y4NwgfPqAjuPJ98LtsLf1cobmxZ3WBqc": {
       "status": "in_stock",
@@ -1983,7 +1995,8 @@
       },
       "last_in_stock_at": "2026-12-07T19:22:37.075Z",
       "changed_at": "2026-12-05T17:35:05.003Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.wilko.com/en-uk/coffee-creams/p/8082751": {
       "status": "blocked",
@@ -1998,10 +2011,10 @@
       "status": "unknown",
       "method": "page text",
       "detail": "No stock information found on the page",
-      "checked_at": "2026-12-07T12:05:19.201Z",
+      "checked_at": "2026-12-14T12:45:30.762Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/m-s-peppermint-creams/520710011?srsltid=AY6E960K4UInYZ1X-6e5FyrK-9CFHxTWKbvRX7MHAAP6tgOQg7ki9U8o": {
       "status": "in_stock",
@@ -2041,7 +2054,8 @@
       },
       "last_in_stock_at": "2026-12-07T19:22:57.703Z",
       "changed_at": "2026-12-05T17:35:15.329Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.wilko.com/en-uk/mint-creams/p/8082750": {
       "status": "blocked",
@@ -2056,10 +2070,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-07T19:22:16.093Z",
+      "checked_at": "2026-12-14T12:45:06.757Z",
       "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 2,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.waitrose.com/ecom/products/ritter-sport-mini-chocolate-mix/269177-1-2": {
       "status": "in_stock",
@@ -2105,7 +2119,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T19:22:16.932Z",
+      "checked_at": "2026-12-14T12:44:59.913Z",
       "history": [
         {
           "status": "in_stock",
@@ -2116,7 +2130,7 @@
         "amount": 9,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T19:22:16.932Z"
+        "at": "2026-12-14T12:44:59.913Z"
       },
       "price_history": [
         {
@@ -2135,38 +2149,38 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T19:22:16.932Z"
+        "at": "2026-12-14T12:44:59.913Z"
       },
-      "last_in_stock_at": "2026-12-07T19:22:16.932Z",
+      "last_in_stock_at": "2026-12-14T12:44:59.913Z",
       "changed_at": "2026-12-07T19:22:16.932Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.next.co.uk/style/su911012/v29018": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-08T09:26:09.685Z",
+      "checked_at": "2026-12-14T12:45:17.971Z",
       "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 2,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/buttermilk-mini-caramel-nougat-choc-bars-5-x-25g/9394949": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-08T09:26:09.703Z",
+      "checked_at": "2026-12-14T12:44:59.990Z",
       "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 2,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.lakeland.co.uk/products/10-montezuma-s-library-of-mini-chocolate-bars-250g": {
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://home.bargains/product/288c0627-9e03-4575-b784-9bfc43de4e14/ruffles-135g?googsrc=ai-uk": {
-      "status": "in_stock",
-      "method": "structured data",
-      "detail": "",
-      "checked_at": "2026-12-08T09:26:09.868Z",
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop refused the checker (HTTP 403)",
+      "checked_at": "2026-12-14T12:45:20.260Z",
       "history": [
         {
           "status": "in_stock",
@@ -2193,14 +2207,14 @@
         "amount": 1.49,
         "at": "2026-12-08T09:26:09.868Z"
       },
-      "fails": 0,
+      "fails": 1,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-08T09:26:09.868Z"
       },
       "last_in_stock_at": "2026-12-08T09:26:09.868Z",
       "changed_at": "2026-12-08T09:26:09.868Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/bendicks-bittermints/27185011": {
       "status": "in_stock",
@@ -2240,7 +2254,8 @@
       },
       "last_in_stock_at": "2026-12-08T09:26:09.894Z",
       "changed_at": "2026-12-08T09:26:09.894Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.boots.com/tonys-chocolonely-tiny-tonys-christmas-pouch-126g-10385774": {
       "status": "blocked",
@@ -2335,10 +2350,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop refused the checker (HTTP 403)",
-      "checked_at": "2026-12-08T09:26:19.780Z",
+      "checked_at": "2026-12-14T12:45:28.037Z",
       "history": [],
-      "fails": 1,
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "fails": 2,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/bendicks-mint-collection/37915011": {
       "status": "in_stock",
@@ -2378,7 +2393,8 @@
       },
       "last_in_stock_at": "2026-12-08T09:26:20.202Z",
       "changed_at": "2026-12-08T09:26:20.202Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/bendicks-mint-collection/98165011": {
       "status": "in_stock",
@@ -2418,7 +2434,8 @@
       },
       "last_in_stock_at": "2026-12-08T09:26:30.618Z",
       "changed_at": "2026-12-08T09:26:30.618Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/bendicks-mint-fondants/551379011": {
       "status": "in_stock",
@@ -2458,7 +2475,8 @@
       },
       "last_in_stock_at": "2026-12-08T09:26:40.911Z",
       "changed_at": "2026-12-08T09:26:40.911Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/green-black-s-organic-classic-chocolate-collection/39917011": {
       "status": "in_stock",
@@ -2498,7 +2516,8 @@
       },
       "last_in_stock_at": "2026-12-08T09:26:51.332Z",
       "changed_at": "2026-12-08T09:26:51.332Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z"
+      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "throttled_runs": 1
     },
     "https://www.ocado.com/products/monty-bojangles-magnificent-dusted-truffle-selection/665436011": {
       "status": "in_stock",
@@ -2541,21 +2560,206 @@
       "next_check_at": "2026-12-14T06:00:00.000Z"
     },
     "https://www.ocado.com/products/moo-free-choccy-coins/703017011": {
-      "throttled_runs": 1
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-14T12:44:36.387Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-14T12:44:36.387Z"
+        }
+      ],
+      "price": {
+        "amount": 3,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-14T12:44:36.387Z"
+      },
+      "price_history": [
+        {
+          "amount": 3,
+          "at": "2026-12-14T12:44:36.387Z"
+        }
+      ],
+      "price_low": {
+        "amount": 3,
+        "at": "2026-12-14T12:44:36.387Z"
+      },
+      "price_high": {
+        "amount": 3,
+        "at": "2026-12-14T12:44:36.387Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-14T12:44:36.387Z"
+      },
+      "last_in_stock_at": "2026-12-14T12:44:36.387Z",
+      "changed_at": "2026-12-14T12:44:36.387Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/mummy-meegz-choccy-balls-giftpack/679236011": {
-      "throttled_runs": 1
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-14T12:44:46.780Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-14T12:44:46.780Z"
+        }
+      ],
+      "price": {
+        "amount": 8.4,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-14T12:44:46.780Z"
+      },
+      "price_history": [
+        {
+          "amount": 8.4,
+          "at": "2026-12-14T12:44:46.780Z"
+        }
+      ],
+      "price_low": {
+        "amount": 8.4,
+        "at": "2026-12-14T12:44:46.780Z"
+      },
+      "price_high": {
+        "amount": 8.4,
+        "at": "2026-12-14T12:44:46.780Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-14T12:44:46.780Z"
+      },
+      "last_in_stock_at": "2026-12-14T12:44:46.780Z",
+      "changed_at": "2026-12-14T12:44:46.780Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/nomo-5-pack-caramel-mini-reindeer/700524011": {
-      "throttled_runs": 1
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-14T12:44:57.097Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-14T12:44:57.097Z"
+        }
+      ],
+      "price": {
+        "amount": 3,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-14T12:44:57.097Z"
+      },
+      "price_history": [
+        {
+          "amount": 3,
+          "at": "2026-12-14T12:44:57.097Z"
+        }
+      ],
+      "price_low": {
+        "amount": 3,
+        "at": "2026-12-14T12:44:57.097Z"
+      },
+      "price_high": {
+        "amount": 3,
+        "at": "2026-12-14T12:44:57.097Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-14T12:44:57.097Z"
+      },
+      "last_in_stock_at": "2026-12-14T12:44:57.097Z",
+      "changed_at": "2026-12-14T12:44:57.097Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/nomo-5-pack-mini-cookie-dough-reindeers/640117011": {
-      "throttled_runs": 1
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-14T12:45:07.406Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-14T12:45:07.406Z"
+        }
+      ],
+      "price": {
+        "amount": 3,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-14T12:45:07.406Z"
+      },
+      "price_history": [
+        {
+          "amount": 3,
+          "at": "2026-12-14T12:45:07.406Z"
+        }
+      ],
+      "price_low": {
+        "amount": 3,
+        "at": "2026-12-14T12:45:07.406Z"
+      },
+      "price_high": {
+        "amount": 3,
+        "at": "2026-12-14T12:45:07.406Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-14T12:45:07.406Z"
+      },
+      "last_in_stock_at": "2026-12-14T12:45:07.406Z",
+      "changed_at": "2026-12-14T12:45:07.406Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/tony-s-chocolonely-tiny-tony-s-christmas-fairtrade-pouch/565005011": {
-      "throttled_runs": 1
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-14T12:45:17.764Z",
+      "history": [
+        {
+          "status": "in_stock",
+          "at": "2026-12-14T12:45:17.764Z"
+        }
+      ],
+      "price": {
+        "amount": 6,
+        "currency": "GBP",
+        "method": "structured data",
+        "at": "2026-12-14T12:45:17.764Z"
+      },
+      "price_history": [
+        {
+          "amount": 6,
+          "at": "2026-12-14T12:45:17.764Z"
+        }
+      ],
+      "price_low": {
+        "amount": 6,
+        "at": "2026-12-14T12:45:17.764Z"
+      },
+      "price_high": {
+        "amount": 6,
+        "at": "2026-12-14T12:45:17.764Z"
+      },
+      "fails": 0,
+      "last_known": {
+        "status": "in_stock",
+        "at": "2026-12-14T12:45:17.764Z"
+      },
+      "last_in_stock_at": "2026-12-14T12:45:17.764Z",
+      "changed_at": "2026-12-14T12:45:17.764Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-08T09:26:09.275Z",
-  "next_check_at": "2026-12-07T06:00:00.000Z"
+  "generated_at": "2026-12-14T12:44:35.150Z",
+  "next_check_at": "2026-12-14T06:00:00.000Z"
 }
