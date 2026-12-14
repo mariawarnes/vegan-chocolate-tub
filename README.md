@@ -258,6 +258,10 @@ the domain with GitHub Pages, verify it under your account's **Settings → Page
 (it gives you a TXT record to add at the registrar). The page's canonical address,
 `robots.txt` and `sitemap.xml` already point to https://veganselectionbox.co.uk/.
 
+When the link is shared, social networks and messaging apps show
+[`site/og-image.jpg`](site/og-image.jpg) (1200×630) as the preview. To change it,
+replace that file with another 1200×630 JPEG.
+
 ## Running locally
 
 ```bash
