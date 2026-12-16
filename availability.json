@@ -370,7 +370,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T19:23:08.025Z",
+      "checked_at": "2026-12-16T18:27:17.981Z",
       "history": [
         {
           "status": "in_stock",
@@ -378,12 +378,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 4,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T19:23:08.025Z"
+        "at": "2026-12-16T18:27:17.981Z"
       },
       "price_history": [
         {
@@ -401,11 +401,10 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T19:23:08.025Z"
+        "at": "2026-12-16T18:27:17.981Z"
       },
-      "last_in_stock_at": "2026-12-07T19:23:08.025Z",
-      "changed_at": "2026-12-03T08:41:41.016Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T18:27:17.981Z",
+      "changed_at": "2026-12-03T08:41:41.016Z"
     },
     "https://www.sainsburys.co.uk/groceries/product/nomo-5-x-53g-mini-cookie-dough-reindeers-chocolate": {
       "status": "in_stock",
@@ -506,23 +505,23 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/nomo-mixed-sharing-box/640120011": {
-      "status": "blocked",
-      "method": "http",
-      "detail": "Shop asked the checker to slow down (HTTP 202)",
-      "checked_at": "2026-12-08T09:27:11.731Z",
+      "status": "in_stock",
+      "method": "structured data",
+      "detail": "",
+      "checked_at": "2026-12-16T18:27:28.280Z",
       "history": [
         {
           "status": "in_stock",
           "at": "2026-12-03T08:41:37.731Z"
         }
       ],
-      "fails": 1,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "fails": 0,
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 6.85,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-03T08:41:37.731Z"
+        "at": "2026-12-16T18:27:28.280Z"
       },
       "price_history": [
         {
@@ -540,11 +539,10 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-03T08:41:37.731Z"
+        "at": "2026-12-16T18:27:28.280Z"
       },
-      "last_in_stock_at": "2026-12-03T08:41:37.731Z",
-      "changed_at": "2026-12-03T08:41:37.731Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T18:27:28.280Z",
+      "changed_at": "2026-12-03T08:41:37.731Z"
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/moo-free-choccy-coins-49g/9401340": {
       "status": "blocked",
@@ -657,7 +655,7 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-08T09:26:09.782Z",
+      "checked_at": "2026-12-16T18:27:07.533Z",
       "history": [
         {
           "status": "out_of_stock",
@@ -684,14 +682,13 @@
         "amount": 5.41,
         "at": "2026-12-02T22:37:34.663Z"
       },
-      "fails": 2,
+      "fails": 3,
       "last_known": {
         "status": "out_of_stock",
         "at": "2026-12-03T07:48:50.277Z"
       },
       "changed_at": "2026-12-02T22:37:34.663Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-chocolate-caramel-mini-reindeers-5-x-10-6g-/9400848": {
       "status": "blocked",
@@ -706,11 +703,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 202)",
-      "checked_at": "2026-12-08T09:26:10.387Z",
+      "checked_at": "2026-12-16T18:27:07.395Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654": {
       "status": "blocked",
@@ -725,7 +721,7 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-08T09:26:09.782Z",
+      "checked_at": "2026-12-16T18:27:07.533Z",
       "history": [
         {
           "status": "out_of_stock",
@@ -752,14 +748,13 @@
         "amount": 4.99,
         "at": "2026-12-02T22:37:37.943Z"
       },
-      "fails": 2,
+      "fails": 3,
       "last_known": {
         "status": "out_of_stock",
         "at": "2026-12-03T07:48:46.916Z"
       },
       "changed_at": "2026-12-02T22:37:37.943Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.hollandandbarrett.com/shop/product/vego-vegolino-pralines-60034133": {
       "status": "blocked",
@@ -2523,7 +2518,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-08T09:27:01.677Z",
+      "checked_at": "2026-12-16T18:27:07.670Z",
       "history": [
         {
           "status": "in_stock",
@@ -2534,7 +2529,7 @@
         "amount": 9,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-08T09:27:01.677Z"
+        "at": "2026-12-16T18:27:07.670Z"
       },
       "price_history": [
         {
@@ -2553,12 +2548,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-08T09:27:01.677Z"
+        "at": "2026-12-16T18:27:07.670Z"
       },
-      "last_in_stock_at": "2026-12-08T09:27:01.677Z",
+      "last_in_stock_at": "2026-12-16T18:27:07.670Z",
       "changed_at": "2026-12-08T09:27:01.677Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/moo-free-choccy-coins/703017011": {
       "status": "in_stock",
@@ -2761,6 +2755,6 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-16T03:15:33.805Z",
-  "next_check_at": "2026-12-14T06:00:00.000Z"
+  "generated_at": "2026-12-16T18:27:06.586Z",
+  "next_check_at": "2026-12-21T06:00:00.000Z"
 }
