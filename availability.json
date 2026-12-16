@@ -182,7 +182,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T19:22:16.431Z",
+      "checked_at": "2026-12-16T03:16:15.963Z",
       "history": [
         {
           "status": "in_stock",
@@ -190,12 +190,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 4,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T19:22:16.431Z"
+        "at": "2026-12-16T03:16:15.963Z"
       },
       "price_history": [
         {
@@ -213,11 +213,10 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T19:22:16.431Z"
+        "at": "2026-12-16T03:16:15.963Z"
       },
-      "last_in_stock_at": "2026-12-07T19:22:16.431Z",
-      "changed_at": "2026-12-07T19:22:16.431Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T03:16:15.963Z",
+      "changed_at": "2026-12-07T19:22:16.431Z"
     },
     "https://www.sainsburys.co.uk/groceries/product/moo-free-49g-choccy-coins": {
       "status": "in_stock",
@@ -277,7 +276,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T19:22:26.752Z",
+      "checked_at": "2026-12-16T03:16:26.307Z",
       "history": [
         {
           "status": "in_stock",
@@ -285,12 +284,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 6,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T19:22:26.752Z"
+        "at": "2026-12-16T03:16:26.307Z"
       },
       "price_history": [
         {
@@ -308,11 +307,10 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T19:22:26.752Z"
+        "at": "2026-12-16T03:16:26.307Z"
       },
-      "last_in_stock_at": "2026-12-07T19:22:26.752Z",
-      "changed_at": "2026-12-03T08:41:27.794Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T03:16:26.307Z",
+      "changed_at": "2026-12-03T08:41:27.794Z"
     },
     "https://www.sainsburys.co.uk/groceries/product/nomo-5-x-10-6g-caramel-chocolate-bars": {
       "status": "in_stock",
@@ -407,7 +405,7 @@
       },
       "last_in_stock_at": "2026-12-07T19:23:08.025Z",
       "changed_at": "2026-12-03T08:41:41.016Z",
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.sainsburys.co.uk/groceries/product/nomo-5-x-53g-mini-cookie-dough-reindeers-chocolate": {
       "status": "in_stock",
@@ -546,7 +544,7 @@
       },
       "last_in_stock_at": "2026-12-03T08:41:37.731Z",
       "changed_at": "2026-12-03T08:41:37.731Z",
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/moo-free-choccy-coins-49g/9401340": {
       "status": "blocked",
@@ -601,11 +599,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 202)",
-      "checked_at": "2026-12-08T09:26:10.387Z",
+      "checked_at": "2026-12-16T03:15:34.545Z",
       "history": [],
-      "fails": 3,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 4,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/whitakers-orange-creams/696624011": {
       "status": "in_stock",
@@ -694,7 +691,7 @@
       },
       "changed_at": "2026-12-02T22:37:34.663Z",
       "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-chocolate-caramel-mini-reindeers-5-x-10-6g-/9400848": {
       "status": "blocked",
@@ -713,7 +710,7 @@
       "history": [],
       "fails": 3,
       "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.asda.com/groceries/product/gluten-free-food-cupboard/nomo-ultimate-sharing-chocolate-box-140g/9096654": {
       "status": "blocked",
@@ -762,7 +759,7 @@
       },
       "changed_at": "2026-12-02T22:37:37.943Z",
       "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.hollandandbarrett.com/shop/product/vego-vegolino-pralines-60034133": {
       "status": "blocked",
@@ -1261,7 +1258,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:16.018Z",
+      "checked_at": "2026-12-16T03:15:34.732Z",
       "history": [
         {
           "status": "in_stock",
@@ -1269,12 +1266,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 3.5,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:16.018Z"
+        "at": "2026-12-16T03:15:34.732Z"
       },
       "price_history": [
         {
@@ -1292,17 +1289,16 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:16.018Z"
+        "at": "2026-12-16T03:15:34.732Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:16.018Z",
-      "changed_at": "2026-12-07T12:04:16.018Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T03:15:34.732Z",
+      "changed_at": "2026-12-07T12:04:16.018Z"
     },
     "https://www.ocado.com/products/buttermilk-vegan-dairy-free-mini-choc-bar-favourites-selection-pack/668617011": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:26.391Z",
+      "checked_at": "2026-12-16T03:15:45.060Z",
       "history": [
         {
           "status": "in_stock",
@@ -1310,12 +1306,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 5,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:26.391Z"
+        "at": "2026-12-16T03:15:45.060Z"
       },
       "price_history": [
         {
@@ -1333,17 +1329,16 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:26.391Z"
+        "at": "2026-12-16T03:15:45.060Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:26.391Z",
-      "changed_at": "2026-12-07T12:04:26.391Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T03:15:45.060Z",
+      "changed_at": "2026-12-07T12:04:26.391Z"
     },
     "https://www.ocado.com/products/buttermilk-plant-powered-gluten-free-mini-peanut-nougat-multipack/697069011": {
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:36.732Z",
+      "checked_at": "2026-12-16T03:15:55.336Z",
       "history": [
         {
           "status": "in_stock",
@@ -1351,12 +1346,12 @@
         }
       ],
       "fails": 0,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
+      "next_check_at": "2026-12-21T06:00:00.000Z",
       "price": {
         "amount": 3.5,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:36.732Z"
+        "at": "2026-12-16T03:15:55.336Z"
       },
       "price_history": [
         {
@@ -1374,11 +1369,10 @@
       },
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:36.732Z"
+        "at": "2026-12-16T03:15:55.336Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:36.732Z",
-      "changed_at": "2026-12-07T12:04:36.732Z",
-      "throttled_runs": 2
+      "last_in_stock_at": "2026-12-16T03:15:55.336Z",
+      "changed_at": "2026-12-07T12:04:36.732Z"
     },
     "https://www.waitrose.com/ecom/products/niederegger-dark-chocolate-marzipan-mini-loaves/324108-1-2": {
       "status": "in_stock",
@@ -1442,7 +1436,7 @@
       "status": "in_stock",
       "method": "structured data",
       "detail": "",
-      "checked_at": "2026-12-07T12:04:47.092Z",
+      "checked_at": "2026-12-16T03:16:05.660Z",
       "history": [
         {
           "status": "in_stock",
@@ -1453,7 +1447,7 @@
         "amount": 3.2,
         "currency": "GBP",
         "method": "structured data",
-        "at": "2026-12-07T12:04:47.092Z"
+        "at": "2026-12-16T03:16:05.660Z"
       },
       "price_history": [
         {
@@ -1472,12 +1466,11 @@
       "fails": 0,
       "last_known": {
         "status": "in_stock",
-        "at": "2026-12-07T12:04:47.092Z"
+        "at": "2026-12-16T03:16:05.660Z"
       },
-      "last_in_stock_at": "2026-12-07T12:04:47.092Z",
+      "last_in_stock_at": "2026-12-16T03:16:05.660Z",
       "changed_at": "2026-12-03T11:53:10.638Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.lidl.co.uk/p/favorina-lubecker-marzipan-dark-chocolate/p10055330": {
       "status": "in_stock",
@@ -1602,11 +1595,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-08T09:26:09.782Z",
+      "checked_at": "2026-12-16T03:15:34.492Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.lakeland.co.uk/products/zaini-boero-cherry-liqueur-chocolates": {
       "status": "blocked",
@@ -1661,21 +1653,19 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-08T09:26:10.242Z",
+      "checked_at": "2026-12-16T03:15:34.508Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://onebeyond.co.uk/products/jamesons-rasperry-ruffles-135g?_pos=1&_psq=raspberry+riffles&_psid=43430a2a5&_ss=e": {
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-08T09:26:10.242Z",
+      "checked_at": "2026-12-16T03:15:34.508Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.cardfactory.co.uk/anthon-berg-chocolate-single-malts/GP-63057.html": {
       "status": "out_of_stock",
@@ -1706,10 +1696,10 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/m-s-chocolate-liqueurs-selection/697319011": {
-      "status": "in_stock",
-      "method": "structured data",
-      "detail": "",
-      "checked_at": "2026-12-07T19:22:47.380Z",
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 202)",
+      "checked_at": "2026-12-16T03:16:36.368Z",
       "history": [
         {
           "status": "in_stock",
@@ -1736,15 +1726,14 @@
         "amount": 12,
         "at": "2026-12-04T18:24:43.487Z"
       },
-      "fails": 0,
+      "fails": 1,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-07T19:22:47.380Z"
       },
       "last_in_stock_at": "2026-12-07T19:22:47.380Z",
       "changed_at": "2026-12-04T18:24:43.487Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://groceries.morrisons.com/products/morrisons-dark-chocolate-mint-cremes-155g/105420888": {
       "status": "in_stock",
@@ -1848,11 +1837,10 @@
       "status": "blocked",
       "method": "http",
       "detail": "Shop asked the checker to slow down (HTTP 429)",
-      "checked_at": "2026-12-08T09:26:10.329Z",
+      "checked_at": "2026-12-16T03:15:34.517Z",
       "history": [],
-      "fails": 2,
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "fails": 3,
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://shop.coop.co.uk/product/wawel-mieszanka-krakowska-chocolate-coated-jelly-sweets-245g--5900102025602": {
       "status": "blocked",
@@ -1971,10 +1959,10 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/m-s-cherry-liqueurs/512405011?srsltid=AY6E963Ppu31Z3zZPK6SJik4y4NwgfPqAjuPJ98LtsLf1cobmxZ3WBqc": {
-      "status": "in_stock",
-      "method": "structured data",
-      "detail": "",
-      "checked_at": "2026-12-07T19:22:37.075Z",
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 202)",
+      "checked_at": "2026-12-16T03:16:36.368Z",
       "history": [
         {
           "status": "in_stock",
@@ -2001,15 +1989,14 @@
         "amount": 4.5,
         "at": "2026-12-05T17:35:05.003Z"
       },
-      "fails": 0,
+      "fails": 1,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-07T19:22:37.075Z"
       },
       "last_in_stock_at": "2026-12-07T19:22:37.075Z",
       "changed_at": "2026-12-05T17:35:05.003Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.wilko.com/en-uk/coffee-creams/p/8082751": {
       "status": "blocked",
@@ -2030,10 +2017,10 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/m-s-peppermint-creams/520710011?srsltid=AY6E960K4UInYZ1X-6e5FyrK-9CFHxTWKbvRX7MHAAP6tgOQg7ki9U8o": {
-      "status": "in_stock",
-      "method": "structured data",
-      "detail": "",
-      "checked_at": "2026-12-07T19:22:57.703Z",
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 202)",
+      "checked_at": "2026-12-16T03:16:36.368Z",
       "history": [
         {
           "status": "in_stock",
@@ -2060,15 +2047,14 @@
         "amount": 4.5,
         "at": "2026-12-05T17:35:15.329Z"
       },
-      "fails": 0,
+      "fails": 1,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-07T19:22:57.703Z"
       },
       "last_in_stock_at": "2026-12-07T19:22:57.703Z",
       "changed_at": "2026-12-05T17:35:15.329Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.wilko.com/en-uk/mint-creams/p/8082750": {
       "status": "blocked",
@@ -2494,10 +2480,10 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/green-black-s-organic-classic-chocolate-collection/39917011": {
-      "status": "in_stock",
-      "method": "structured data",
-      "detail": "",
-      "checked_at": "2026-12-08T09:26:51.332Z",
+      "status": "blocked",
+      "method": "http",
+      "detail": "Shop asked the checker to slow down (HTTP 202)",
+      "checked_at": "2026-12-16T03:16:36.367Z",
       "history": [
         {
           "status": "in_stock",
@@ -2524,15 +2510,14 @@
         "amount": 8,
         "at": "2026-12-08T09:26:51.332Z"
       },
-      "fails": 0,
+      "fails": 1,
       "last_known": {
         "status": "in_stock",
         "at": "2026-12-08T09:26:51.332Z"
       },
       "last_in_stock_at": "2026-12-08T09:26:51.332Z",
       "changed_at": "2026-12-08T09:26:51.332Z",
-      "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 2
+      "next_check_at": "2026-12-21T06:00:00.000Z"
     },
     "https://www.ocado.com/products/monty-bojangles-magnificent-dusted-truffle-selection/665436011": {
       "status": "in_stock",
@@ -2573,7 +2558,7 @@
       "last_in_stock_at": "2026-12-08T09:27:01.677Z",
       "changed_at": "2026-12-08T09:27:01.677Z",
       "next_check_at": "2026-12-14T06:00:00.000Z",
-      "throttled_runs": 1
+      "throttled_runs": 2
     },
     "https://www.ocado.com/products/moo-free-choccy-coins/703017011": {
       "status": "in_stock",
@@ -2776,6 +2761,6 @@
       "next_check_at": "2026-12-21T06:00:00.000Z"
     }
   },
-  "generated_at": "2026-12-15T09:44:11.198Z",
+  "generated_at": "2026-12-16T03:15:33.805Z",
   "next_check_at": "2026-12-14T06:00:00.000Z"
 }
