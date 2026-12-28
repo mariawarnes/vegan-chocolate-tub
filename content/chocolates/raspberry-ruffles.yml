@@ -5,6 +5,7 @@ contains_alcohol: "no"
 packs:
   - size: 135g pouch
     pieces: 12
+    barcodes: ["000000034265"]
 flavours:
   - flavour: Raspberry
     also: [Coconut]
