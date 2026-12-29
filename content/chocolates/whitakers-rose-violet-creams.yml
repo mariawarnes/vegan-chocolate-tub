@@ -5,6 +5,7 @@ contains_alcohol: "no"
 packs:
   - size: 200g box (24 pieces)
     pieces: 24
+    barcodes: ["5010972004765"]
 flavours:
   - flavour: Rose
     also: [Dark chocolate]

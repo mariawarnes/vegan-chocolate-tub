@@ -5,6 +5,7 @@ contains_alcohol: no
 packs:
   - size: 150g
     pieces: 15
+    barcodes: ["5010972000811"]
   - size: 200g
 flavours:
   - flavour: Coffee
